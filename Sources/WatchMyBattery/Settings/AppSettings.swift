@@ -477,6 +477,12 @@ final class AppSettings {
         didSet { defaults.set(showsForecast, forKey: Key.showsForecast) }
     }
 
+    /// Times are WatchMyBattery's own estimates (the time left from the forecast, as a range when it isn't sure, and
+    /// the time to full from the charge curve) rather than macOS's, which follows the last few minutes alone.
+    var usesOwnTimeEstimates: Bool {
+        didSet { defaults.set(usesOwnTimeEstimates, forKey: Key.usesOwnTimeEstimates) }
+    }
+
     /// A notification on Monday morning summing up the week before.
     var notifiesWeeklySummary: Bool {
         didSet { defaults.set(notifiesWeeklySummary, forKey: Key.notifiesWeeklySummary) }
@@ -575,6 +581,7 @@ final class AppSettings {
             Key.showsDevices: true,
             Key.sharesUsageStats: false,
             Key.showsForecast: true,
+            Key.usesOwnTimeEstimates: true,
             Key.notifiesWeeklySummary: false,
         ])
         menuBarIconStyle = MenuBarIconStyle(rawValue: defaults.string(forKey: Key.menuBarIconStyle) ?? "") ?? .battery
@@ -634,6 +641,7 @@ final class AppSettings {
         usageStatsSentAt = defaults.object(forKey: Key.usageStatsSentAt) as? Date
         panelShortcut = defaults.data(forKey: Key.panelShortcut).flatMap { try? JSONDecoder().decode(Hotkey.self, from: $0) }
         showsForecast = defaults.bool(forKey: Key.showsForecast)
+        usesOwnTimeEstimates = defaults.bool(forKey: Key.usesOwnTimeEstimates)
         notifiesWeeklySummary = defaults.bool(forKey: Key.notifiesWeeklySummary)
         weeklySummarySentFor = defaults.object(forKey: Key.weeklySummarySentFor) as? Date
         rules = BatteryRule.decode(defaults.data(forKey: Key.rules))
@@ -711,6 +719,7 @@ final class AppSettings {
         static let usageStatsID = "usageStatsID"
         static let usageStatsSentAt = "usageStatsSentAt"
         static let showsForecast = "showsForecast"
+        static let usesOwnTimeEstimates = "usesOwnTimeEstimates"
         static let notifiesWeeklySummary = "notifiesWeeklySummary"
         static let weeklySummarySentFor = "weeklySummarySentFor"
         static let rules = "rules"

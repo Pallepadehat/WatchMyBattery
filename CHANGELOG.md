@@ -4,6 +4,25 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-01
+
+Smarter estimates: the time left as a range, a time to full that knows charging slows down, and numbers you can trust.
+
+### Added
+
+- ⏳ **The time left as a range** ([#94](https://github.com/Pallepadehat/WatchMyBattery/issues/94)), like **4:10–5:20**, when it can't honestly be one figure, and one figure when it can. It's worked out three ways: the likely one, which starts at the pace your Mac is going now and leans towards how the battery usually goes at this hour (on weekdays, or at weekends, as today is), and a faster and a slower one, from how much the current pace, the last hour and your usual days disagree. Without a few days of history, the likely time is macOS's own, as before. Hover over it for what it stands on.
+- 🔌 **A time to full that knows charging slows down** ([#95](https://github.com/Pallepadehat/WatchMyBattery/issues/95)): **80% in 25m · 1:05** while charging to full, and the time it gets there (**at 14:20 · 0:40**) when charging to a limit. Batteries take charge quickly to about 80% and more and more slowly after, but how much more slowly differs from one Mac (and one battery's age) to the next, so WatchMyBattery learns it from your own charges, a little from each one, and paces it from the last few percent of this charge. Until it has learned, a typical battery's curve stands in.
+- 🧑‍💻 **Estimates that know which apps are open** ([#96](https://github.com/Pallepadehat/WatchMyBattery/issues/96)). With an app open that the history knows makes your Mac work harder (or less hard), like Xcode, the time left counts how fast the battery usually goes while it runs, rather than just the last few minutes, and says so: "With Xcode open, … your Mac draws about 18 W then."
+- ⚖️ **Each app's draw while running** ([#97](https://github.com/Pallepadehat/WatchMyBattery/issues/97)), to compare apps fairly whether they're open all day or for an hour: Settings › Stats › Usage ranks the apps by **Battery Used** or **While Running** ("Chrome 2.1 W over 34h"), each app's page shows it, and so does the panel when you click an app in the history.
+- 🧮 **Where all of the battery went** ([#98](https://github.com/Pallepadehat/WatchMyBattery/issues/98)), said honestly. Under the apps, in the panel's history and in Stats, **Display & System** (the screen, Wi‑Fi and the rest of the hardware, macOS's own work, and apps too small to list) and **While Asleep** (what went while the Mac slept), so the apps' shares aren't read as the whole battery, and the rows add up to the battery used. Click Display & System in the battery for "Of the 9.4 W your Mac draws now, apps account for 6.1 W (65%)".
+- **Smarter Time Left** in Settings › Panel, on to start with. Turn it off for macOS's own time.
+
+### Changed
+
+- 🧾 **Every app's numbers agree, and add up.** How much of the battery an app used is now worked out one way, from one ledger of where the battery went, for every list, bar, card, summary and widget. The same app over the same time says the same everywhere: the panel's last 24 hours, its widget and its card; a day in the panel and the same day in Stats; an app's row in Stats and its own page. An app's days add up to its total, and the apps, Display & System and While Asleep add up to the "Battery Used" beside them. Before, the panel's last 24 hours and Stats were worked out from different readings, an app's share used one rate for every period whatever that period's battery did, and nothing counted the time asleep. The apps CSV gains a `battery_percent` column, and the last 24 hours' average draw is weighted by time, as everywhere else.
+- 🎯 **One time left everywhere.** The panel, the battery's centre, the menu bar, the widgets, Shortcuts, the low battery notification and "charge before your meeting" all show WatchMyBattery's own estimate now, so they agree with each other and with the forecast.
+- The forecast's line, its "20% around 16:40" and the time left are worked out together, whenever the battery changes, an app opens or quits, or the history takes a sample, rather than separately each time something asks.
+
 ## [0.5.1] - 2026-11-25
 
 Everything in one place, and numbers that read at a glance.
@@ -406,7 +425,8 @@ The first release.
 - Automatic updates with Sparkle, from EdDSA-signed releases.
 - One-command install, and build, packaging and release scripts.
 
-[Unreleased]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.4.5...v0.5.0
 [0.4.5]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.4.4...v0.4.5

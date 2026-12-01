@@ -70,6 +70,17 @@
                         model.statsTab = tab
                         let view = StatsPane(model: model).formStyle(.grouped).frame(width: 545, height: 980).environment(\.colorScheme, scheme)
                         saveInWindow(view, scheme: scheme, scrolledBy: 0, to: folder.appending(path: "stats-\(tab.rawValue)-\(suffix).png"))
+                        if tab == .usage {
+                            // 0.6.0: the apps, ranked by what they used with Display & System under them, and by what
+                            // they draw while running.
+                            for ranking in [HistoryPane.AppRanking.batteryUsed, .whileRunning] {
+                                HistoryPane.previewRanking = ranking
+                                let apps = StatsPane(model: model).formStyle(.grouped).frame(width: 545, height: 980).environment(\.colorScheme, scheme)
+                                let name = ranking == .whileRunning ? "running" : "used"
+                                saveInWindow(apps, scheme: scheme, scrolledBy: 700, to: folder.appending(path: "stats-usage-apps-\(name)-\(suffix).png"))
+                            }
+                            HistoryPane.previewRanking = .batteryUsed
+                        }
                     } else {
                         // The panes that 0.5.1 changed, in the whole window with its sidebar.
                         for pane in [SettingsPane.stats, .general, .charging, .about] {
@@ -131,6 +142,15 @@
                 ("historyday", BatterySnapshot(percentage: 64, powerSource: .battery, chargeState: .discharging, timeRemaining: 4 * 3600 + 50 * 60)),
                 // 0.5.0: the forecast, from a month of history.
                 ("forecast", BatterySnapshot(percentage: 71, powerSource: .battery, chargeState: .discharging, timeRemaining: 6 * 3600 + 10 * 60)),
+                // 0.6.0: the time left as a range, from a month of history; charging, with where it slows down.
+                ("range", BatterySnapshot(percentage: 71, powerSource: .battery, chargeState: .discharging, timeRemaining: 3 * 3600 + 20 * 60)),
+                ("chargingslows", BatterySnapshot(percentage: 46, powerSource: .powerAdapter, chargeState: .charging, timeRemaining: 80 * 60)),
+                (
+                    "charginglimit",
+                    BatterySnapshot(
+                        percentage: 62, powerSource: .powerAdapter, chargeState: .charging, timeRemaining: 40 * 60, chargeTarget: 85,
+                        targetReason: .chargeLimit)
+                ),
             ]
             /// The charger in each 0.4.0 state, what the Mac draws, and what comes in from the charger.
             let chargers: [String: (adapter: PowerAdapter, systemWatts: Double, chargerWatts: Double)] = [
@@ -139,6 +159,8 @@
                 "hot": (PowerAdapter(watts: 96, name: "96W USB-C Power Adapter"), 14, 14),
                 "nearlyfull": (PowerAdapter(watts: 96, name: "96W USB-C Power Adapter"), 9, 9),
                 "charging": (PowerAdapter(watts: 70, name: "70W USB-C Power Adapter"), 14, 42),
+                "chargingslows": (PowerAdapter(watts: 70, name: "70W USB-C Power Adapter"), 12, 58),
+                "charginglimit": (PowerAdapter(watts: 70, name: "70W USB-C Power Adapter"), 12, 40),
                 "underpowered": (PowerAdapter(watts: 100, name: "100W USB-C Power Adapter"), 6.6, 4.5),
             ]
 
@@ -156,7 +178,7 @@
                             temperature: name == "hot" ? 42.3 : name == "charging" ? 36.4 : 29.6, voltage: 12.41,
                             current: snapshot.isCharging ? 2.35 : name == "weakcharger" || name == "underpowered" ? -0.4 : snapshot.isPluggedIn ? 0 : -1.12),
                         adapter: charger?.adapter)
-                    model.chargeLimit.preview(limit: name == "limit" ? 85 : name == "charging" ? 100 : 80)
+                    model.chargeLimit.preview(limit: name == "limit" || name == "charginglimit" ? 85 : name == "charging" || name == "chargingslows" ? 100 : 80)
                     let tools = Self.sampleTools()
                     model.usage.preview(
                         apps: Array((name.hasPrefix("tools") ? tools + apps : apps).prefix(model.settings.maximumApps)),
@@ -167,10 +189,11 @@
                     model.history.preview(history, profile: sampleProfile(history: history))
                     if name == "tendays" { model.settings.historyRange = .tenDays }
                     HistorySection.previewState = (nil, nil)
-                    if name == "forecast" {
+                    if name == "forecast" || name == "range" {
                         let made = PretendHistory.make(days: 30)
                         model.history.preview(made.history, profile: made.profile)
                     }
+                    if name == "chargingslows" || name == "charginglimit" { model.history.preview(chargeCurve: PretendHistory.makeChargeCurve()) }
                     if name == "historyapp" || name == "historyday" {
                         let made = PretendHistory.make(days: 30)
                         model.history.preview(made.history, profile: made.profile)
@@ -246,6 +269,8 @@
                                     ProcessEnergy(pid: 330, name: "fseventsd", watts: 0.04, isApp: true, isEstimated: true),
                                 ], hardwareWatts: 5.4))
                     }
+                    // The estimates, from the history just set up.
+                    model.battery.reestimate()
                     let view = BatteryPanelView(model: model, close: {})
                         .background(scheme == .dark ? Color(white: 0.16) : Color(white: 0.94))
                         .clipShape(.rect(cornerRadius: 16))

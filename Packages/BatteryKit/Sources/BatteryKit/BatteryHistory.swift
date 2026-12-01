@@ -305,18 +305,19 @@ public struct BatteryHistory: Codable, Sendable, Equatable {
         let inRange = samples[firstSample(after: start)...]
         var totals: [String: Double] = [:]
         totals.reserveCapacity(apps.count)
-        var wattsTotal = 0.0
-        var wattsCount = 0
+        var wattsJoules = 0.0
+        var wattsSeconds = 0.0
         for sample in inRange {
             // A sample that began before `start` counts for the part inside it.
             let fraction = sample.start < start ? max(sample.date.timeIntervalSince(start), 0) / sample.seconds : 1
             for (key, joules) in sample.joules { totals[key, default: 0] += joules * fraction }
-            if let watts = sample.systemWatts, watts > 0 {
-                wattsTotal += watts
-                wattsCount += 1
+            // Weighted by how long each sample is, as the hourly summaries weigh them, so both say the same.
+            if let watts = sample.systemWatts, watts > 0, sample.seconds <= UsageProfile.longestMeasuredSample {
+                wattsJoules += watts * sample.seconds * fraction
+                wattsSeconds += sample.seconds * fraction
             }
         }
-        let averageWatts = wattsCount > 0 ? wattsTotal / Double(wattsCount) : nil
+        let averageWatts = wattsSeconds > 0 ? wattsJoules / wattsSeconds : nil
         var energy: [AppEnergy] = []
         energy.reserveCapacity(totals.count)
         for (key, joules) in totals {

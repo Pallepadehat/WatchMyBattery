@@ -32,6 +32,7 @@ final class AppModel {
         #endif
         // Opened with the chosen retention, as opening it already lets go of anything older.
         self.history = history ?? HistoryRecorder(retention: settings.historyRetention.interval)
+        battery.estimator = { [weak self] raw in self?.estimate(for: raw) ?? .init() }
     }
 
     /// Opens the panel under the menu bar icon (set up by the app delegate).
@@ -67,6 +68,8 @@ final class AppModel {
         settings.showsReplaceTip && isBuiltInBatteryShown != false
     }
 
+    @ObservationIgnored private var workspaceTokens: [any NSObjectProtocol] = []
+
     @ObservationIgnored private lazy var settingsWindow = SettingsWindowController(model: self)
     @ObservationIgnored private lazy var onboardingWindow = OnboardingWindowController(model: self)
 
@@ -97,6 +100,7 @@ final class AppModel {
         GlobalHotkey.shared.action = { [weak self] in self?.togglePanel() }
         registerPanelShortcut()
         widgets.start(model: self)
+        watchWhatEstimatesDependOn()
     }
 
     /// `watchmybattery://panel`, `watchmybattery://history` or `watchmybattery://settings/rules`: what the widgets
@@ -254,11 +258,69 @@ final class AppModel {
             readings: battery.readings)
     }
 
-    /// Where the battery level is headed, on battery: for the panel's chart, the widgets and Shortcuts. Worked out when
-    /// asked, from the history already in memory, which takes microseconds.
-    var forecast: BatteryForecast? {
-        ForecastModel.forecast(
-            snapshot: battery.snapshot, profile: history.profile, history: history.history, lowLevel: BatteryIcon.lowPercentage)
+    /// Where the battery level is headed, on battery, and how long it should last: for the panel, the widgets and
+    /// Shortcuts. Worked out whenever the battery, the history or the open apps change (see ``estimate(for:at:)``).
+    var forecast: BatteryForecast? { battery.estimate.forecast }
+
+    /// While charging, how long until the battery reaches its target, and when it gets to where charging slows down.
+    var chargeEstimate: ChargeEstimate? { battery.estimate.charge }
+
+    /// WatchMyBattery's own estimates for a reading from macOS: the forecast on battery, the time to the target while
+    /// charging. They start from macOS's own time (`raw`'s), and replace it everywhere a time is shown unless Settings
+    /// says otherwise. From the history already in memory: well under a millisecond.
+    func estimate(for raw: BatterySnapshot, at now: Date = Date()) -> BatteryMonitor.Estimate {
+        var estimate = BatteryMonitor.Estimate(replacesTime: settings.usesOwnTimeEstimates)
+        switch raw.chargeState {
+        case .discharging:
+            estimate.forecast = ForecastModel.forecast(
+                snapshot: raw, profile: history.profile, history: history.history, now: now, lowLevel: BatteryIcon.lowPercentage,
+                session: openAppSession())
+        case .charging:
+            estimate.charge = ChargeTimeModel.estimate(snapshot: raw, history: history.history, curve: history.chargeCurve, now: now)
+        case .charged, .notCharging:
+            break
+        }
+        return estimate
+    }
+
+    /// The open app that usually sets the Mac's pace, from the history (``AppSession``): "with Xcode open".
+    private func openAppSession() -> AppSession? {
+        guard settings.recordsHistory else { return nil }
+        let open = NSWorkspace.shared.runningApplications.lazy.filter { !$0.isTerminated }.compactMap(\.bundleIdentifier)
+        return AppSession.choose(
+            open: open, draws: history.appDraws, apps: history.profile.apps, usualWatts: history.usualWatts,
+            pointsPerJoule: history.pointsPerJoule)
+    }
+
+    /// The estimates are worked out again when what they stand on changes: an app opening or quitting (the open app
+    /// that sets the pace), the history (every five minutes on battery), or the setting. The battery's own changes
+    /// already bring a new estimate.
+    private func watchWhatEstimatesDependOn() {
+        let center = NSWorkspace.shared.notificationCenter
+        let reestimate: @Sendable (Notification) -> Void = { [weak self] _ in
+            Task { @MainActor in
+                guard let self, !self.battery.rawSnapshot.isPluggedIn else { return }
+                self.battery.reestimate()
+            }
+        }
+        workspaceTokens = [
+            center.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main, using: reestimate),
+            center.addObserver(forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main, using: reestimate),
+        ]
+        watchEstimateInputs()
+    }
+
+    private func watchEstimateInputs() {
+        withObservationTracking {
+            _ = settings.usesOwnTimeEstimates
+            _ = settings.recordsHistory
+            _ = history.revision
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                self?.battery.reestimate()
+                self?.watchEstimateInputs()
+            }
+        }
     }
 
     /// The numbers behind the panel's estimates, for the current moment.

@@ -100,12 +100,63 @@ enum Benchmarks {
             let profile = Fixtures.twoWeeks()
             return { blackHole(NewAppCheck.newApps(history: history, profile: profile, now: Fixtures.now)) }
         },
-        // 0.5.0: worked out each minute while the panel's history is open, and whenever the widgets' state is written.
+        // 0.6.0: worked out whenever the battery changes on battery (about once a minute), an app opens or quits, or
+        // the history changes: the likely time left and its faster and slower ends, each followed out to empty.
         Benchmark("forecast.compute", budget: .milliseconds(1)) {
             let history = Fixtures.fullDay()
             let profile = Fixtures.twoWeeks()
             let snapshot = BatterySnapshot(percentage: 64, powerSource: .battery, chargeState: .discharging, timeRemaining: 4 * 3600)
             return { blackHole(ForecastModel.forecast(snapshot: snapshot, profile: profile, history: history, now: Fixtures.now)) }
+        },
+        // With an idle Mac, the slowest pace the forecast follows step by step, out to two days.
+        Benchmark("forecast.idle", budget: .milliseconds(1)) {
+            let history = Fixtures.fullDay()
+            let profile = Fixtures.twoWeeks()
+            let snapshot = BatterySnapshot(percentage: 100, powerSource: .battery, chargeState: .discharging, timeRemaining: 60 * 3600)
+            let session = AppSession(app: Fixtures.apps[0], macWatts: 14, pointsPerHour: 20)
+            return {
+                blackHole(ForecastModel.forecast(snapshot: snapshot, profile: profile, history: history, now: Fixtures.now, session: session))
+            }
+        },
+        // Whenever the history changes (every five minutes on battery): what each app draws while running.
+        Benchmark("profile.appDraws", budget: .milliseconds(2)) {
+            let profile = Fixtures.twoWeeks()
+            let start = Fixtures.now.addingTimeInterval(-UsageProfile.retention)
+            return { blackHole(profile.appDraws(since: start)) }
+        },
+        // With each estimate, from what's open: picking the app that sets the pace.
+        Benchmark("session.choose", budget: .microseconds(100)) {
+            let profile = Fixtures.twoWeeks()
+            let start = Fixtures.now.addingTimeInterval(-UsageProfile.retention)
+            let draws = profile.appDraws(since: start)
+            let usual = profile.averageWatts(since: start)
+            let open = Fixtures.apps.prefix(30).map(\.key)
+            return {
+                blackHole(AppSession.choose(open: open, draws: draws, apps: profile.apps, usualWatts: usual, pointsPerJoule: 100 / (60 * 3600.0)))
+            }
+        },
+        // Whenever the panel's history, the widgets or an app's card show the last 24 hours: every app's battery,
+        // Display & System and while asleep.
+        Benchmark("profile.ledgerDay", budget: .microseconds(500)) {
+            let profile = Fixtures.twoWeeks()
+            let start = Fixtures.now.addingTimeInterval(-BatteryHistory.retention)
+            return { blackHole(profile.ledger(from: start, to: Fixtures.now)) }
+        },
+        // Whenever the battery changes while charging: the time to the target, from this charge's percents.
+        Benchmark("chargeTime.estimate", budget: .microseconds(200)) {
+            var history = BatteryHistory()
+            var date = Fixtures.now.addingTimeInterval(-3600)
+            history.record(Fixtures.snapshot(30, pluggedIn: false), at: date)
+            for level in 30...70 {
+                date += 70
+                history.record(
+                    BatterySnapshot(percentage: level, powerSource: .powerAdapter, chargeState: .charging, timeRemaining: 3600), at: date)
+            }
+            let snapshot = BatterySnapshot(percentage: 70, powerSource: .powerAdapter, chargeState: .charging, timeRemaining: 3600)
+            let charge = history
+            let curve = ChargeCurve()
+            let now = date.addingTimeInterval(30)
+            return { blackHole(ChargeTimeModel.estimate(snapshot: snapshot, history: charge, curve: curve, now: now)) }
         },
         Benchmark("weeklySummary", budget: .milliseconds(5)) {
             let profile = Fixtures.twoWeeks()

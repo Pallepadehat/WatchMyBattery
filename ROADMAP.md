@@ -207,6 +207,16 @@ See the [changelog](CHANGELOG.md).
 - [x] Rules for low battery: turn on Low Power Mode or quit chosen apps at a level you pick ([#44](https://github.com/Pallepadehat/WatchMyBattery/issues/44))
 - [x] A forecast: where the level is headed, and when it should reach 20%, from the current pace and your usual day
 
+## 0.6.0: smarter estimates ✅
+
+Time left as a range, time to full, and numbers you can trust. See the [changelog](CHANGELOG.md).
+
+- [x] Time left as a range, like 4:10–5:20, from the current draw and what's usual at this hour, on weekdays or weekends; one figure when it's sure ([#94](https://github.com/Pallepadehat/WatchMyBattery/issues/94))
+- [x] Time to full that knows charging slows down, learned from this battery's own charges: "80% in 25m · 1:05", or "at 14:20" for a charge limit ([#95](https://github.com/Pallepadehat/WatchMyBattery/issues/95))
+- [x] Estimates that know which apps are open: with Xcode open, the usual drain while Xcode runs ([#96](https://github.com/Pallepadehat/WatchMyBattery/issues/96))
+- [x] Each app's draw while it's running, to compare apps fairly ([#97](https://github.com/Pallepadehat/WatchMyBattery/issues/97))
+- [x] How much of the Mac's draw the apps account for, and Display & System for the rest, in the panel and the history ([#98](https://github.com/Pallepadehat/WatchMyBattery/issues/98))
+
 ## Waiting on a Developer ID
 
 - [ ] Sign with Developer ID and notarize releases, so new users don't have to click "Open Anyway" ([#8](https://github.com/Pallepadehat/WatchMyBattery/issues/8)). This needs a paid Apple Developer Program membership; until then, releases aren't notarized and `install.sh` handles the first launch.

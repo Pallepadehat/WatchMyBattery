@@ -20,8 +20,8 @@ struct HistorySection: View {
     let isVisible: Bool
     @Binding var isExpanded: Bool
     @Binding var range: HistoryRange
-    /// The level chart goes on past now, to where the battery is headed.
-    var showsForecast = true
+    /// Where the battery is headed, for the level chart to go on past now; `nil` to stop at now.
+    var forecast: BatteryForecast?
     /// Opens Settings › History, at an app's own history when its key is given.
     let openHistory: (String?) -> Void
 
@@ -88,10 +88,6 @@ struct HistorySection: View {
 extension HistorySection {
     @ViewBuilder private var lastDay: some View {
         let history = recorder.history
-        let forecast =
-            showsForecast
-            ? ForecastModel.forecast(snapshot: snapshot, profile: recorder.profile, history: history, now: now, lowLevel: BatteryIcon.lowPercentage)
-            : nil
         LevelChart(
             buckets: history.levelBuckets(endingAt: now, current: snapshot), start: start, now: now, current: snapshot,
             usesColor: usesColor, forecast: forecast)
@@ -103,9 +99,7 @@ extension HistorySection {
             ForecastRow(forecast: forecast)
         }
 
-        appList(
-            title: "Used the most battery", apps: history.appEnergy(since: start), sampledTime: history.sampledTime(since: start),
-            from: start, to: now, granularity: .hour)
+        appList(title: "Used the most battery", ledger: recorder.profile.ledger(from: start, to: now), from: start, to: now, granularity: .hour)
     }
 
     /// Only read while shown, like the day's history, so the panel doesn't redraw for it otherwise.
@@ -120,26 +114,24 @@ extension HistorySection {
             let report = profile.report(from: day.start, to: end, granularity: .hour)
             SelectedDayRow(day: day) { withAnimation(.snappy(duration: 0.25)) { selectedDay = nil } }
             appList(
-                title: "Used the most on \(day.start.formatted(.dateTime.weekday(.wide)))",
-                apps: report.apps.map { BatteryHistory.AppEnergy(app: $0.app, joules: $0.joules, batteryTime: $0.batteryTime) },
-                sampledTime: report.sampledSeconds, from: day.start, to: end, granularity: .hour)
+                title: "Used the most on \(day.start.formatted(.dateTime.weekday(.wide)))", ledger: report.ledger, from: day.start, to: end,
+                granularity: .hour)
         } else {
             if let average = AverageDay(days) {
                 AverageDayRow(average: average)
             }
-            appList(
-                title: "Used the most battery", apps: profile.appEnergy(since: since), sampledTime: profile.sampledTime(since: since),
-                from: since, to: now, granularity: .day)
+            appList(title: "Used the most battery", ledger: profile.ledger(from: since, to: now), from: since, to: now, granularity: .day)
         }
     }
 
-    /// The apps, each opening onto its own use over the same time.
+    /// The apps, each opening onto its own use over the same time, then Display & System and while asleep: all from
+    /// the same ledger, so they add up to the battery used, and say what Settings › Stats says for the same time.
     private func appList(
-        title: LocalizedStringKey, apps: [BatteryHistory.AppEnergy], sampledTime: TimeInterval, from: Date, to: Date,
-        granularity: UsageReport.Granularity
+        title: LocalizedStringKey, ledger: BatteryLedger, from: Date, to: Date, granularity: UsageReport.Granularity
     ) -> some View {
         AppHistoryList(
-            title: title, apps: apps, sampledTime: sampledTime, rate: recorder.pointsPerJoule, openApp: $openApp, showsMore: $showsMoreApps
+            title: title, apps: ledger.apps.map { BatteryHistory.AppEnergy(app: $0.app, joules: $0.joules, batteryTime: nil) },
+            sampledTime: ledger.sampledSeconds, rate: ledger.rate, ledger: ledger, openApp: $openApp, showsMore: $showsMoreApps
         ) { app in
             AppHistoryPeek(
                 report: recorder.profile.appReport(for: app.id, from: from, to: to, granularity: granularity), app: app.app,
@@ -547,12 +539,17 @@ private struct ForecastRow: View {
     }
 
     private var help: Text {
-        switch forecast.basis {
-        case .usualDay:
-            Text("At the pace your Mac is going now, then the way the battery usually goes at these hours. A guess, not a promise: it moves with what you do.")
-        case .currentPace:
-            Text("At the pace your Mac is going now. Once there's a few days of history, it also counts how the battery usually goes later in the day.")
-        }
+        let basis =
+            switch forecast.basis {
+            case .usualDay:
+                Text(
+                    "At the pace your Mac is going now, then the way the battery usually goes at these hours, on weekdays or weekends as today is. A guess, not a promise: it moves with what you do."
+                )
+            case .currentPace:
+                Text("At the pace your Mac is going now. Once there's a few days of history, it also counts how the battery usually goes later in the day.")
+            }
+        guard let session = forecast.session else { return basis }
+        return Text("\(basis) \(Text("With \(session.app.name) open, it also counts how fast the battery usually goes while it runs."))")
     }
 }
 
@@ -567,6 +564,8 @@ private struct AppHistoryList<Peek: View>: View {
     let sampledTime: TimeInterval
     /// Percentage points of the battery per joule, to say how much of it each app used.
     let rate: Double?
+    /// Where the battery went, for the rows after the apps: Display & System, and while asleep.
+    let ledger: BatteryLedger
     @Binding var openApp: String?
     @Binding var showsMore: Bool
     @ViewBuilder let peek: (BatteryHistory.AppEnergy) -> Peek
@@ -621,7 +620,125 @@ private struct AppHistoryList<Peek: View>: View {
                     }
                     .transition(.opacity)
                 }
+                ForEach(RestRow.rows(ledger)) { row in
+                    RestRow(row: row, appShare: ledger.appShare, fraction: most > 0 ? min(row.joules / most, 1) : 0)
+                        .padding(.top, 1)
+                }
             }
+        }
+    }
+}
+
+/// "Display & System 9%" and "While Asleep 3%": the rest of the battery used, after the apps, in the list with them,
+/// so the apps' shares aren't read as the whole battery, and the rows add up to the battery used. The screen and the
+/// rest of the hardware aren't measured part by part, so they're one row, named for what's in it. Not buttons: there's
+/// no app behind them to look closer at.
+struct RestRow: View {
+    /// One of the rows.
+    struct Row: Identifiable {
+        enum Kind: Hashable {
+            case system
+            case asleep
+        }
+
+        let kind: Kind
+        /// Percentage points of the battery.
+        let points: Double
+        /// For its bar, against the apps': the energy it stands for (for while asleep, at the ledger's rate).
+        let joules: Double
+
+        var id: Kind { kind }
+    }
+
+    /// The rows worth showing for a ledger: each a little more than a sliver, once there's a rate to say it with.
+    static func rows(_ ledger: BatteryLedger) -> [Row] {
+        guard let rate = ledger.rate, rate > 0 else { return [] }
+        var rows: [Row] = []
+        if let points = ledger.systemPoints, points >= 0.5 { rows.append(Row(kind: .system, points: points, joules: ledger.systemJoules)) }
+        if let points = ledger.asleepPoints, points >= 0.5 { rows.append(Row(kind: .asleep, points: points, joules: points / rate)) }
+        return rows
+    }
+
+    let row: Row
+    /// The share of the Mac's energy while awake the apps account for.
+    let appShare: Double?
+    /// Its size against the hungriest app's, 0–1.
+    let fraction: Double
+
+    var body: some View {
+        HStack(spacing: 7) {
+            RestRow.icon(row.kind, size: 18)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(RestRow.title(row.kind))
+                        .lineLimit(1)
+                    Spacer(minLength: 6)
+                    Text(HistoryText.batteryPoints(row.points))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                    // Room for the apps' chevrons, so the numbers line up.
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 8, weight: .bold))
+                        .hidden()
+                }
+                .font(.system(size: 12))
+                GeometryReader { proxy in
+                    Capsule()
+                        .fill(.secondary.opacity(0.5))
+                        .frame(width: max(proxy.size.width * fraction, 3))
+                }
+                .frame(height: 3)
+            }
+        }
+        .help(Text(RestRow.help(row.kind, appShare: appShare)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(RestRow.title(row.kind)))
+        .accessibilityValue(
+            Text("Used about \(HistoryText.batteryPoints(row.points)) of the battery. \(RestRow.help(row.kind, appShare: appShare))"))
+    }
+
+    static func title(_ kind: Row.Kind) -> LocalizedStringKey {
+        switch kind {
+        case .system: "Display & System"
+        case .asleep: "While Asleep"
+        }
+    }
+
+    @ViewBuilder static func icon(_ kind: Row.Kind, size: CGFloat) -> some View {
+        switch kind {
+        case .system:
+            Image(nsImage: SystemIcons.displays)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: size, height: size)
+        case .asleep:
+            Image(systemName: "moon.zzz.fill")
+                .font(.system(size: size * 0.5, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: size, height: size)
+                .background(Color.indigo.gradient, in: .rect(cornerRadius: size * 0.24, style: .continuous))
+        }
+    }
+
+    /// What's in it.
+    static func help(_ kind: Row.Kind, appShare: Double?) -> String {
+        switch kind {
+        case .system:
+            guard let appShare else {
+                return String(
+                    localized:
+                        "What the Mac used beyond the apps measured: the screen, Wi‑Fi and the rest of the hardware, macOS's own work, and apps too small to list."
+                )
+            }
+            return String(
+                localized:
+                    "What the Mac used beyond the apps measured: the screen, Wi‑Fi and the rest of the hardware, macOS's own work, and apps too small to list. The apps account for \(HistoryText.share(appShare)) of what the Mac drew."
+            )
+        case .asleep:
+            return String(
+                localized:
+                    "Battery used while the Mac slept, and the odd stretch when nothing was measured (WatchMyBattery wasn't running, say)."
+            )
         }
     }
 }
@@ -699,10 +816,13 @@ private struct AppHistoryPeek: View {
             }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 if let report {
-                    Text(HistoryText.peekFacts(report))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                    ViewThatFits(in: .horizontal) {
+                        Text(HistoryText.peekFacts(report))
+                        Text(HistoryText.peekFacts(report, brief: true))
+                    }
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
                 }
                 Spacer(minLength: 4)
                 Button(action: more) {

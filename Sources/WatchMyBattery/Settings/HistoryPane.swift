@@ -9,6 +9,17 @@ import SwiftUI
 /// Laid out like Screen Time: a few numbers, a chart under them, and the apps. Each report is worked out once, when
 /// the period or the history changes, never while drawing.
 struct HistoryPane: View {
+    /// How the apps are ranked.
+    enum AppRanking: Hashable {
+        /// How much of the battery each used over the period: what adds up.
+        case batteryUsed
+        /// What each draws in the hours it runs: what's heavier, whether it's open all day or for an hour.
+        case whileRunning
+    }
+
+    /// What the apps open ranked by: how much they used, except in the preview renderer's pictures.
+    @MainActor static var previewRanking = AppRanking.batteryUsed
+
     let model: AppModel
     /// The app whose page is open, by key. A page of its own within the pane, with a way back, the way System
     /// Settings opens a row.
@@ -53,6 +64,8 @@ private struct HistoryOverview: View {
     @State private var picked: UsageReport?
     @State private var showsAllApps = false
     @State private var now = Date()
+    /// How the apps are ranked: by how much of the battery they used, or by what they draw while running.
+    @State private var ranking = HistoryPane.previewRanking
 
     private static let appCount = 10
 
@@ -163,19 +176,42 @@ private struct HistoryOverview: View {
             : period.start.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))
     }
 
+    typealias AppRanking = HistoryPane.AppRanking
+
     @ViewBuilder private func appsSection(_ report: UsageReport) -> some View {
         let shownReport = picked ?? report
-        let apps = shownReport.apps
+        // The report's own rate, the one its ledger adds up with: the panel says the same for the same time.
+        let rate = shownReport.ledger.rate
+        let apps =
+            switch ranking {
+            case .batteryUsed: shownReport.apps
+            case .whileRunning:
+                shownReport.apps.filter { $0.runningWatts != nil }.sorted { ($0.runningWatts ?? 0, $1.id) > ($1.runningWatts ?? 0, $0.id) }
+            }
         Section {
             if apps.isEmpty {
-                Text(shownReport.sampledSeconds > 0 ? "No app used much battery." : "Apps show up here once they've been measured on battery.")
-                    .foregroundStyle(.secondary)
+                Text(
+                    shownReport.apps.isEmpty
+                        ? (shownReport.sampledSeconds > 0 ? "No app used much battery." : "Apps show up here once they've been measured on battery.")
+                        : "No app has run long enough on battery to compare yet."
+                )
+                .foregroundStyle(.secondary)
             } else {
                 let shown = showsAllApps ? apps : Array(apps.prefix(Self.appCount))
-                let most = apps.first?.joules ?? 1
-                let rate = model.history.pointsPerJoule
-                ForEach(shown) { app in
-                    AppRankRow(app: app, fraction: most > 0 ? app.joules / most : 0, rate: rate) { open(app.id) }
+                switch ranking {
+                case .batteryUsed:
+                    let most = apps.first?.joules ?? 1
+                    ForEach(shown) { app in
+                        AppRankRow(app: app, fraction: most > 0 ? app.joules / most : 0, rate: rate, ranking: ranking) { open(app.id) }
+                    }
+                    ForEach(RestRow.rows(shownReport.ledger)) { row in
+                        RestRankRow(row: row, appShare: shownReport.ledger.appShare, fraction: most > 0 ? min(row.joules / most, 1) : 0)
+                    }
+                case .whileRunning:
+                    let most = apps.first?.runningWatts ?? 1
+                    ForEach(shown) { app in
+                        AppRankRow(app: app, fraction: most > 0 ? (app.runningWatts ?? 0) / most : 0, rate: rate, ranking: ranking) { open(app.id) }
+                    }
                 }
                 if apps.count > Self.appCount {
                     Button(showsAllApps ? String(localized: "Show Fewer") : String(localized: "Show All \(apps.count) Apps")) {
@@ -185,19 +221,56 @@ private struct HistoryOverview: View {
                 }
             }
         } header: {
-            if let period = pickedPeriod {
-                Text("Apps · \(periodName(period, in: report))")
-            } else {
-                Text("Apps")
+            HStack {
+                if let period = pickedPeriod {
+                    Text("Apps · \(periodName(period, in: report))")
+                } else {
+                    Text("Apps")
+                }
+                Spacer()
+                Picker("Rank By", selection: $ranking.animation(.snappy(duration: 0.25))) {
+                    Text("Battery Used").tag(AppRanking.batteryUsed)
+                    Text("While Running").tag(AppRanking.whileRunning)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .controlSize(.small)
+                .fixedSize()
+                .help(
+                    "Battery Used: how much of the battery each app used in all. While Running: what each draws in the hours it runs, to compare apps fairly.")
             }
         } footer: {
-            Text(
-                model.history.pointsPerJoule == nil
-                    ? "Measured every few minutes on battery. Each app's share of what the apps used; how much of the battery that was shows once there's more history."
-                    : "Measured every few minutes on battery: about how much of a full battery each app used."
+            appsFooter(shownReport, rate: rate)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func appsFooter(_ report: UsageReport, rate: Double?) -> Text {
+        switch ranking {
+        case .whileRunning:
+            return Text(
+                "What each app draws, on average, in the hours it runs on battery: whether it's open all day or for an hour, the heavier app is higher. Apps that ran less than half an hour aren't compared yet."
             )
-            .font(.callout)
-            .foregroundStyle(.secondary)
+        case .batteryUsed:
+            guard rate != nil else {
+                return Text(
+                    "Measured every few minutes on battery. Each app's share of what the apps used; how much of the battery that was shows once there's more history."
+                )
+            }
+            let measured = Text("Measured every few minutes on battery: about how much of a full battery each app used.")
+            let kinds = Set(RestRow.rows(report.ledger).map(\.kind))
+            guard !kinds.isEmpty else { return measured }
+            let used = HistoryText.batteryPoints(report.ledger.drained)
+            let rest =
+                kinds.contains(.asleep)
+                ? Text(
+                    "With Display & System (the screen, Wi‑Fi and the other hardware, macOS's own work, and apps too small to list) and what went while the Mac slept, they add up to all the battery used: \(used)."
+                )
+                : Text(
+                    "With Display & System (the screen, Wi‑Fi and the other hardware, macOS's own work, and apps too small to list), they add up to all the battery used: \(used)."
+                )
+            return Text("\(measured) \(rest)")
         }
     }
 }
@@ -421,6 +494,7 @@ private struct AppRankRow: View {
     let fraction: Double
     /// Percentage points of the battery per joule; `nil` until it's known.
     let rate: Double?
+    var ranking = HistoryPane.AppRanking.batteryUsed
     let open: () -> Void
 
     @State private var isHovered = false
@@ -438,7 +512,7 @@ private struct AppRankRow: View {
                         Text(app.app.name)
                             .lineLimit(1)
                         Spacer(minLength: 8)
-                        HistoryText.appUse(joules: app.joules, share: app.share, rate: rate)
+                        trailing
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                     }
@@ -459,11 +533,60 @@ private struct AppRankRow: View {
         .accessibilityHint("Opens its history.")
     }
 
+    @ViewBuilder private var trailing: some View {
+        switch ranking {
+        case .batteryUsed:
+            HistoryText.appUse(joules: app.joules, share: app.share, rate: rate)
+        case .whileRunning:
+            if let watts = app.runningWatts {
+                Text("\(Text(HistoryText.watts(watts)).foregroundStyle(.primary).fontWeight(.medium)) over \(HistoryText.duration(app.runningSeconds))")
+            }
+        }
+    }
+
     private var accessibilityValue: String {
+        if ranking == .whileRunning, let watts = app.runningWatts {
+            return String(localized: "Draws \(HistoryText.watts(watts)) while running, over \(HistoryText.duration(app.runningSeconds))")
+        }
         var parts = [String]()
         if let use = HistoryText.batteryUse(joules: app.joules, rate: rate) { parts.append(String(localized: "Used about \(use) of the battery")) }
         parts.append(String(localized: "\(HistoryText.share(app.share)) of what apps used"))
         return parts.joined(separator: ", ")
+    }
+}
+
+/// "Display & System 9% of battery" and "While Asleep 3% of battery", under the apps: the rest of the battery used,
+/// so the rows add up to it. Not buttons: there's no app behind them.
+private struct RestRankRow: View {
+    let row: RestRow.Row
+    let appShare: Double?
+    let fraction: Double
+
+    private var points: Double { row.points }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            RestRow.icon(row.kind, size: 22)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(RestRow.title(row.kind))
+                        .lineLimit(1)
+                    Spacer(minLength: 8)
+                    HistoryText.appUse(points: points, share: 0)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+                ShareBar(fraction: fraction, tint: Color.secondary.opacity(0.6))
+            }
+            // Room for the apps' chevrons, so the numbers line up.
+            Image(systemName: "chevron.right")
+                .font(.system(size: 10, weight: .semibold))
+                .hidden()
+        }
+        .help(RestRow.help(row.kind, appShare: appShare))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(RestRow.title(row.kind)))
+        .accessibilityValue(Text("Used about \(HistoryText.batteryPoints(points)) of the battery. \(RestRow.help(row.kind, appShare: appShare))"))
     }
 }
 
@@ -517,7 +640,7 @@ private struct AppHistoryPage: View {
                         switch mode {
                         case .days:
                             AppUsageBars(
-                                report: report, tint: AppLook.of(report.app).tint, rate: model.history.pointsPerJoule, height: 140, showsAxes: true,
+                                report: report, tint: AppLook.of(report.app).tint, rate: report.rate, height: 140, showsAxes: true,
                                 selection: $selection
                             )
                             .transition(.opacity)
@@ -597,10 +720,15 @@ private struct AppHistoryPage: View {
 
     private func metrics(_ report: AppUsageReport, period: HistoryPeriod) -> [MetricItem] {
         [
-            HistoryText.batteryUse(joules: report.joules, rate: model.history.pointsPerJoule).map {
+            HistoryText.batteryUse(joules: report.joules, rate: report.rate).map {
                 MetricItem(title: Text("Battery Used"), value: $0, help: Text("About how much of a full battery it used."))
             } ?? MetricItem(title: Text("Share"), value: HistoryText.share(report.share), unit: Text("of apps")),
-            MetricItem(title: Text("Average Draw"), value: report.averageWatts.map(HistoryText.watts) ?? "–"),
+            MetricItem(
+                title: Text("While Running"), value: report.runningWatts.map(HistoryText.watts) ?? "–",
+                unit: report.runningWatts == nil ? nil : Text("over \(HistoryText.duration(report.runningSeconds))"),
+                help: report.runningWatts == nil
+                    ? Text("Shows once it's run for half an hour on battery.")
+                    : Text("What it draws, on average, in the hours it runs on battery: to compare it fairly with apps that run more or less often.")),
             MetricItem(title: Text("Active"), value: report.activeDays.formatted(), unit: Text("of \(report.dayCount) days")),
             trend(report, period: period),
         ]
@@ -645,9 +773,9 @@ private struct AppHistoryPage: View {
                     report.granularity == .week
                     ? String(localized: "Week of \(period.start.formatted(.dateTime.day().month(.abbreviated)))")
                     : period.start.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))
-                Text("\(Text(name).foregroundStyle(.primary))  \(periodCost(period))")
+                Text("\(Text(name).foregroundStyle(.primary))  \(periodCost(period, rate: report.rate))")
             } else {
-                Text(model.history.pointsPerJoule == nil ? "Energy it used" : "Battery it used")
+                Text(report.rate == nil ? "Energy it used" : "Battery it used")
             }
         case .hours:
             if let hour = report.busiestHour {
@@ -660,9 +788,9 @@ private struct AppHistoryPage: View {
         }
     }
 
-    private func periodCost(_ period: AppUsageReport.Period) -> String {
+    private func periodCost(_ period: AppUsageReport.Period, rate: Double?) -> String {
         if period.joules <= 0 { return String(localized: "not used") }
-        if let use = HistoryText.batteryUse(joules: period.joules, rate: model.history.pointsPerJoule) { return use }
+        if let use = HistoryText.batteryUse(joules: period.joules, rate: rate) { return use }
         return (period.joules / 3600).formatted(.number.precision(.significantDigits(2))) + " Wh"
     }
 }

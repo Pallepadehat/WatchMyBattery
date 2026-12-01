@@ -486,6 +486,13 @@ private struct PanelPane: View {
                         Text("On battery, the last 24 hours' chart goes on past now with where the level is headed, and when it should reach 20%.")
                     }
                 }
+                Toggle(isOn: $settings.usesOwnTimeEstimates) {
+                    SettingLabel("Smarter Time Left", symbol: "clock.fill", color: .indigo) {
+                        Text(
+                            "The time left from the pace now, how your battery usually goes at this hour and with the apps you have open, as a range when it can't be sure; and the time to full from how your battery slows down as it fills. Off, it's macOS's own time, from the last few minutes."
+                        )
+                    }
+                }
                 Toggle(isOn: $settings.showsSleep) {
                     SettingLabel("Sleep", symbol: "moon.zzz.fill", color: .purple) {
                         Text("The last sleep and how much it used, and what's keeping the Mac awake.")

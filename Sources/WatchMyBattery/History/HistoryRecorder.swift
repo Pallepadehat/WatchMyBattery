@@ -27,11 +27,18 @@ import Observation
 final class HistoryRecorder {
     private(set) var history: BatteryHistory
     private(set) var profile: UsageProfile {
-        didSet { pointsPerJoule = profile.pointsPerJoule }
+        didSet { updateDerived() }
     }
     /// How much of the battery a joule is on this Mac (``UsageProfile/pointsPerJoule``), kept with the profile so
     /// every app row doesn't work it out again: "Safari used 6% of the battery".
     private(set) var pointsPerJoule: Double?
+    /// What each app draws while running, and the Mac with it (``UsageProfile/appDraws(since:calendar:)``), over the
+    /// last two weeks: for the time left with an app open. Kept with the profile, as it's read on every estimate.
+    @ObservationIgnored private(set) var appDraws: [String: AppDraw] = [:]
+    /// The Mac's average draw on battery over the same two weeks.
+    @ObservationIgnored private(set) var usualWatts: Double?
+    /// How this battery's charging slows down as it fills, learned from its charges (``ChargeCurve``).
+    @ObservationIgnored private(set) var chargeCurve = ChargeCurve()
     /// Goes up whenever the profile changes, for views that work something out from it once and keep it (Settings ›
     /// History), rather than comparing whole profiles.
     private(set) var revision = 0
@@ -56,6 +63,9 @@ final class HistoryRecorder {
     @ObservationIgnored private var lastSaved = Date.distantPast
     /// Whether the last vitals reading found the battery holding, to notice when it reaches its limit.
     @ObservationIgnored private var wasHolding: Bool?
+    /// Whether the battery was charging at the last reading, to learn from a charge once it's over.
+    @ObservationIgnored private var wasCharging = false
+    @ObservationIgnored private let chargeCurveURL: URL?
 
     static let interval: Duration = .seconds(5 * 60)
     private static let leeway: Duration = .seconds(60)
@@ -75,7 +85,8 @@ final class HistoryRecorder {
         if store.isOnDisk, let legacyFileURL { Self.importLegacy(from: legacyFileURL, into: store) }
         history = store.history
         profile = store.profile
-        pointsPerJoule = store.profile.pointsPerJoule
+        chargeCurveURL = storeURL == nil ? nil : Self.chargeCurveURL
+        if let chargeCurveURL { chargeCurve = ChargeCurve.load(from: chargeCurveURL) }
         let vitalsURL = storeURL == nil ? nil : Self.vitalsStoreURL
         vitalsStore = VitalsStore.open(at: vitalsURL, retention: retention) { error in
             Logger.app.error("Couldn't open the battery vitals, starting them over: \(error.localizedDescription, privacy: .public)")
@@ -85,8 +96,18 @@ final class HistoryRecorder {
             if LaunchOptions.pretendsHistory {
                 (history, profile) = PretendHistory.make()
                 vitals = PretendHistory.makeVitals()
+                chargeCurve = PretendHistory.makeChargeCurve()
             }
         #endif
+        updateDerived()
+    }
+
+    /// What's worked out from the profile once per change rather than once per use.
+    private func updateDerived() {
+        pointsPerJoule = profile.pointsPerJoule
+        let since = Date().addingTimeInterval(-UsageProfile.retention)
+        appDraws = profile.appDraws(since: since)
+        usualWatts = profile.averageWatts(since: since)
     }
 
     /// `~/Library/Application Support/WatchMyBattery/History.store`, or in the folder of an isolated run.
@@ -94,6 +115,9 @@ final class HistoryRecorder {
 
     /// `Vitals.store`, next to the history.
     nonisolated static var vitalsStoreURL: URL? { supportFolder?.appending(path: "Vitals.store") }
+
+    /// `ChargeCurve.json`, next to the history.
+    nonisolated static var chargeCurveURL: URL? { supportFolder?.appending(path: "ChargeCurve.json") }
 
     /// Where the history was kept before 0.2.5, as a property list.
     nonisolated static var legacyFileURL: URL? { supportFolder?.appending(path: "History.plist") }
@@ -139,6 +163,8 @@ final class HistoryRecorder {
     func clear() {
         store.removeAll()
         vitalsStore.removeAll()
+        chargeCurve = ChargeCurve()
+        saveChargeCurve()
         detector.reset()
         // Start again from the current level.
         if let model { store.record(model.battery.snapshot) }
@@ -204,6 +230,9 @@ final class HistoryRecorder {
         if snapshot.hasBattery { startReadingVitals() } else { stopReadingVitals() }
         store.record(snapshot)
         publish()
+        // A charge just ended (it's full, held at its limit, or unplugged): learn how it slowed down as it filled.
+        if wasCharging, !snapshot.isCharging { learnFromCharge() }
+        wasCharging = snapshot.isCharging
         save(force: false)
         if snapshot.hasBattery, !snapshot.isPluggedIn {
             startSampling()
@@ -276,6 +305,24 @@ final class HistoryRecorder {
         let watts = detector.averageWatts(of: app.key) ?? 0
         let gained = Estimates(snapshot: model.battery.snapshot, systemWatts: systemWatts).timeGained(byQuitting: watts)
         Task { await model.notifier.notifyRunaway(app, pid: pid, minutes: Int(detector.window / 60), timeGained: gained) }
+    }
+
+    // MARK: - Charging
+
+    private func learnFromCharge() {
+        guard !LaunchOptions.pretendsHistory else { return }
+        let before = chargeCurve
+        chargeCurve.learn(from: history.levels)
+        if chargeCurve != before { saveChargeCurve() }
+    }
+
+    private func saveChargeCurve() {
+        guard let chargeCurveURL else { return }
+        do {
+            try chargeCurve.save(to: chargeCurveURL)
+        } catch {
+            Logger.app.error("Couldn't save the charge curve: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     // MARK: - Vitals
@@ -355,6 +402,10 @@ final class HistoryRecorder {
         func preview(vitals: BatteryVitals) {
             self.vitals = vitals
             vitalsRevision += 1
+        }
+
+        func preview(chargeCurve: ChargeCurve) {
+            self.chargeCurve = chargeCurve
         }
 
         func preview(_ history: BatteryHistory, profile: UsageProfile = UsageProfile()) {
