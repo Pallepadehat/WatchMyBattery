@@ -41,6 +41,9 @@ public struct WidgetState: Codable, Sendable, Equatable {
         public var share: Double
         /// The battery time it cost; `nil` without power readings.
         public var batteryTime: TimeInterval?
+        /// Percentage points of the battery it used, as the panel's last 24 hours say (``BatteryLedger``); `nil`
+        /// until this Mac's rate is known, or from a version before 0.6.0.
+        public var points: Double?
         /// Its icon, a PNG next to the state file, by file name.
         public var iconFile: String?
         /// The colour the panel gives its slice, from its icon, as sRGB red, green and blue (0–1).
@@ -50,8 +53,9 @@ public struct WidgetState: Codable, Sendable, Equatable {
 
         public init(
             key: String, name: String, bundleIdentifier: String?, share: Double, batteryTime: TimeInterval?, iconFile: String?,
-            tint: [Double]? = nil
+            tint: [Double]? = nil, points: Double? = nil
         ) {
+            self.points = points
             self.key = key
             self.name = name
             self.bundleIdentifier = bundleIdentifier
@@ -206,6 +210,8 @@ public struct WidgetState: Codable, Sendable, Equatable {
             return true
         }
         if apps.map(\.key) != other.apps.map(\.key) || accessories != other.accessories { return true }
+        // Whole percents, as the widget shows them.
+        if apps.map({ $0.points.map { Int($0.rounded()) } }) != other.apps.map({ $0.points.map { Int($0.rounded()) } }) { return true }
         if forecast?.reachesLow != other.forecast?.reachesLow || forecast?.runsOut != other.forecast?.runsOut { return true }
         return usedToday != other.usedToday || canSwitchLowPowerMode != other.canSwitchLowPowerMode
     }

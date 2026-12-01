@@ -108,13 +108,17 @@ final class WidgetPublisher {
         let now = Date()
         let history = model.history.history
         let since = now.addingTimeInterval(-BatteryHistory.retention)
-        let energy = history.appEnergy(since: since).filter { !model.settings.isExcluded(bundleIdentifier: $0.app.bundleIdentifier) }
+        // The same ledger as the panel's "Last 24 Hours", so the widget says what the panel says.
+        let ledger = model.history.profile.ledger(from: since, to: now)
+        let averageWatts = model.history.profile.averageWatts(since: since)
+        let energy = ledger.apps.filter { !model.settings.isExcluded(bundleIdentifier: $0.app.bundleIdentifier) }
         let total = energy.reduce(0) { $0 + $1.joules }
         let apps = energy.prefix(4).map { app in
             let look = AppLook.of(app.app)
             return WidgetState.App(
                 key: app.id, name: app.app.name, bundleIdentifier: app.app.bundleIdentifier, share: total > 0 ? app.joules / total : 0,
-                batteryTime: app.batteryTime, iconFile: icon(for: look, key: app.id), tint: Self.components(of: look.tint))
+                batteryTime: averageWatts.map { app.joules / $0 }, iconFile: icon(for: look, key: app.id), tint: Self.components(of: look.tint),
+                points: app.points)
         }
         let accessories = model.accessories.accessories.map { accessory in
             WidgetState.Accessory(

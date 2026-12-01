@@ -47,8 +47,16 @@ public struct UsageReport: Sendable, Equatable {
         public let activeDays: Int
         /// When it was last among the apps using the most, however long ago.
         public let lastSeen: Date?
+        /// Measured time on battery in the hours it ran (used any energy in).
+        public let runningSeconds: Double
+        /// Percentage points of the battery, from the report's ledger; `nil` until this Mac's rate is known.
+        public let points: Double?
 
         public var id: String { app.key }
+
+        /// Its own average draw in the hours it ran, to compare apps fairly whether they're open all day or for an
+        /// hour; `nil` until it's run for ``AppDraw/minimumRunning``.
+        public var runningWatts: Double? { runningSeconds >= AppDraw.minimumRunning ? joules / runningSeconds : nil }
     }
 
     public let granularity: Granularity
@@ -58,6 +66,9 @@ public struct UsageReport: Sendable, Equatable {
     public let apps: [App]
     /// The Mac's average power draw on battery while measured; `nil` without power readings.
     public let averageWatts: Double?
+    /// Where the battery went over the whole report: the apps, Display & System and while asleep, adding up to the
+    /// battery used. Its rate is the one every figure in the report uses.
+    public let ledger: BatteryLedger
 
     public var start: Date { periods.first?.start ?? .distantPast }
     public var end: Date { periods.last?.end ?? .distantPast }
@@ -107,6 +118,8 @@ public struct AppUsageReport: Sendable, Equatable {
         public let joules: Double
         /// At the report's average power draw, like ``UsageReport/App/batteryTime``.
         public let batteryTime: TimeInterval?
+        /// Percentage points of the battery, at the report's rate, so the periods add up to ``AppUsageReport/points``.
+        public let points: Double?
 
         public var id: Date { start }
     }
@@ -127,6 +140,10 @@ public struct AppUsageReport: Sendable, Equatable {
     public let granularity: UsageReport.Granularity
     public let joules: Double
     public let batteryTime: TimeInterval?
+    /// Percentage points of the battery it used, the same as its row in the whole report says.
+    public let points: Double?
+    /// Percentage points per joule in the report (``BatteryLedger/rate``); `nil` until this Mac's rate is known.
+    public let rate: Double?
     /// Its share of what all the apps used, 0–1.
     public let share: Double
     /// Its place among the apps, from 1; `nil` when it used nothing in the report's time.
@@ -134,6 +151,10 @@ public struct AppUsageReport: Sendable, Equatable {
     /// Of how many apps.
     public let appCount: Int
     public let activeDays: Int
+    /// Measured time on battery in the hours it ran.
+    public let runningSeconds: Double
+    /// Its average draw in the hours it ran; `nil` until it's run for ``AppDraw/minimumRunning``.
+    public var runningWatts: Double? { runningSeconds >= AppDraw.minimumRunning ? joules / runningSeconds : nil }
     /// Days in the report, to say "on 12 of 30 days".
     public let dayCount: Int
     /// Its average power draw over all the time on battery measured, whether it was running or not: what it costs
@@ -164,7 +185,9 @@ extension UsageProfile {
     ) -> UsageReport {
         var periods = Self.periods(from: start, to: end, granularity: granularity, calendar: calendar)
         guard let first = periods.first?.start else {
-            return UsageReport(granularity: granularity, periods: [], apps: [], averageWatts: nil, averageDay: nil)
+            return UsageReport(
+                granularity: granularity, periods: [], apps: [], averageWatts: nil, ledger: BatteryLedger.Tally().ledger(apps: apps, rate: nil),
+                averageDay: nil)
         }
 
         // Each app gets a slot the first time it shows up, so the thousands of entries a year of hours holds cost
@@ -172,6 +195,8 @@ extension UsageProfile {
         var slots: [String: Int] = [:]
         var keys: [String] = []
         var totals: [Double] = []
+        var running: [Double] = []
+        var ledger = BatteryLedger.Tally()
         var activeDays: [Int] = []
         var lastActiveDay: [Int] = []
         var systemJoules = 0.0
@@ -209,30 +234,37 @@ extension UsageProfile {
                     slots[key] = slot
                     keys.append(key)
                     totals.append(0)
+                    running.append(0)
                     activeDays.append(0)
                     lastActiveDay.append(-1)
                 }
                 totals[slot] += joules
+                running[slot] += hour.sampledSeconds
                 if lastActiveDay[slot] != day {
                     lastActiveDay[slot] = day
                     activeDays[slot] += 1
                 }
             }
             periods[index].appJoules += hourTotal
+            ledger.add(hour, appsTotal: hourTotal)
         }
         let averageWatts = measured > 0 ? systemJoules / measured : nil
         let all = totals.reduce(0, +)
+        var appTotals: [String: Double] = [:]
+        appTotals.reserveCapacity(keys.count)
+        for slot in keys.indices { appTotals[keys[slot]] = totals[slot] }
+        let whole = ledger.ledger(appJoules: appTotals, apps: apps, rate: pointsPerJoule)
         let ranked = keys.indices
             .compactMap { slot -> UsageReport.App? in
                 guard let app = apps[keys[slot]] else { return nil }
                 let joules = totals[slot]
                 return UsageReport.App(
                     app: app.identity, joules: joules, batteryTime: averageWatts.map { joules / $0 }, share: all > 0 ? joules / all : 0,
-                    activeDays: activeDays[slot], lastSeen: app.lastSeen)
+                    activeDays: activeDays[slot], lastSeen: app.lastSeen, runningSeconds: running[slot], points: whole.points(joules))
             }
             .sorted { $0.joules != $1.joules ? $0.joules > $1.joules : $0.id < $1.id }
         return UsageReport(
-            granularity: granularity, periods: periods, apps: ranked, averageWatts: averageWatts,
+            granularity: granularity, periods: periods, apps: ranked, averageWatts: averageWatts, ledger: whole,
             averageDay: UsageReport.averageDay(seconds: daySeconds, drained: dayDrained))
     }
 
@@ -283,13 +315,16 @@ extension UsageProfile {
         }
 
         return AppUsageReport(
-            app: known.identity, granularity: granularity, joules: total, batteryTime: entry?.batteryTime, share: entry?.share ?? 0,
+            app: known.identity, granularity: granularity, joules: total, batteryTime: entry?.batteryTime,
+            points: report.ledger.points(total), rate: report.ledger.rate, share: entry?.share ?? 0,
             rank: report.rank(of: key), appCount: report.apps.count, activeDays: entry?.activeDays ?? 0,
+            runningSeconds: entry?.runningSeconds ?? 0,
             dayCount: Self.dayCount(from: report.start, to: report.end, calendar: calendar), averageWatts: averageWatts,
             periods: report.periods.indices.map { index in
                 let period = report.periods[index]
                 return .init(
-                    start: period.start, end: period.end, joules: joules[index], batteryTime: report.averageWatts.map { joules[index] / $0 })
+                    start: period.start, end: period.end, joules: joules[index], batteryTime: report.averageWatts.map { joules[index] / $0 },
+                    points: report.ledger.points(joules[index]))
             },
             hoursOfDay: hoursOfDay, busiestHour: Self.busiestHour(hoursOfDay), firstSeen: known.firstSeen, lastSeen: known.lastSeen,
             change: change)

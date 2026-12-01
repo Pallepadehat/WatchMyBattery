@@ -21,7 +21,8 @@ enum HistoryText {
     }
 
     /// "6%", or "<1%" for a sliver: how much of the battery some energy was, at this Mac's rate
-    /// (``HistoryRecorder/pointsPerJoule``); `nil` until there's a rate.
+    /// (``BatteryLedger/rate``, the one for the time it's about, so every view of that time agrees); `nil` until
+    /// there's a rate.
     static func batteryUse(joules: Double, rate: Double?) -> String? {
         guard let points = BatteryUse.points(joules: joules, rate: rate) else { return nil }
         return batteryPoints(points)
@@ -43,7 +44,12 @@ enum HistoryText {
 
     /// An app's use for its row: "6% of battery", "1.7 charges", or until there's a rate, "18% of apps".
     static func appUse(joules: Double, share: Double, rate: Double?) -> Text {
-        if let points = BatteryUse.points(joules: joules, rate: rate) {
+        appUse(points: BatteryUse.points(joules: joules, rate: rate), share: share)
+    }
+
+    /// The same, from percentage points of the battery worked out already (``BatteryLedger``); `nil` for the share.
+    static func appUse(points: Double?, share: Double) -> Text {
+        if let points {
             if points >= 100 { return Text("\(Text(charges(points)).foregroundStyle(.primary).fontWeight(.medium))") }
             return Text("\(Text(batteryPoints(points)).foregroundStyle(.primary).fontWeight(.medium)) of battery")
         }
@@ -84,9 +90,14 @@ enum HistoryText {
         return String(localized: "About the same")
     }
 
-    /// The panel's one short line about an app: "67% of app use · peaks around 19:00".
-    static func peekFacts(_ report: AppUsageReport) -> String {
+    /// The panel's one short line about an app: "67% of app use · 2.1 W while running · peaks around 19:00". With
+    /// `brief`, two facts at most, for when three don't fit.
+    static func peekFacts(_ report: AppUsageReport, brief: Bool = false) -> String {
         var facts = [String(localized: "\(share(report.share)) of app use")]
+        if let watts = report.runningWatts {
+            facts.append(String(localized: "\(self.watts(watts)) while running"))
+            if brief { return facts.joined(separator: " · ") }
+        }
         if let hour = report.busiestHour {
             facts.append(String(localized: "peaks around \(hourOfDay(hour))"))
         } else if report.granularity != .hour, report.dayCount > 1 {
@@ -101,7 +112,8 @@ enum HistoryText {
 struct AppUsageBars: View {
     let report: AppUsageReport
     let tint: Color
-    /// Percentage points of the battery per joule (``HistoryRecorder/pointsPerJoule``).
+    /// Percentage points of the battery per joule: the report's (``AppUsageReport/rate``), so the bars add up to the
+    /// app's total.
     var rate: Double?
     var height: CGFloat = 40
     var showsAxes = false

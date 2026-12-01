@@ -98,11 +98,23 @@ struct LevelRing: View {
     }
 }
 
-/// An app among the hungriest: icon, name, a bar for its share, and the battery time it cost.
+/// An app among the hungriest: icon, name, a bar for its size, and how much of the battery it used, as the panel says;
+/// from an app too old to say, its share of what the apps used.
 struct AppRow: View {
     let app: WidgetState.App
     let icon: NSImage?
+    /// The biggest ``size(_:)`` among the apps shown.
     let largest: Double
+
+    /// What its bar is measured by: the battery it used, or its share.
+    static func size(_ app: WidgetState.App) -> Double { app.points ?? app.share }
+
+    /// "6%", "<1%".
+    static func used(_ app: WidgetState.App) -> String {
+        guard let points = app.points else { return app.share.formatted(.percent.precision(.fractionLength(0))) }
+        guard points >= 0.5 else { return "<" + (0.01).formatted(.percent.precision(.fractionLength(0))) }
+        return (points / 100).formatted(.percent.precision(.fractionLength(0)))
+    }
 
     var body: some View {
         HStack(spacing: 7) {
@@ -120,7 +132,7 @@ struct AppRow: View {
                         .font(.system(size: 11, weight: .medium))
                         .lineLimit(1)
                     Spacer(minLength: 4)
-                    Text(app.share.formatted(.percent.precision(.fractionLength(0))))
+                    Text(Self.used(app))
                         .font(.system(size: 10))
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
@@ -131,7 +143,7 @@ struct AppRow: View {
                         .overlay(alignment: .leading) {
                             Capsule()
                                 .fill(tint)
-                                .frame(width: proxy.size.width * (largest > 0 ? app.share / largest : 0))
+                                .frame(width: proxy.size.width * (largest > 0 ? Self.size(app) / largest : 0))
                                 .widgetAccentable()
                         }
                 }

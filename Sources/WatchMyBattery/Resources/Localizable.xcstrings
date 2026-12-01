@@ -259,6 +259,22 @@
         }
       }
     },
+    "%@ %@ %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@ %3$@"
+          }
+        }
+      }
+    },
     "%@ an hour" : {
       "localizations" : {
         "da" : {
@@ -383,6 +399,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ blev ikke afsluttet"
+          }
+        }
+      }
+    },
+    "%@ in %@ ·" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ om %2$@ ·"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ in %2$@ ·"
           }
         }
       }
@@ -624,6 +656,22 @@
         }
       }
     },
+    "%@ over %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ på %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ over %2$@"
+          }
+        }
+      }
+    },
     "%@ to full" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -734,6 +782,16 @@
         }
       }
     },
+    "%@ while running" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, mens den kører"
+          }
+        }
+      }
+    },
     "%@ will close. If it has unsaved changes, it will ask what to do with them." : {
       "localizations" : {
         "da" : {
@@ -761,6 +819,22 @@
         }
       }
     },
+    "%@, %@ more" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ mere"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@ more"
+          }
+        }
+      }
+    },
     "%@, battery used over time" : {
       "localizations" : {
         "da" : {
@@ -777,6 +851,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%@. %@ in %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@ om %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@. %2$@ in %3$@"
           }
         }
       }
@@ -1283,12 +1373,38 @@
         }
       }
     },
+    "About %@ to %@, where charging slows down, then %@ more. %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omkring %1$@ til %2$@, hvor opladningen går langsommere, og derefter %3$@ mere. %4$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "About %1$@ to %2$@, where charging slows down, then %3$@ more. %4$@"
+          }
+        }
+      }
+    },
     "About %@ until full." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ca. %@, indtil det er fuldt."
+          }
+        }
+      }
+    },
+    "About %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omkring %@."
           }
         }
       }
@@ -1664,6 +1780,16 @@
         }
       }
     },
+    "Apps account for all of the %@ your Mac draws now." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps står for alle de %@, din Mac bruger nu."
+          }
+        }
+      }
+    },
     "Apps are measured every few minutes while on battery, and show up here." : {
       "localizations" : {
         "da" : {
@@ -1754,6 +1880,16 @@
         }
       }
     },
+    "at %@ ·" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kl. %@ ·"
+          }
+        }
+      }
+    },
     "At %@, so you can unplug." : {
       "localizations" : {
         "da" : {
@@ -1764,7 +1900,18 @@
         }
       }
     },
+    "At the pace your Mac is going now, then the way the battery usually goes at these hours, on weekdays or weekends as today is. A guess, not a promise: it moves with what you do." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I det tempo, din Mac kører i nu, og derefter som batteriet plejer at gå på disse tidspunkter, på hverdage eller i weekenden, som i dag. Et gæt, ikke et løfte: det følger det, du laver."
+          }
+        }
+      }
+    },
     "At the pace your Mac is going now, then the way the battery usually goes at these hours. A guess, not a promise: it moves with what you do." : {
+      "extractionState" : "stale",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -2164,6 +2311,26 @@
         }
       }
     },
+    "Battery used while the Mac slept, and the odd stretch when nothing was measured (WatchMyBattery wasn't running, say)." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteri brugt, mens Mac'en var i dvale, og de korte stræk, hvor intet blev målt (hvis WatchMyBattery ikke kørte, f.eks.)."
+          }
+        }
+      }
+    },
+    "Battery Used: how much of the battery each app used in all. While Running: what each draws in the hours it runs, to compare apps fairly." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteri brugt: hvor meget af batteriet hver app brugte i alt. Mens den kører: hvad hver app bruger i de timer, den kører, så apps kan sammenlignes retfærdigt."
+          }
+        }
+      }
+    },
     "Battery Vitals (CSV)…" : {
       "localizations" : {
         "da" : {
@@ -2220,6 +2387,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ved siden af symbolet"
+          }
+        }
+      }
+    },
+    "Between %@ and %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mellem %1$@ og %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Between %1$@ and %2$@"
+          }
+        }
+      }
+    },
+    "Between %@ and %@ left, most likely about %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mellem %1$@ og %2$@ tilbage, sandsynligvis omkring %3$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Between %1$@ and %2$@ left, most likely about %3$@."
           }
         }
       }
@@ -2310,6 +2509,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Giv mig en kop kaffe"
+          }
+        }
+      }
+    },
+    "Calculating" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beregner"
           }
         }
       }
@@ -3342,6 +3551,22 @@
         }
       }
     },
+    "Draws %@ while running, over %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bruger %1$@, mens den kører, på %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Draws %1$@ while running, over %2$@"
+          }
+        }
+      }
+    },
     "Draws everything on screen. More windows, animations and displays keep it busier." : {
       "localizations" : {
         "da" : {
@@ -3734,6 +3959,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fra oplader"
+          }
+        }
+      }
+    },
+    "From the pace your Mac is going now, and how the battery usually goes at this time of day." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ud fra det tempo, din Mac kører i nu, og hvordan batteriet plejer at gå på dette tidspunkt af dagen."
+          }
+        }
+      }
+    },
+    "From the pace your Mac is going now. Once there's a few days of history, it also counts how the battery usually goes at this time of day." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ud fra det tempo, din Mac kører i nu. Når der er et par dages historik, regner den også med, hvordan batteriet plejer at gå på dette tidspunkt af dagen."
           }
         }
       }
@@ -4165,6 +4410,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hvor opladet batteriet er."
+          }
+        }
+      }
+    },
+    "How charging slows down as it fills is a typical battery's until it's learned from a few of this one's charges." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvordan opladningen går langsommere, når batteriet fyldes, er et typisk batteris, indtil det er lært af et par af dette batteris opladninger."
+          }
+        }
+      }
+    },
+    "How charging slows down as it fills is learned from this battery's own charges." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvordan opladningen går langsommere, når batteriet fyldes, er lært af dette batteris egne opladninger."
           }
         }
       }
@@ -5032,6 +5297,26 @@
         }
       }
     },
+    "macOS's own estimate, from the last few minutes." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS' eget skøn, ud fra de sidste par minutter."
+          }
+        }
+      }
+    },
+    "macOS's own estimate." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS' eget skøn."
+          }
+        }
+      }
+    },
     "Maximum capacity" : {
       "localizations" : {
         "da" : {
@@ -5163,6 +5448,16 @@
         }
       }
     },
+    "Most likely about %@. Less if you keep going like the last hour or a busy day; more on a quieter one." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sandsynligvis omkring %@. Mindre, hvis du fortsætter som den sidste time eller en travl dag; mere på en roligere dag."
+          }
+        }
+      }
+    },
     "Most MacBooks already chime when you plug in." : {
       "localizations" : {
         "da" : {
@@ -5270,6 +5565,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der er ikke forbundet noget tilbehør med batteri."
+          }
+        }
+      }
+    },
+    "No app has run long enough on battery to compare yet." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen app har kørt længe nok på batteri til at kunne sammenlignes endnu."
           }
         }
       }
@@ -5624,6 +5929,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "af apps"
+          }
+        }
+      }
+    },
+    "Of the %@ your Mac draws now, apps account for %@ (%@). This is the other %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Af de %1$@, din Mac bruger nu, står apps for %2$@ (%3$@). Dette er de øvrige %4$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Of the %1$@ your Mac draws now, apps account for %2$@ (%3$@). This is the other %4$@."
           }
         }
       }
@@ -6039,6 +6360,16 @@
         }
       }
     },
+    "over %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "på %@"
+          }
+        }
+      }
+    },
     "Over the days the Mac ran on battery. Time on battery includes time asleep." : {
       "localizations" : {
         "da" : {
@@ -6055,6 +6386,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Over tid"
+          }
+        }
+      }
+    },
+    "Paced by macOS's estimate until a few percent have come in." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempoet er macOS' skøn, indtil der er kommet et par procent ind."
+          }
+        }
+      }
+    },
+    "Paced by the last few percent." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempoet følger de sidste par procent."
           }
         }
       }
@@ -6577,6 +6928,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spænd"
+          }
+        }
+      }
+    },
+    "Rank By" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sortér efter"
           }
         }
       }
@@ -7271,6 +7632,16 @@
         }
       }
     },
+    "Shows once it's run for half an hour on battery." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vises, når den har kørt en halv time på batteri."
+          }
+        }
+      }
+    },
     "Shows the battery level and the apps that used the most battery." : {
       "localizations" : {
         "da" : {
@@ -7378,6 +7749,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Langsom puls"
+          }
+        }
+      }
+    },
+    "Smarter Time Left" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klogere tid tilbage"
           }
         }
       }
@@ -8221,6 +8602,16 @@
         }
       }
     },
+    "The time left from the pace now, how your battery usually goes at this hour and with the apps you have open, as a range when it can't be sure; and the time to full from how your battery slows down as it fills. Off, it's macOS's own time, from the last few minutes." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiden tilbage ud fra tempoet nu, hvordan dit batteri plejer at gå på dette tidspunkt og med de apps, du har åbne, som et interval, når den ikke kan være sikker; og tiden til fuldt ud fra, hvordan dit batteri oplader langsommere, når det fyldes. Slået fra er det macOS' egen tid, ud fra de sidste par minutter."
+          }
+        }
+      }
+    },
     "The whole history, charging and battery health are in" : {
       "localizations" : {
         "da" : {
@@ -8237,6 +8628,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deres batteri, ved siden af dit tilbehør."
+          }
+        }
+      }
+    },
+    "There around %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fremme omkring kl. %@."
           }
         }
       }
@@ -8946,6 +9347,22 @@
         }
       }
     },
+    "Used about %@ of the battery. %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brugte omkring %1$@ af batteriet. %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Used about %1$@ of the battery. %2$@"
+          }
+        }
+      }
+    },
     "Used Asleep" : {
       "localizations" : {
         "da" : {
@@ -9304,6 +9721,36 @@
         }
       }
     },
+    "What each app draws, on average, in the hours it runs on battery: whether it's open all day or for an hour, the heavier app is higher. Apps that ran less than half an hour aren't compared yet." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad hver app i gennemsnit bruger i de timer, den kører på batteri: uanset om den er åben hele dagen eller en time, står den tungeste app øverst. Apps, der har kørt under en halv time, sammenlignes ikke endnu."
+          }
+        }
+      }
+    },
+    "What it draws, on average, in the hours it runs on battery: to compare it fairly with apps that run more or less often." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad den i gennemsnit bruger i de timer, den kører på batteri: så den kan sammenlignes retfærdigt med apps, der kører mere eller mindre."
+          }
+        }
+      }
+    },
+    "What quitting it would give back, at the pace your Mac is going now." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad du ville få tilbage ved at afslutte den, i det tempo, din Mac kører i nu."
+          }
+        }
+      }
+    },
     "What the battery controller measures right now." : {
       "localizations" : {
         "da" : {
@@ -9330,6 +9777,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hvad seneste dvale brugte, og hvad der holder Mac’en vågen."
+          }
+        }
+      }
+    },
+    "What the Mac used beyond the apps measured: the screen, Wi‑Fi and the rest of the hardware, macOS's own work, and apps too small to list." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad Mac'en brugte ud over de målte apps: skærmen, Wi‑Fi og resten af hardwaren, macOS' eget arbejde og apps, der er for små til at blive vist."
+          }
+        }
+      }
+    },
+    "What the Mac used beyond the apps measured: the screen, Wi‑Fi and the rest of the hardware, macOS's own work, and apps too small to list. The apps account for %@ of what the Mac drew." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad Mac'en brugte ud over de målte apps: skærmen, Wi‑Fi og resten af hardwaren, macOS' eget arbejde og apps, der er for små til at blive vist. Apps står for %@ af det, Mac'en brugte."
           }
         }
       }
@@ -9534,12 +10001,32 @@
         }
       }
     },
+    "While Asleep" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dvale"
+          }
+        }
+      }
+    },
     "While Charging" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Under opladning"
+          }
+        }
+      }
+    },
+    "While Running" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mens den kører"
           }
         }
       }
@@ -9570,6 +10057,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vinduesserver"
+          }
+        }
+      }
+    },
+    "With %@ open, it also counts how fast the battery usually goes while it runs: your Mac draws about %@ then." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Med %1$@ åben regner den også med, hvor hurtigt batteriet plejer at gå, mens den kører: din Mac bruger omkring %2$@ imens."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "With %1$@ open, it also counts how fast the battery usually goes while it runs: your Mac draws about %2$@ then."
+          }
+        }
+      }
+    },
+    "With %@ open, it also counts how fast the battery usually goes while it runs." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Med %@ åben regner den også med, hvor hurtigt batteriet plejer at gå, mens den kører."
+          }
+        }
+      }
+    },
+    "With Display & System (the screen, Wi‑Fi and the other hardware, macOS's own work, and apps too small to list) and what went while the Mac slept, they add up to all the battery used: %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sammen med Skærm og system (skærmen, Wi‑Fi og den øvrige hardware, macOS' eget arbejde og apps, der er for små til at blive vist) og det, der gik, mens Mac'en var i dvale, giver de alt det brugte batteri: %@."
+          }
+        }
+      }
+    },
+    "With Display & System (the screen, Wi‑Fi and the other hardware, macOS's own work, and apps too small to list), they add up to all the battery used: %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sammen med Skærm og system (skærmen, Wi‑Fi og den øvrige hardware, macOS' eget arbejde og apps, der er for små til at blive vist) giver de alt det brugte batteri: %@."
           }
         }
       }

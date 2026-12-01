@@ -123,6 +123,24 @@
         /// A tiny repeatable random number generator: 0..<1.
         /// Vitals to go with ``make(days:now:)``: on battery at a desk through the working day, warm while charging in the
         /// evening, resting on the charger at night, and a battery wearing a little as the cycles add up.
+        /// A charge curve learned from a few made-up charges: full speed to 80%, then a little slower than typical.
+        static func makeChargeCurve(now: Date = Date()) -> ChargeCurve {
+            var curve = ChargeCurve()
+            for charge in 0..<3 {
+                let start = now.addingTimeInterval(Double(charge - 3) * 24 * 3600)
+                var levels = [BatteryHistory.LevelPoint(date: start, percentage: 25, isPluggedIn: false)]
+                var date = start.addingTimeInterval(60)
+                levels.append(.init(date: date, percentage: 25, isPluggedIn: true))
+                for level in 26...100 {
+                    let slowness = level <= 80 ? 1 : level <= 90 ? 1.8 : level <= 95 ? 3 : 4.6
+                    date = date.addingTimeInterval(70 * slowness)
+                    levels.append(.init(date: date, percentage: level, isPluggedIn: true))
+                }
+                curve.learn(from: levels)
+            }
+            return curve
+        }
+
         static func makeVitals(days: Int = 120, now: Date = Date()) -> BatteryVitals {
             var vitals = BatteryVitals(retention: 366 * 24 * 3600, now: now)
             let calendar = Calendar.current

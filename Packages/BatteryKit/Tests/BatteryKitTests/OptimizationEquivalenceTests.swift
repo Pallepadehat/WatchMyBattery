@@ -158,8 +158,16 @@ private enum Reference {
             let fraction = sample.start < start ? max(sample.date.timeIntervalSince(start), 0) / sample.seconds : 1
             for (key, joules) in sample.joules { totals[key, default: 0] += joules * fraction }
         }
-        let readings = inRange.compactMap(\.systemWatts).filter { $0 > 0 }
-        let averageWatts = readings.isEmpty ? nil : readings.reduce(0, +) / Double(readings.count)
+        // The Mac's draw, weighted by how long each sample (shorter than sleep) is, as the hourly summaries weigh it.
+        var wattsJoules = 0.0
+        var wattsSeconds = 0.0
+        for sample in inRange {
+            guard let watts = sample.systemWatts, watts > 0, sample.seconds <= UsageProfile.longestMeasuredSample else { continue }
+            let fraction = sample.start < start ? max(sample.date.timeIntervalSince(start), 0) / sample.seconds : 1
+            wattsJoules += watts * sample.seconds * fraction
+            wattsSeconds += sample.seconds * fraction
+        }
+        let averageWatts = wattsSeconds > 0 ? wattsJoules / wattsSeconds : nil
         return totals.compactMap { key, joules in
             history.apps[key].map { BatteryHistory.AppEnergy(app: $0, joules: joules, batteryTime: averageWatts.map { joules / $0 }) }
         }

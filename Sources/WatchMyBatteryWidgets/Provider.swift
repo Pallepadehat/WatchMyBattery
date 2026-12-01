@@ -98,6 +98,13 @@ struct BatteryProvider: TimelineProvider {
         if let known = state?.battery, known.isPluggedIn, live?.isPluggedIn == true, let target = live?.chargeTarget {
             live?.chargeTarget = min(target, known.chargeTarget)
         }
+        // The app's own time (the likely time left from its forecast, or the time to the target from its charge
+        // curve), counted down from when it was written, rather than macOS's: so the widget says what the panel says.
+        if let known = state?.battery, let updatedAt = state?.updatedAt, now.timeIntervalSince(updatedAt) <= Self.staleAfter,
+            known.isPluggedIn == live?.isPluggedIn, known.isCharging == live?.isCharging, let time = known.timeRemaining
+        {
+            live?.timeRemaining = max(time - max(now.timeIntervalSince(updatedAt), 0), 60)
+        }
         var entries = [BatteryEntry(date: now, battery: live, state: state)]
         guard let live, !live.isPluggedIn, let forecast = state?.forecast else { return entries }
         var date = now.addingTimeInterval(Self.step)
