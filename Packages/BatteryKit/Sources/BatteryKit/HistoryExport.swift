@@ -100,10 +100,11 @@ public enum HistoryExport {
     }
 
     /// Each app's energy each day, by `calendar`'s days, oldest day first and the hungriest app first within it. The
-    /// share is of what all the apps used that day; battery minutes are at that day's average power draw, when known.
+    /// share is of what all the apps used that day; battery minutes are at that day's average power draw, and the
+    /// battery percent what the panel and Settings › Stats say for that day (``BatteryLedger``), when known.
     public static func appsCSV(profile: UsageProfile, calendar: Calendar = .current) -> String {
         var lines = [
-            ["day", "app", "bundle_identifier", "energy_wh", "share_percent", "battery_minutes"].joined(separator: ",")
+            ["day", "app", "bundle_identifier", "energy_wh", "share_percent", "battery_minutes", "battery_percent"].joined(separator: ",")
         ]
         guard let first = profile.hours.first?.start, let last = profile.hours.last?.start else { return lines[0] + "\n" }
         let report = profile.report(from: first, to: last.addingTimeInterval(3600), granularity: .day, calendar: calendar)
@@ -119,6 +120,7 @@ public enum HistoryExport {
                     number(app.joules / 3600, digits: 3),
                     number(app.share * 100, digits: 1),
                     app.batteryTime.map { number($0 / 60, digits: 1) } ?? "",
+                    app.points.map { number($0, digits: 2) } ?? "",
                 ]
                 lines.append(fields.map(escaped).joined(separator: ","))
             }

@@ -31,13 +31,22 @@ struct GetTimeLeftIntent: AppIntent {
         "Gets how long the battery will last, or how long until it's full while charging. Empty while macOS is still calculating, or when the Mac is plugged in and not charging.",
         categoryName: "Battery")
 
+    @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<Measurement<UnitDuration>?> & ProvidesDialog {
-        let snapshot = PowerSourceReader.read()
+        // The running app's time, the panel's, rather than macOS's.
+        let snapshot = AppModel.shared?.battery.snapshot ?? PowerSourceReader.read()
         guard snapshot.hasBattery else { throw BatteryIntentError.noBattery }
         let duration = snapshot.timeRemaining.map { Measurement(value: $0 / 60, unit: UnitDuration.minutes) }
+        let range = AppModel.shared.flatMap { $0.battery.estimate.replacesTime ? $0.forecast?.timeLeft.range : nil }
         let dialog: IntentDialog
         switch (snapshot.chargeState, snapshot.timeRemaining) {
-        case (.discharging, let time?): dialog = "About \(TimeFormat.clock(time)) left."
+        case (.discharging, let time?):
+            if let range {
+                let (low, high, likely) = (TimeFormat.clock(range.lowerBound), TimeFormat.clock(range.upperBound), TimeFormat.clock(time))
+                dialog = "Between \(low) and \(high) left, most likely about \(likely)."
+            } else {
+                dialog = "About \(TimeFormat.clock(time)) left."
+            }
         case (.charging, let time?): dialog = "About \(TimeFormat.clock(time)) until full."
         case (.discharging, nil), (.charging, nil): dialog = "macOS is still calculating the time left."
         case (.charged, _): dialog = "The battery is fully charged."

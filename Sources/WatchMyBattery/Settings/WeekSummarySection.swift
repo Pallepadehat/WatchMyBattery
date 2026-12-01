@@ -21,7 +21,7 @@ struct WeekSummarySection: View {
                 VStack(alignment: .leading, spacing: 14) {
                     MetricRow(metrics: metrics(summary))
                     if !summary.topApps.isEmpty {
-                        TopApps(apps: summary.topApps, rate: model.history.pointsPerJoule, open: open)
+                        TopApps(apps: summary.topApps, open: open)
                     }
                     let notes = notes(summary)
                     if !notes.isEmpty {
@@ -147,7 +147,6 @@ struct WeekSummarySection: View {
 /// The week's three hungriest apps, side by side, each with its share.
 private struct TopApps: View {
     let apps: [UsageReport.App]
-    let rate: Double?
     let open: (String) -> Void
 
     var body: some View {
@@ -165,7 +164,8 @@ private struct TopApps: View {
                             Text(app.app.name)
                                 .font(.callout.weight(.medium))
                                 .lineLimit(1)
-                            HistoryText.appUse(joules: app.joules, share: app.share, rate: rate)
+                            // The week's own ledger, as in Stats › Usage for the same days.
+                            HistoryText.appUse(points: app.points, share: app.share)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .monospacedDigit()

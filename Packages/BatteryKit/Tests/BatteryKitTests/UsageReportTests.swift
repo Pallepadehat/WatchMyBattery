@@ -135,10 +135,12 @@ struct UsageReportTests {
         useHour(&profile, day: 2, hour: 14, drained: 6, joules: [safari.key: 7200])
         let lines = HistoryExport.appsCSV(profile: profile, calendar: calendar).split(separator: "\n")
         #expect(lines.count == 4)
-        #expect(lines[0] == "day,app,bundle_identifier,energy_wh,share_percent,battery_minutes")
-        #expect(lines[1] == "2026-11-02,Xcode,com.apple.dt.Xcode,1.000,66.7,6.0")
-        #expect(lines[2] == "2026-11-02,Safari,com.apple.Safari,0.500,33.3,3.0")
-        #expect(lines[3] == "2026-11-04,Safari,com.apple.Safari,2.000,100.0,12.0")
+        #expect(lines[0] == "day,app,bundle_identifier,energy_wh,share_percent,battery_minutes,battery_percent")
+        // 16 points for two hours at 10 W: 0.8 points a watt-hour. The first day used more than its awake hour, so
+        // that's the rate there; the second used less, so its rate is fitted to its 6 points: 0.6 a watt-hour.
+        #expect(lines[1] == "2026-11-02,Xcode,com.apple.dt.Xcode,1.000,66.7,6.0,0.80")
+        #expect(lines[2] == "2026-11-02,Safari,com.apple.Safari,0.500,33.3,3.0,0.40")
+        #expect(lines[3] == "2026-11-04,Safari,com.apple.Safari,2.000,100.0,12.0,1.20")
         #expect(HistoryExport.suggestedFileName(.appsCSV, now: monday).hasSuffix(".csv"))
     }
 }

@@ -7,9 +7,21 @@ import Observation
 /// macOS notifies us when anything changes, so this costs nothing while the
 /// battery sits still. Low Power Mode and waking from sleep are watched too,
 /// as power source notifications don't cover them.
+///
+/// The time left in ``snapshot`` is WatchMyBattery's own (see ``Estimate``):
+/// on battery, the likely time from the forecast, and while charging, the time
+/// to the target from the charge curve. Everything that shows a time (the
+/// panel, the menu bar, the widgets, Shortcuts, notifications) shows that one,
+/// so they all agree. ``rawSnapshot`` keeps macOS's own, which the estimates
+/// start from.
 @Observable
 final class BatteryMonitor {
+    /// The battery, with WatchMyBattery's own time left when it has one.
     private(set) var snapshot = PowerSourceReader.read()
+    /// The battery as macOS reports it, its time left included.
+    private(set) var rawSnapshot = PowerSourceReader.read()
+    /// The estimates behind ``snapshot``'s time left, from the last time the battery changed.
+    private(set) var estimate = Estimate()
     /// Condition, maximum capacity and cycle count; `nil` until first read, or on Macs without a battery.
     private(set) var health: BatteryHealth?
     /// Temperature, voltage and current: read only while the panel is open.
@@ -20,6 +32,26 @@ final class BatteryMonitor {
     /// The charge limit macOS holds the battery to, when one is set (see ``ChargeLimit``).
     var chargeLimit: Int? {
         didSet { if chargeLimit != oldValue { refresh() } }
+    }
+
+    /// Works out the estimates for a reading from macOS (set up by ``AppModel``, which has the history they need).
+    @ObservationIgnored var estimator: (BatterySnapshot) -> Estimate = { _ in Estimate() }
+
+    /// What WatchMyBattery works out about the time left.
+    struct Estimate: Equatable {
+        /// On battery: where the level is headed, and how long it should last.
+        var forecast: BatteryForecast?
+        /// Charging: how long until it reaches its target, and where it slows down.
+        var charge: ChargeEstimate?
+        /// The times shown are these, rather than macOS's (Settings › Panel › Smarter Time Left).
+        var replacesTime = true
+
+        /// The time to show: the likely time left, or the time to the target, to the minute; `nil` for macOS's own.
+        var time: TimeInterval? {
+            guard replacesTime else { return nil }
+            let time = forecast?.timeLeft.likely ?? charge?.toTarget
+            return time.map { max(($0 / 60).rounded(), 1) * 60 }
+        }
     }
 
     @ObservationIgnored private let readingsReader = BatteryReadingsReader()
@@ -61,8 +93,19 @@ final class BatteryMonitor {
             nextAdapter = PowerAdapter(watts: 70, name: "70W USB-C Power Adapter")
         }
         // Only publish real changes, so views and the menu bar icon don't redraw for nothing.
-        if next != snapshot { snapshot = next }
+        if next != rawSnapshot { rawSnapshot = next }
         if nextAdapter != adapter { adapter = nextAdapter }
+        reestimate()
+    }
+
+    /// Works the estimates out again for the latest reading, as after it, or when the history or the open apps
+    /// changed. Takes well under a millisecond.
+    func reestimate() {
+        let nextEstimate = rawSnapshot.hasBattery ? estimator(rawSnapshot) : Estimate()
+        var shown = rawSnapshot
+        if let time = nextEstimate.time { shown.timeRemaining = time }
+        if nextEstimate != estimate { estimate = nextEstimate }
+        if shown != snapshot { snapshot = shown }
     }
 
     /// Reads the temperature, voltage and current: a handful of registry reads, done every few seconds while the panel's
@@ -93,6 +136,9 @@ final class BatteryMonitor {
             _ snapshot: BatterySnapshot, health: BatteryHealth? = nil, readings: BatteryReadings? = nil, adapter: PowerAdapter? = nil
         ) {
             self.snapshot = snapshot
+            rawSnapshot = snapshot
+            estimate = estimator(snapshot)
+            if let time = estimate.time { self.snapshot.timeRemaining = time }
             self.health = health
             self.readings = readings
             self.adapter = adapter

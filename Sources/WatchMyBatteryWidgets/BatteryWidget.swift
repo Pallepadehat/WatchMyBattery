@@ -101,7 +101,7 @@ struct MediumBattery: View {
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.secondary)
                 if let apps = entry.state?.apps, !apps.isEmpty {
-                    let largest = apps.map(\.share).max() ?? 1
+                    let largest = apps.map(AppRow.size).max() ?? 1
                     ForEach(apps.prefix(3)) { app in
                         AppRow(app: app, icon: entry.icon(for: app), largest: largest)
                     }
@@ -173,7 +173,7 @@ struct LargeBattery: View {
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.secondary)
                 if let apps = entry.state?.apps, !apps.isEmpty {
-                    let largest = apps.map(\.share).max() ?? 1
+                    let largest = apps.map(AppRow.size).max() ?? 1
                     ForEach(apps.prefix(4)) { app in
                         AppRow(app: app, icon: entry.icon(for: app), largest: largest)
                     }

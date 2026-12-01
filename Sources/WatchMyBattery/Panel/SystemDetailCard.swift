@@ -7,6 +7,9 @@ import SwiftUI
 /// named, with what makes it smaller.
 struct SystemDetailCard: View {
     let breakdown: SystemBreakdown?
+    /// The whole Mac's draw, and what's left of it once the apps with slices are counted (this slice).
+    var totalWatts: Double?
+    var restWatts: Double?
     let openDisplaySettings: () -> Void
     let close: () -> Void
 
@@ -24,6 +27,9 @@ struct SystemDetailCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
+                }
+                if let totalWatts, let restWatts, totalWatts > 0 {
+                    AccountedBar(total: totalWatts, rest: restWatts)
                 }
                 if let breakdown {
                     rows(breakdown)
@@ -86,5 +92,47 @@ struct SystemDetailCard: View {
         }
         .help(help.map { Text($0) } ?? Text(estimated ? "Worked out from its CPU time: macOS doesn't show its energy." : ""))
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// "Of the 9.4 W your Mac draws, apps account for 6.1 W": a bar split between the apps and this slice, so it's plain how
+/// much of the Mac's draw is measured app by app and how much is the rest.
+private struct AccountedBar: View {
+    let total: Double
+    let rest: Double
+
+    private var apps: Double { max(total - rest, 0) }
+    private var appShare: Double { min(apps / total, 1) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            GeometryReader { proxy in
+                HStack(spacing: 2) {
+                    Capsule()
+                        .fill(.tint)
+                        .frame(width: max(proxy.size.width * appShare - 1, 2))
+                    Capsule()
+                        .fill(.secondary.opacity(0.45))
+                }
+            }
+            .frame(height: 4)
+            Text(caption)
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(caption))
+    }
+
+    private var caption: String {
+        let totalText = PowerFormat.watts(total)
+        // Under a tenth of a watt left is the readings being a moment apart, not something drawing power.
+        guard rest >= 0.1 else { return String(localized: "Apps account for all of the \(totalText) your Mac draws now.") }
+        return String(
+            localized:
+                "Of the \(totalText) your Mac draws now, apps account for \(PowerFormat.watts(apps)) (\(HistoryText.share(appShare))). This is the other \(PowerFormat.watts(rest))."
+        )
     }
 }
