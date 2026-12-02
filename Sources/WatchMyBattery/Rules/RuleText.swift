@@ -85,7 +85,7 @@ enum WeeklySummaryText {
         String(localized: "Last week: \(DurationText.spoken(summary.totals.batterySeconds)) on battery")
     }
 
-    /// "1.5 charges' worth, 20% more than the week before. Figma used the most."
+    /// "Used 150% of the battery, 20% more than the week before. Figma used the most."
     static func notificationBody(_ summary: WeeklySummary) -> String {
         var sentences: [String] = [used(summary)]
         if let top = summary.topApps.first {
@@ -97,16 +97,16 @@ enum WeeklySummaryText {
         return sentences.joined(separator: " ")
     }
 
-    /// "1.5 charges' worth, 20% more than the week before."
+    /// "Used 150% of the battery, 20% more than the week before."
     static func used(_ summary: WeeklySummary) -> String {
-        let charges = summary.totals.charges.formatted(.number.precision(.fractionLength(0...1)))
+        let used = (Double(summary.totals.drained) / 100).formatted(.percent.precision(.fractionLength(0)))
         guard let change = summary.drainedChange, abs(change) >= 0.05 else {
-            return String(localized: "\(charges) charges' worth of battery.")
+            return String(localized: "Used \(used) of the battery.")
         }
         let amount = abs(change).formatted(.percent.precision(.fractionLength(0)))
         return change > 0
-            ? String(localized: "\(charges) charges' worth of battery, \(amount) more than the week before.")
-            : String(localized: "\(charges) charges' worth of battery, \(amount) less than the week before.")
+            ? String(localized: "Used \(used) of the battery, \(amount) more than the week before.")
+            : String(localized: "Used \(used) of the battery, \(amount) less than the week before.")
     }
 
     /// "Figma used three times as much as the week before", or "Figma is new this week".

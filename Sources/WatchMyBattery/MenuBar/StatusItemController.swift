@@ -17,6 +17,9 @@ final class StatusItemController: NSObject {
     private let chargingAnimator = ChargingAnimator()
     /// Nobody can see the menu bar: the displays are asleep, or another user is logged in.
     private var isOutOfSight = false
+    /// Nobody has touched the Mac for a while (``awayAfter``): nobody is watching the menu bar, so it holds still.
+    private var isAway = false
+    private var awayCheck: Timer?
     private var workspaceTokens: [any NSObjectProtocol] = []
     /// Icons already drawn, so each sweep of the charging glint reuses its frames instead of drawing them again.
     private var images: [BatteryIcon: NSImage] = [:]
@@ -186,13 +189,61 @@ extension StatusItemController {
     }
 
     /// Runs the animation only when it's wanted and someone could see it.
+    ///
+    /// Every frame costs AppKit around ten milliseconds of CPU, as it redraws the status item and snapshots it for each
+    /// menu bar, so an animation that plays all day (plugged in at a charge limit, say) kept the Mac measurably busy.
+    /// It plays while someone is using the Mac, and holds still once nobody has for a minute.
     fileprivate func updateAnimation(_ motion: MenuBarMotion?) {
         let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        if let motion, !reduceMotion, !isOutOfSight {
+        let wanted = motion != nil && !reduceMotion && !isOutOfSight
+        watchForAway(wanted)
+        if let motion, wanted, !isAway {
             chargingAnimator.start(motion)
         } else {
             chargingAnimator.stop()
         }
+    }
+
+    /// No keyboard, mouse or trackpad for this long, and the animation holds still.
+    static let awayAfter: TimeInterval = 60
+    /// How often it looks, while it plays and while it's away: back within a couple of seconds of a touch.
+    private static let checkWhilePlaying: TimeInterval = 15
+    private static let checkWhileAway: TimeInterval = 2
+
+    /// Looks every so often whether anyone is at the Mac, only while there's an animation to play.
+    private func watchForAway(_ wanted: Bool) {
+        guard wanted else {
+            awayCheck?.invalidate()
+            awayCheck = nil
+            isAway = false
+            return
+        }
+        // Starting to watch: whether anyone is here now, so a Mac nobody's at doesn't start animating at all.
+        if awayCheck == nil { isAway = Self.secondsSinceInput() >= Self.awayAfter }
+        let interval = isAway ? Self.checkWhileAway : Self.checkWhilePlaying
+        if let awayCheck, awayCheck.isValid, awayCheck.timeInterval == interval { return }
+        awayCheck?.invalidate()
+        let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.checkAway() }
+        }
+        timer.tolerance = interval / 2
+        RunLoop.main.add(timer, forMode: .common)
+        awayCheck = timer
+    }
+
+    private func checkAway() {
+        let away = Self.secondsSinceInput() >= Self.awayAfter
+        guard away != isAway else { return }
+        isAway = away
+        updateButton()
+    }
+
+    /// Seconds since the last key press, click, scroll or mouse movement, from anything (Universal Control too).
+    private static func secondsSinceInput() -> TimeInterval {
+        if LaunchOptions.pretendsPresent { return 0 }
+        if LaunchOptions.pretendsAway { return .infinity }
+        guard let anyInput = CGEventType(rawValue: ~0) else { return 0 }
+        return CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: anyInput)
     }
 
     /// Pauses the animation while the displays sleep or another user has the

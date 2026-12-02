@@ -24,88 +24,18 @@
         }
       }
     },
-    "Any rule can run one of your shortcuts. WatchMyBattery also adds its own actions to the Shortcuts app: get the battery level, the time left or the forecast, and switch Low Power Mode." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enhver regel kan køre en af dine genveje. WatchMyBattery har også sine egne handlinger i appen Genveje: hent batteriniveauet, tiden tilbage eller prognosen, og slå strømsparetilstand til eller fra."
-          }
-        }
-      }
-    },
-    "Automate Your Battery" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Automatisér dit batteri"
-          }
-        }
-      }
-    },
-    "Full Power When Charging" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fuld kraft under opladning"
-          }
-        }
-      }
-    },
-    "Pick a moment, like the battery getting low or the charger being plugged in, and what should happen then: turn on Low Power Mode, quit apps, change the charge limit or run a shortcut." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vælg et øjeblik, f.eks. når batteriet bliver lavt, eller laderen bliver tilsluttet, og hvad der så skal ske: slå strømsparetilstand til, afslut apps, skift opladningsgrænsen eller kør en genvej."
-          }
-        }
-      }
-    },
-    "Rules work automatically whenever WatchMyBattery is running." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regler virker automatisk, så længe WatchMyBattery kører."
-          }
-        }
-      }
-    },
-    "Save Power at %@" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spar strøm ved %@"
-          }
-        }
-      }
-    },
-    "Use Your Own Shortcuts" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Brug dine egne genveje"
-          }
-        }
-      }
-    },
     "· %@ charges" : {
+
+    },
+    "· %@ of battery" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "· %@ opladninger"
+            "value" : "· %@ af batteriet"
           }
         }
       }
-    },
-    "%@" : {
-
     },
     "%@  %@" : {
       "localizations" : {
@@ -317,58 +247,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ før"
-          }
-        }
-      }
-    },
-    "%@ charges" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ opladninger"
-          }
-        }
-      }
-    },
-    "%@ charges' worth of battery, %@ less than the week before." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ opladninger af batteriet, %2$@ mindre end ugen før."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ charges' worth of battery, %2$@ less than the week before."
-          }
-        }
-      }
-    },
-    "%@ charges' worth of battery, %@ more than the week before." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ opladninger af batteriet, %2$@ mere end ugen før."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ charges' worth of battery, %2$@ more than the week before."
-          }
-        }
-      }
-    },
-    "%@ charges' worth of battery." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ opladninger af batteriet."
           }
         }
       }
@@ -1479,6 +1357,16 @@
         }
       }
     },
+    "Accessibility" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilgængelighed"
+          }
+        }
+      }
+    },
     "Accessories" : {
       "localizations" : {
         "da" : {
@@ -1750,6 +1638,16 @@
         }
       }
     },
+    "Any rule can run one of your shortcuts. WatchMyBattery also adds its own actions to the Shortcuts app: get the battery level, the time left or the forecast, and switch Low Power Mode." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enhver regel kan køre en af dine genveje. WatchMyBattery har også sine egne handlinger i appen Genveje: hent batteriniveauet, tiden tilbage eller prognosen, og slå strømsparetilstand til eller fra."
+          }
+        }
+      }
+    },
     "Apple Account" : {
       "localizations" : {
         "da" : {
@@ -1927,6 +1825,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I det tempo, din Mac kører i nu. Når der er et par dages historik, regner den også med, hvordan batteriet plejer at gå senere på dagen."
+          }
+        }
+      }
+    },
+    "Automate Your Battery" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisér dit batteri"
           }
         }
       }
@@ -2533,6 +2441,16 @@
         }
       }
     },
+    "Calendar & Contacts" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalender og Kontakter"
+          }
+        }
+      }
+    },
     "Calendar Access" : {
       "localizations" : {
         "da" : {
@@ -2549,6 +2467,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rolig væske"
+          }
+        }
+      }
+    },
+    "Camera" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera"
           }
         }
       }
@@ -3304,16 +3232,6 @@
         }
       }
     },
-    "Count This Mac" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tæl denne Mac med"
-          }
-        }
-      }
-    },
     "Cycles" : {
       "localizations" : {
         "da" : {
@@ -3354,6 +3272,16 @@
         }
       }
     },
+    "Decoding and encoding video for apps, such as when you watch, call or record." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afkoder og koder video for apps, f.eks. når du ser, ringer eller optager."
+          }
+        }
+      }
+    },
     "Delete" : {
       "localizations" : {
         "da" : {
@@ -3370,6 +3298,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slet regel"
+          }
+        }
+      }
+    },
+    "Dictation & Typing" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diktering og skrivning"
           }
         }
       }
@@ -3547,6 +3485,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Træk ud af panelet, eller tryk på Slet, for at afslutte"
+          }
+        }
+      }
+    },
+    "Drawing your wallpaper and screen saver. Moving ones, like the aerials, use more." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tegner din baggrund og pauseskærm. Levende baggrunde, som luftoptagelserne, bruger mere."
           }
         }
       }
@@ -3797,12 +3745,32 @@
         }
       }
     },
+    "Find My Network" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find-netværket"
+          }
+        }
+      }
+    },
     "Finding faces, scenes and memories in your photos. It mostly works while you're away." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finder ansigter, motiver og minder i dine fotos. Det arbejder mest, mens du er væk."
+          }
+        }
+      }
+    },
+    "Finding your devices, items and friends, and helping others find theirs." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder dine enheder, genstande og venner og hjælper andre med at finde deres."
           }
         }
       }
@@ -3989,6 +3957,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "fuldt %@"
+          }
+        }
+      }
+    },
+    "Full Power When Charging" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuld kraft under opladning"
           }
         }
       }
@@ -4822,6 +4800,16 @@
         }
       }
     },
+    "Keeping your calendars, contacts and reminders up to date." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holder dine kalendere, kontakter og påmindelser opdaterede."
+          }
+        }
+      }
+    },
     "Keeping Your Mac Awake" : {
       "localizations" : {
         "da" : {
@@ -5060,6 +5048,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indlæser…"
+          }
+        }
+      }
+    },
+    "Location & Maps" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokalitet og Kort"
           }
         }
       }
@@ -5317,6 +5315,16 @@
         }
       }
     },
+    "Making previews and thumbnails of your files, such as when you open a folder full of them." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laver eksempler og miniaturer af dine filer, f.eks. når du åbner en mappe fuld af dem."
+          }
+        }
+      }
+    },
     "Maximum capacity" : {
       "localizations" : {
         "da" : {
@@ -5474,6 +5482,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meget mere, end en dvale bør bruge. Som regel blev Mac'en ved med at blive vækket: af en Bluetooth-enhed, Vågn ved netværksadgang i Systemindstillinger › Batteri eller en app."
+          }
+        }
+      }
+    },
+    "Music, TV & Podcasts" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musik, TV og Podcasts"
           }
         }
       }
@@ -6099,26 +6117,6 @@
         }
       }
     },
-    "Once a day, a random ID and the version, so I know how many use it. Nothing else." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Én gang om dagen et tilfældigt id og versionen, så jeg ved, hvor mange der bruger den. Intet andet."
-          }
-        }
-      }
-    },
-    "Once a day, so I know how many Macs run WatchMyBattery." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Én gang om dagen, så jeg ved, hvor mange Macs der kører WatchMyBattery."
-          }
-        }
-      }
-    },
     "Once a day. Nothing about you is sent." : {
       "localizations" : {
         "da" : {
@@ -6480,6 +6478,16 @@
         }
       }
     },
+    "Pick a moment, like the battery getting low or the charger being plugged in, and what should happen then: turn on Low Power Mode, quit apps, change the charge limit or run a shortcut." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg et øjeblik, f.eks. når batteriet bliver lavt, eller laderen bliver tilsluttet, og hvad der så skal ske: slå strømsparetilstand til, afslut apps, skift opladningsgrænsen eller kør en genvej."
+          }
+        }
+      }
+    },
     "Pick how the battery looks up there, and what goes beside it." : {
       "localizations" : {
         "da" : {
@@ -6771,16 +6779,6 @@
         }
       }
     },
-    "Privacy" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privatliv"
-          }
-        }
-      }
-    },
     "Pull a slice out of the panel and it's gone, like an icon from the Dock." : {
       "localizations" : {
         "da" : {
@@ -6807,6 +6805,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sæt grænsen tilbage nu"
+          }
+        }
+      }
+    },
+    "Quick Look & Thumbnails" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lynoversigt og miniaturer"
           }
         }
       }
@@ -7192,6 +7200,16 @@
         }
       }
     },
+    "Rules work automatically whenever WatchMyBattery is running." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regler virker automatisk, så længe WatchMyBattery kører."
+          }
+        }
+      }
+    },
     "Run “%@”" : {
       "localizations" : {
         "da" : {
@@ -7252,6 +7270,26 @@
         }
       }
     },
+    "Running the camera, or your iPhone as one, for the apps using it." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kører kameraet, eller din iPhone som kamera, for de apps, der bruger det."
+          }
+        }
+      }
+    },
+    "Running your shortcuts and automations." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kører dine genveje og automatiseringer."
+          }
+        }
+      }
+    },
     "Runs what it does now, to try it." : {
       "localizations" : {
         "da" : {
@@ -7282,12 +7320,32 @@
         }
       }
     },
+    "Save Power at %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spar strøm ved %@"
+          }
+        }
+      }
+    },
     "Screen & hardware" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skærm og hardware"
+          }
+        }
+      }
+    },
+    "Screen Sharing & Recording" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skærmdeling og -optagelse"
           }
         }
       }
@@ -7358,16 +7416,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Send en notifikation om, hvad reglen gjorde"
-          }
-        }
-      }
-    },
-    "Sends a random ID made on this Mac, the app's version and the macOS version. Nothing about you, your battery or your apps, and the server doesn't keep your IP address. Off until you turn it on; turning it off deletes the ID from the server." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sender et tilfældigt id, der er lavet på denne Mac, appens version og macOS-versionen. Intet om dig, dit batteri eller dine apps, og serveren gemmer ikke din IP-adresse. Slået fra, indtil du slår det til. Når du slår det fra, slettes id'et fra serveren."
           }
         }
       }
@@ -7452,6 +7500,26 @@
         }
       }
     },
+    "Sharing your keyboard and mouse with another Mac or iPad, or using an iPad as a display." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deler dit tastatur og din mus med en anden Mac eller iPad eller bruger en iPad som skærm."
+          }
+        }
+      }
+    },
+    "Sharing your screen, or recording it. It works hard while it's on." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deler eller optager din skærm. Det arbejder hårdt, mens det er slået til."
+          }
+        }
+      }
+    },
     "Shortcut" : {
       "localizations" : {
         "da" : {
@@ -7468,6 +7536,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Genveje"
+          }
+        }
+      }
+    },
+    "Shortcuts in the Background" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genveje i baggrunden"
           }
         }
       }
@@ -9094,6 +9172,16 @@
         }
       }
     },
+    "Turning speech into text, checking spelling, and switching input sources." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gør tale til tekst, kontrollerer stavning og skifter indtastningskilder."
+          }
+        }
+      }
+    },
     "Turns Low Power Mode on or off, through WatchMyBattery." : {
       "localizations" : {
         "da" : {
@@ -9181,6 +9269,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Under batteriet, hver med niveauet for hver del."
+          }
+        }
+      }
+    },
+    "Universal Control & Sidecar" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Universal Control og Sidecar"
           }
         }
       }
@@ -9296,6 +9394,16 @@
         }
       }
     },
+    "Use Your Own Shortcuts" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brug dine egne genveje"
+          }
+        }
+      }
+    },
     "Used" : {
       "localizations" : {
         "da" : {
@@ -9323,6 +9431,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Brugte %@ af batteriet de sidste 24 timer"
+          }
+        }
+      }
+    },
+    "Used %@ of the battery, %@ less than the week before." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brugte %@ af batteriet, %@ mindre end ugen før."
+          }
+        }
+      }
+    },
+    "Used %@ of the battery, %@ more than the week before." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brugte %@ af batteriet, %@ mere end ugen før."
+          }
+        }
+      }
+    },
+    "Used %@ of the battery." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brugte %@ af batteriet."
           }
         }
       }
@@ -9521,6 +9659,26 @@
         }
       }
     },
+    "Video Processing" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videobehandling"
+          }
+        }
+      }
+    },
+    "VoiceOver, Zoom, spoken content and the other accessibility features you use." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VoiceOver, Zoom, oplæst indhold og de andre tilgængelighedsfunktioner, du bruger."
+          }
+        }
+      }
+    },
     "Voltage" : {
       "localizations" : {
         "da" : {
@@ -9547,6 +9705,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vågn ved netværksadgang"
+          }
+        }
+      }
+    },
+    "Wallpaper & Screen Saver" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baggrund og pauseskærm"
           }
         }
       }
@@ -10137,6 +10305,16 @@
         }
       }
     },
+    "Working out where your Mac is, for Maps, the weather and apps that ask." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder ud af, hvor din Mac er, til Kort, vejret og apps, der spørger."
+          }
+        }
+      }
+    },
     "You can unplug your Mac." : {
       "localizations" : {
         "da" : {
@@ -10334,6 +10512,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Din Mac, dine AirPods og Magic-tilbehør, hver med sit batteri."
+          }
+        }
+      }
+    },
+    "Your media libraries, their artwork, and what's playing now." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine mediebiblioteker, deres illustrationer og det, der spiller nu."
           }
         }
       }

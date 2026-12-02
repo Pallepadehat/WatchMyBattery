@@ -159,15 +159,14 @@ private struct HistoryOverview: View {
                 title: Text("Daily Average"), value: report.averageDay.map { HistoryText.duration($0.batterySeconds) } ?? "–",
                 unit: Text("on battery")),
             MetricItem(title: Text("Used a Day"), value: report.averageDay.map { HistoryText.points($0.drained) } ?? "–"),
-            MetricItem(title: Text("Total"), value: HistoryText.duration(report.batterySeconds), unit: charges(report)),
+            MetricItem(title: Text("Total"), value: HistoryText.duration(report.batterySeconds), unit: batteryUsed(report)),
         ]
     }
 
-    /// "9.1 charges": a total over 100% reads better as charges.
-    private func charges(_ report: UsageReport) -> Text? {
-        let charges = Double(report.drained) / 100
-        guard charges >= 1 else { return nil }
-        return Text("· \(charges.formatted(.number.precision(.fractionLength(charges < 10 ? 1 : 0)))) charges")
+    /// "· 910% of battery": everything the battery gave over the stretch, in percentage points.
+    private func batteryUsed(_ report: UsageReport) -> Text? {
+        guard report.drained > 0 else { return nil }
+        return Text("· \(HistoryText.points(Double(report.drained))) of battery")
     }
 
     private func periodName(_ period: UsageReport.Period, in report: UsageReport) -> String {

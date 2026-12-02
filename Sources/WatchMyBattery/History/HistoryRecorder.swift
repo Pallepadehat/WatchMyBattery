@@ -78,7 +78,7 @@ final class HistoryRecorder {
         retention: TimeInterval = UsageProfile.retention
     ) {
         // A made-up battery (or history) shouldn't end up in the real history.
-        let storeURL = LaunchOptions.pretendsCharging || LaunchOptions.pretendsHistory ? nil : storeURL
+        let storeURL = LaunchOptions.pretendsBattery || LaunchOptions.pretendsHistory ? nil : storeURL
         store = HistoryStore.open(at: storeURL, retention: retention) { error in
             Logger.app.error("Couldn't open the battery history, starting it over: \(error.localizedDescription, privacy: .public)")
         }

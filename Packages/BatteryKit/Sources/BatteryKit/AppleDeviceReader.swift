@@ -11,16 +11,28 @@ import Foundation
 /// MobileDevice isn't in the public SDK, so its functions are looked up at runtime; without them this simply finds
 /// nothing. An Apple Watch talks only to its iPhone, so it can't be read from a Mac this way.
 public final class AppleDeviceReader: @unchecked Sendable {
-    /// A device came or went.
-    private let onChange: @Sendable () -> Void
+    /// What just happened to a device.
+    public enum Event: Sendable, Equatable {
+        /// It connected, over its cable or Wi‑Fi. A phone on Wi‑Fi does this on its own, every time it wakes.
+        case arrived
+        /// It went: unplugged, or out of reach on Wi‑Fi, which a phone also does whenever it sleeps.
+        case left
+        /// Something else about one already here, such as Trust being tapped on it: it may answer now.
+        case changed
+    }
+
+    /// A device came, went or changed.
+    private let onChange: @Sendable (Event) -> Void
     private let lock = NSLock()
     /// The devices macOS knows about, by identifier, each with a handle for every way it's connected (a phone on its
     /// cable is often on Wi‑Fi too, and stays there when the cable comes out).
     private var devices: [String: [Int32: CFTypeRef]] = [:]
     private let queue = DispatchQueue(label: "com.pallepadehat.WatchMyBattery.devices", qos: .utility)
     private var isSubscribed = false
+    /// Callers waiting for the read in progress, so reads asked for while one runs share it instead of queueing up.
+    private var waiting: [CheckedContinuation<[Accessory], Never>] = []
 
-    public init(onChange: @escaping @Sendable () -> Void) {
+    public init(onChange: @escaping @Sendable (Event) -> Void) {
         self.onChange = onChange
     }
 
@@ -36,7 +48,8 @@ public final class AppleDeviceReader: @unchecked Sendable {
         _ = functions.subscribe(Self.callback, 0, 0, context, &subscription)
     }
 
-    /// Reads every trusted device's battery, off the calling thread. Wi‑Fi devices can take a moment to answer.
+    /// Reads every trusted device's battery, off the calling thread. Wi‑Fi devices can take a moment to answer, so a
+    /// read asked for while another runs waits for that one rather than starting its own.
     public func read() async -> [Accessory] {
         // The cable where there is one: it answers faster.
         let devices = Devices(
@@ -47,9 +60,19 @@ public final class AppleDeviceReader: @unchecked Sendable {
             })
         guard !devices.list.isEmpty, let functions = Functions.shared else { return [] }
         return await withCheckedContinuation { continuation in
+            let startsRead = lock.withLock {
+                waiting.append(continuation)
+                return waiting.count == 1
+            }
+            guard startsRead else { return }
             queue.async {
                 let accessories = devices.list.compactMap { id, device in Self.read(device, id: id, functions: functions) }
-                continuation.resume(returning: accessories.sorted { $0.name.localizedLowercase < $1.name.localizedLowercase })
+                    .sorted { $0.name.localizedLowercase < $1.name.localizedLowercase }
+                let waiters = self.lock.withLock {
+                    defer { self.waiting = [] }
+                    return self.waiting
+                }
+                for waiter in waiters { waiter.resume(returning: accessories) }
             }
         }
     }
@@ -61,6 +84,9 @@ public final class AppleDeviceReader: @unchecked Sendable {
 
     /// Whether any device is connected, so it's worth reading now and then.
     public var hasDevices: Bool { lock.withLock { !devices.isEmpty } }
+
+    /// The identifiers of the devices connected now.
+    public var deviceIDs: Set<String> { lock.withLock { Set(devices.keys) } }
 
     // MARK: - Turning what a device says into an accessory
 
@@ -130,23 +156,23 @@ public final class AppleDeviceReader: @unchecked Sendable {
         else { return }
         let interface = functions.interfaceType(pointer)
         let device = Unmanaged<CFTypeRef>.fromOpaque(pointer).takeUnretainedValue()
-        let changed: Bool = lock.withLock {
+        let event: Event? = lock.withLock {
             switch message {
             case Message.connected:
                 devices[id, default: [:]][interface] = device
-                return true
+                return .arrived
             case Message.disconnected:
-                guard devices[id]?[interface] != nil else { return false }
+                guard devices[id]?[interface] != nil else { return nil }
                 devices[id]?[interface] = nil
                 if devices[id]?.isEmpty == true { devices[id] = nil }
-                return true
+                return .left
             default:
                 // Paired (the phone's "Trust" was just tapped) and the like: a device that couldn't be read a moment
                 // ago may answer now.
-                return devices[id] != nil
+                return devices[id] != nil ? .changed : nil
             }
         }
-        if changed { onChange() }
+        if let event { onChange(event) }
     }
 
     private enum Message {
@@ -203,5 +229,40 @@ public final class AppleDeviceReader: @unchecked Sendable {
                 startSession: startSession, stopSession: stopSession, interfaceType: interfaceType, copyIdentifier: copyIdentifier,
                 copyValue: copyValue)
         }()
+    }
+}
+
+/// Whether an iPhone or iPad coming or going is worth a read.
+///
+/// A phone on Wi‑Fi comes and goes on its own, whenever it sleeps and wakes, often every minute or two, and each read
+/// is a session with the phone (a connection and an encrypted handshake, which can hang while it dozes). Reading on
+/// every one of them kept the Mac busy all day. So a device's arrival is read only when it hasn't been tried for a
+/// while; one leaving is never read, as its last reading keeps showing anyway. A change, such as Trust just tapped on
+/// the phone, is always read.
+public struct DeviceReadThrottle: Sendable {
+    /// At most one read on arrival in this long, for each device.
+    public static let interval: TimeInterval = 5 * 60
+
+    private var lastTried: [String: Date] = [:]
+
+    public init() {}
+
+    /// Whether `event` should read the devices, with `connected` the ones there now.
+    public func shouldRead(after event: AppleDeviceReader.Event, connected: Set<String>, now: Date = .now) -> Bool {
+        switch event {
+        case .left: return false
+        case .changed: return true
+        case .arrived:
+            return connected.contains { id in
+                guard let tried = lastTried[id] else { return true }
+                return now.timeIntervalSince(tried) >= Self.interval
+            }
+        }
+    }
+
+    /// A read of these devices started, whatever asked for it.
+    public mutating func noteRead(of devices: Set<String>, at now: Date = .now) {
+        for id in devices { lastTried[id] = now }
+        lastTried = lastTried.filter { now.timeIntervalSince($0.value) < Self.interval }
     }
 }
