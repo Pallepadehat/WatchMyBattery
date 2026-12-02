@@ -6,12 +6,12 @@ import UniformTypeIdentifiers
 /// The panes of Settings, in the sidebar: Stats first, where everything WatchMyBattery has measured is, then the
 /// settings, in groups like System Settings'.
 enum SettingsPane: String, CaseIterable, Identifiable {
-    case stats, general, menuBar, panel, charging, accessories, notifications, rules, about
+    case stats, general, menuBar, panel, charging, accessories, notifications, rules, updates, about
 
     var id: Self { self }
 
     /// The sidebar's groups, in order.
-    static let groups: [[SettingsPane]] = [[.stats], [.general, .menuBar, .panel], [.charging, .accessories], [.notifications, .rules], [.about]]
+    static let groups: [[SettingsPane]] = [[.stats], [.general, .menuBar, .panel], [.charging, .accessories], [.notifications, .rules], [.updates, .about]]
 
     var title: String {
         switch self {
@@ -23,6 +23,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .accessories: String(localized: "Accessories")
         case .notifications: String(localized: "Notifications")
         case .rules: String(localized: "Rules")
+        case .updates: String(localized: "Updates")
         case .about: String(localized: "About")
         }
     }
@@ -37,6 +38,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .accessories: "airpodspro"
         case .notifications: "bell.fill"
         case .rules: "wand.and.stars"
+        case .updates: "arrow.triangle.2.circlepath"
         case .about: "info"
         }
     }
@@ -51,12 +53,13 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .accessories: .cyan
         case .notifications: .red
         case .rules: RulesPane.color
+        case .updates: .indigo
         case .about: .orange
         }
     }
 
     /// A pane by name, for `watchmybattery://settings/<name>` and `--settings-pane`, including the names panes had
-    /// before 0.5.1 put History, Battery Health and Sleep in Stats, and Updates in About.
+    /// before 0.5.1 put History, Battery Health and Sleep in Stats.
     static func named(_ name: String?) -> (pane: SettingsPane, tab: StatsTab?)? {
         guard let name else { return nil }
         if let pane = SettingsPane(rawValue: name) { return (pane, nil) }
@@ -64,7 +67,6 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         switch name {
         case "history": return (.stats, .usage)
         case "vitals": return (.stats, .health)
-        case "updates": return (.about, nil)
         default: return nil
         }
     }
@@ -109,6 +111,7 @@ struct SettingsView: View {
                 case .accessories: AccessoriesPane(model: model)
                 case .notifications: NotificationsPane(model: model)
                 case .rules: RulesPane(model: model)
+                case .updates: UpdatesPane(updater: model.updater)
                 case .about: AboutPane(model: model)
                 }
             }
@@ -654,11 +657,6 @@ private struct AboutPane: View {
                 .padding(.vertical, 12)
             }
             Section {
-                UpdateRows(updater: model.updater)
-            } header: {
-                Text("Updates")
-            }
-            Section {
                 SupportCard()
             }
             Section {
@@ -679,8 +677,9 @@ private struct AboutPane: View {
 }
 
 /// "Enjoying WatchMyBattery?": a friendly way to support the app, with a button to Buy Me a Coffee.
-private struct SupportCard: View {
-    private static let url = URL(string: "https://buymeacoffee.com/patrickjakobsen")!
+struct SupportCard: View {
+    /// Also behind "Buy Me a Coffee…" in the menu bar icon's right-click menu.
+    static let url = URL(string: "https://buymeacoffee.com/patrickjakobsen")!
     /// Buy Me a Coffee's own yellow, so the button reads as theirs at a glance.
     private static let coffeeYellow = Color(red: 1, green: 0.867, blue: 0)
 
@@ -688,13 +687,15 @@ private struct SupportCard: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            VStack(spacing: 4) {
+            VStack(spacing: 6) {
                 Text("Enjoying WatchMyBattery?")
                     .font(.headline)
-                Text("It's free and open source, made in my spare time. If it helps your battery last, a coffee helps me keep making it better.")
+                Text("Free and open source, made in my spare time.\nIf it keeps your battery going, a coffee keeps me going.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
+                    .lineSpacing(2)
+                    .frame(maxWidth: 420)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Link(destination: Self.url) {
@@ -758,16 +759,38 @@ private struct AboutLink: View {
 // MARK: - Updates
 
 /// Check Now, and checking and installing by itself.
+/// The Updates pane: Check Now, and how WatchMyBattery keeps itself up to date.
+private struct UpdatesPane: View {
+    let updater: Updater
+
+    var body: some View {
+        Form {
+            Section {
+                UpdateRows(updater: updater)
+            }
+            Section {
+                SupportCard()
+            }
+        }
+    }
+}
+
 private struct UpdateRows: View {
     @Bindable var updater: Updater
 
     var body: some View {
         UpdateCheckRow(updater: updater)
         Toggle(isOn: $updater.checksAutomatically) {
-            SettingLabel("Check for Updates Automatically", symbol: "arrow.triangle.2.circlepath", color: .blue) {
-                Text("Once a day. Nothing about you is sent.")
-            }
+            SettingLabel("Check for Updates Automatically", symbol: "arrow.triangle.2.circlepath", color: .blue)
         }
+        Picker(selection: $updater.checkInterval) {
+            ForEach(Updater.CheckInterval.allCases) { interval in
+                Text(interval.title).tag(interval)
+            }
+        } label: {
+            SettingLabel("Check", symbol: "clock.fill", color: .blue)
+        }
+        .disabled(!updater.checksAutomatically)
         Toggle(isOn: $updater.downloadsAutomatically) {
             SettingLabel("Install Updates Automatically", symbol: "square.and.arrow.down.fill", color: .blue)
         }

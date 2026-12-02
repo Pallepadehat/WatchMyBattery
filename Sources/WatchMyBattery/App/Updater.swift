@@ -4,7 +4,7 @@ import Sparkle
 
 /// Keeps WatchMyBattery up to date with Sparkle.
 ///
-/// Once a day it reads the appcast attached to the latest GitHub release (one
+/// Once a day (or as often as you choose) it reads the appcast attached to the latest GitHub release (one
 /// small download; nothing about you is sent). When there's a newer version,
 /// it doesn't pop a window up out of nowhere: the panel shows a small note
 /// instead, and one click installs it. Sparkle checks that the update is
@@ -54,6 +54,41 @@ final class Updater: NSObject, SPUStandardUserDriverDelegate, SPUUpdaterDelegate
             withMutation(keyPath: \.downloadsAutomatically) {
                 controller.updater.automaticallyDownloadsUpdates = newValue
             }
+        }
+    }
+
+    /// How often the automatic check runs. Sparkle keeps the choice; until there is one, Info.plist's day applies.
+    var checkInterval: CheckInterval {
+        get {
+            access(keyPath: \.checkInterval)
+            return CheckInterval.nearest(to: controller.updater.updateCheckInterval)
+        }
+        set {
+            withMutation(keyPath: \.checkInterval) {
+                controller.updater.updateCheckInterval = newValue.rawValue
+            }
+        }
+    }
+
+    enum CheckInterval: TimeInterval, CaseIterable, Identifiable {
+        case hourly = 3600
+        case everyFourHours = 14400
+        case daily = 86400
+        case weekly = 604800
+
+        var id: TimeInterval { rawValue }
+
+        var title: LocalizedStringResource {
+            switch self {
+            case .hourly: "Every Hour"
+            case .everyFourHours: "Every 4 Hours"
+            case .daily: "Every Day"
+            case .weekly: "Every Week"
+            }
+        }
+
+        static func nearest(to interval: TimeInterval) -> CheckInterval {
+            allCases.min { abs($0.rawValue - interval) < abs($1.rawValue - interval) } ?? .daily
         }
     }
 
