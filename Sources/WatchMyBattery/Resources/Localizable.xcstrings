@@ -24,6 +24,76 @@
         }
       }
     },
+    "Buy Me a Coffee…" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giv mig en kop kaffe…"
+          }
+        }
+      }
+    },
+    "Check" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tjek"
+          }
+        }
+      }
+    },
+    "Every 4 Hours" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hver 4. time"
+          }
+        }
+      }
+    },
+    "Every Day" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hver dag"
+          }
+        }
+      }
+    },
+    "Every Hour" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hver time"
+          }
+        }
+      }
+    },
+    "Every Week" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hver uge"
+          }
+        }
+      }
+    },
+    "Free and open source, made in my spare time.\nIf it keeps your battery going, a coffee keeps me going." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis og open source, lavet i min fritid.\nHolder den dit batteri i gang, holder en kop kaffe mig i gang."
+          }
+        }
+      }
+    },
     "· %@ charges" : {
 
     },
@@ -4709,16 +4779,6 @@
         }
       }
     },
-    "It's free and open source, made in my spare time. If it helps your battery last, a coffee helps me keep making it better." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den er gratis og open source, lavet i min fritid. Hvis den hjælper dit batteri med at holde, hjælper en kop kaffe mig med at gøre den endnu bedre."
-          }
-        }
-      }
-    },
     "Its battery use day by day, in Settings." : {
       "localizations" : {
         "da" : {
@@ -6113,16 +6173,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tilsluttet opladeren, med batteriet holdt under fuldt af en opladningsgrænse eller Optimeret batteriopladning."
-          }
-        }
-      }
-    },
-    "Once a day. Nothing about you is sent." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Én gang om dagen. Der sendes intet om dig."
           }
         }
       }
