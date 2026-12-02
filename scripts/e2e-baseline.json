@@ -1,24 +1,36 @@
 {
   "machine" : "Mac15,6, Apple M3 Pro",
-  "recorded" : "2026-11-11",
+  "recorded" : "2026-12-02",
   "results" : {
+    "away" : {
+      "cpuMillisecondsPerMinute" : 45.483375,
+      "energyMillijoulesPerMinute" : 3.288159,
+      "memoryMegabytes" : 15.969596862792969,
+      "wakeupsPerSecond" : 0.85
+    },
     "charging" : {
-      "cpuMillisecondsPerMinute" : 3657.3937499999997,
-      "energyMillijoulesPerMinute" : 2161.014663,
-      "memoryMegabytes" : 16.28205108642578,
-      "wakeupsPerSecond" : 34.05
+      "cpuMillisecondsPerMinute" : 4740.39425,
+      "energyMillijoulesPerMinute" : 847.070193,
+      "memoryMegabytes" : 19.17272186279297,
+      "wakeupsPerSecond" : 29.55
+    },
+    "holding" : {
+      "cpuMillisecondsPerMinute" : 4566.324875,
+      "energyMillijoulesPerMinute" : 764.401419,
+      "memoryMegabytes" : 18.500823974609375,
+      "wakeupsPerSecond" : 21.7
     },
     "idle" : {
-      "cpuMillisecondsPerMinute" : 80.93112500000001,
-      "energyMillijoulesPerMinute" : 34.541739,
-      "memoryMegabytes" : 14.344551086425781,
+      "cpuMillisecondsPerMinute" : 42.909624999999934,
+      "energyMillijoulesPerMinute" : 4.086576,
+      "memoryMegabytes" : 15.828948974609375,
       "wakeupsPerSecond" : 0.4
     },
     "panel" : {
-      "cpuMillisecondsPerMinute" : 509.8141250000001,
-      "energyMillijoulesPerMinute" : 71.552502,
-      "memoryMegabytes" : 30.18841552734375,
-      "wakeupsPerSecond" : 5.95
+      "cpuMillisecondsPerMinute" : 1431.99,
+      "energyMillijoulesPerMinute" : 352.835709,
+      "memoryMegabytes" : 38.26658630371094,
+      "wakeupsPerSecond" : 6.1
     }
   }
 }
