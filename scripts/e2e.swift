@@ -7,7 +7,7 @@
 //   --report-only       print, never fail on numbers (functional checks still fail)
 //   --update-baseline   record this Mac's numbers in scripts/e2e-baseline.json
 //   --json <path>       also write the results as JSON
-//   --only idle,panel   only these scenarios (idle, charging, panel)
+//   --only idle,panel   only these scenarios (idle, charging, holding, away, panel)
 //
 // Every run is isolated (`--isolated <folder>`): its own settings, a history store in a temporary folder, no
 // updater, no keyboard shortcut, so it runs safely next to the copy you use. A second battery shows up in the menu
@@ -196,6 +196,11 @@ let budgets: [String: Budget] = [
     // The menu bar glint while charging: a second of frames every three seconds. Each frame costs macOS a few
     // milliseconds in the app (it re-snapshots the icon for the menu bar), about 4 s a minute in all on an M3 Pro.
     "charging": Budget(cpuMillisecondsPerMinute: 6000, wakeupsPerSecond: 40, memoryMegabytes: 120),
+    // Plugged in and held at a limit, someone at the Mac: the holding motion (breathing, by default).
+    "holding": Budget(cpuMillisecondsPerMinute: 6000, wakeupsPerSecond: 40, memoryMegabytes: 120),
+    // The same with nobody at the Mac for a while: the animation holds still, so it costs what idle does, plus a look
+    // every couple of seconds for someone coming back.
+    "away": Budget(cpuMillisecondsPerMinute: 150, wakeupsPerSecond: 2, memoryMegabytes: 120),
     // The panel open, measuring apps every two seconds (about 350 ms a minute).
     "panel": Budget(cpuMillisecondsPerMinute: 1500, wakeupsPerSecond: 15, memoryMegabytes: 160),
 ]
@@ -329,7 +334,10 @@ func launchAndMeasure(arguments: [String], keepsHistory: Bool, reportsChecks: Bo
 // Idle and panel with the animation off, so they're the same whether this Mac happens to be charging or not: the
 // animation has its own scenario, and playing it in the panel would measure the animation rather than the panel.
 scenario("idle", "Idle: panel closed, nothing to animate", arguments: ["-showsChargingAnimation", "NO"])
-scenario("charging", "Charging: the menu bar animation playing", arguments: ["--pretend-charging"], keepsHistory: false)
+// The animation plays only while someone is at the Mac, and nobody touches it while this runs: pretend either way.
+scenario("charging", "Charging: the menu bar animation playing", arguments: ["--pretend-charging", "--pretend-present"], keepsHistory: false)
+scenario("holding", "Holding at a limit: the holding motion playing", arguments: ["--pretend-holding", "--pretend-present"], keepsHistory: false)
+scenario("away", "Holding at a limit, nobody at the Mac: the animation still", arguments: ["--pretend-holding", "--pretend-away"], keepsHistory: false)
 scenario("panel", "Panel open: measuring apps every two seconds", arguments: ["--show-panel", "-showsChargingAnimation", "NO"])
 
 // Clean up after the isolated runs' settings. (Their menu bar icon keeps its own position under its own name, so
@@ -382,7 +390,7 @@ if let debugApp = options.debugApp {
 
 print("\nCosts")
 var problems: [String] = []
-let names = ["idle", "charging", "panel"]
+let names = ["idle", "charging", "holding", "away", "panel"]
 print("  Scenario   CPU ms/min   Wake-ups/s   Memory MB   vs. baseline")
 for name in names {
     guard let result = results[name], let budget = budgets[name] else { continue }

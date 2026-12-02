@@ -28,21 +28,13 @@ enum HistoryText {
         return batteryPoints(points)
     }
 
-    /// "6%", or "<1%" for a sliver: percentage points of the battery, however small. Past a whole battery, it's
-    /// charges: "1.7 charges" reads better than "171%".
+    /// "6%", "171%", or "<1%" for a sliver: percentage points of the battery, however small, and past a whole battery.
     static func batteryPoints(_ points: Double) -> String {
         guard points >= 0.5 else { return "<" + (0.01).formatted(.percent.precision(.fractionLength(0))) }
-        if points >= 100 { return charges(points) }
         return (points / 100).formatted(.percent.precision(.fractionLength(0)))
     }
 
-    /// "1.7 charges", "12 charges".
-    static func charges(_ points: Double) -> String {
-        let charges = points / 100
-        return String(localized: "\(charges.formatted(.number.precision(.fractionLength(charges < 10 ? 1 : 0)))) charges")
-    }
-
-    /// An app's use for its row: "6% of battery", "1.7 charges", or until there's a rate, "18% of apps".
+    /// An app's use for its row: "6% of battery", "171% of battery", or until there's a rate, "18% of apps".
     static func appUse(joules: Double, share: Double, rate: Double?) -> Text {
         appUse(points: BatteryUse.points(joules: joules, rate: rate), share: share)
     }
@@ -50,7 +42,6 @@ enum HistoryText {
     /// The same, from percentage points of the battery worked out already (``BatteryLedger``); `nil` for the share.
     static func appUse(points: Double?, share: Double) -> Text {
         if let points {
-            if points >= 100 { return Text("\(Text(charges(points)).foregroundStyle(.primary).fontWeight(.medium))") }
             return Text("\(Text(batteryPoints(points)).foregroundStyle(.primary).fontWeight(.medium)) of battery")
         }
         return Text("\(Text(Self.share(share)).foregroundStyle(.primary).fontWeight(.medium)) of apps")

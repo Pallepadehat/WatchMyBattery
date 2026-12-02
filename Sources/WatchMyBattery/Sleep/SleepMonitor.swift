@@ -27,7 +27,7 @@ final class SleepMonitor {
 
     init(fileURL: URL? = SleepMonitor.defaultFileURL) {
         // A made-up battery shouldn't end up in the real log.
-        self.fileURL = LaunchOptions.pretendsCharging ? nil : fileURL
+        self.fileURL = LaunchOptions.pretendsBattery ? nil : fileURL
         log = self.fileURL.map(SleepLog.load(from:)) ?? SleepLog()
         log.trim()
     }

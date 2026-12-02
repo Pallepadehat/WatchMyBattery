@@ -91,6 +91,11 @@ final class BatteryMonitor {
                 percentage: 62, powerSource: .powerAdapter, chargeState: .charging, timeRemaining: 48 * 60,
                 isLowPowerModeOn: next.isLowPowerModeOn)
             nextAdapter = PowerAdapter(watts: 70, name: "70W USB-C Power Adapter")
+        } else if LaunchOptions.pretendsHolding {
+            next = BatterySnapshot(
+                percentage: 80, powerSource: .powerAdapter, chargeState: .notCharging, timeRemaining: nil,
+                isLowPowerModeOn: next.isLowPowerModeOn)
+            nextAdapter = PowerAdapter(watts: 70, name: "70W USB-C Power Adapter")
         }
         // Only publish real changes, so views and the menu bar icon don't redraw for nothing.
         if next != rawSnapshot { rawSnapshot = next }

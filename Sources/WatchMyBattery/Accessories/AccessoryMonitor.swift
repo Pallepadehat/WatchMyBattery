@@ -70,6 +70,7 @@ final class AccessoryMonitor {
     @ObservationIgnored private var deviceRead: Task<Void, Never>?
     @ObservationIgnored private var deviceRefresh: Task<Void, Never>?
     @ObservationIgnored private var lastDeviceRead: ContinuousClock.Instant?
+    @ObservationIgnored private var deviceThrottle = DeviceReadThrottle()
     /// A phone's level is read when it arrives, when the panel opens (at most this often), and every so often.
     private static let deviceReadInterval: Duration = .seconds(60)
     private static let deviceRefreshInterval: Duration = .seconds(10 * 60)
@@ -100,8 +101,8 @@ final class AccessoryMonitor {
 
     private func startDevices() {
         guard deviceReader == nil, !LaunchOptions.isIsolated, AppleDeviceReader.isAvailable else { return }
-        let reader = AppleDeviceReader { [weak self] in
-            Task { @MainActor in self?.readDevices(force: true) }
+        let reader = AppleDeviceReader { [weak self] event in
+            Task { @MainActor in self?.deviceChanged(event) }
         }
         reader.start()
         deviceReader = reader
@@ -120,6 +121,7 @@ final class AccessoryMonitor {
         // Its own read, which the reads on a timer or as the panel opens leave alone.
         deviceRead?.cancel()
         lastDeviceRead = .now
+        deviceThrottle.noteRead(of: reader.deviceIDs)
         refreshGeneration += 1
         let generation = refreshGeneration
         Task { [weak self] in
@@ -175,6 +177,14 @@ final class AccessoryMonitor {
         return Date.now.timeIntervalSince(date) > Self.deviceStaleAfter ? date : nil
     }
 
+    /// A device came, went or changed: read it, unless it was tried a moment ago (``DeviceReadThrottle``).
+    private func deviceChanged(_ event: AppleDeviceReader.Event) {
+        guard let reader = deviceReader,
+            deviceThrottle.shouldRead(after: event, connected: reader.deviceIDs)
+        else { return }
+        readDevices(force: true)
+    }
+
     /// Reads the phones' levels, unless that was done a moment ago.
     private func readDevices(force: Bool = false) {
         guard includesDevices, let reader = deviceReader else { return }
@@ -185,6 +195,7 @@ final class AccessoryMonitor {
         }
         if !force, let lastDeviceRead, ContinuousClock.now - lastDeviceRead < Self.deviceReadInterval { return }
         lastDeviceRead = .now
+        deviceThrottle.noteRead(of: reader.deviceIDs)
         deviceRead?.cancel()
         deviceRead = Task { [weak self] in
             // A phone that just arrived needs a moment before it answers.

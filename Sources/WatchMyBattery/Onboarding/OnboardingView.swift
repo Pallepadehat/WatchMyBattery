@@ -455,11 +455,6 @@ private struct FinishingStep: View {
             OnboardingToggle(
                 title: "Open at Login", detail: "Keep the battery in your menu bar.", symbol: "power", color: .gray,
                 isOn: Binding(get: { model.launchAtLogin.isEnabled }, set: { model.launchAtLogin.setEnabled($0) }))
-            // Off until it's turned on here or in Settings: nothing is sent before that.
-            OnboardingToggle(
-                title: "Count This Mac", detail: "Once a day, a random ID and the version, so I know how many use it. Nothing else.",
-                symbol: "hand.raised.fill", color: .blue,
-                isOn: Binding(get: { model.settings.sharesUsageStats }, set: { model.usageStats.setSharing($0) }))
             if model.isBuiltInBatteryShown != false {
                 OnboardingRow(
                     title: "Hide macOS's Battery", detail: "So there's one battery up there. Control Center › Battery.",

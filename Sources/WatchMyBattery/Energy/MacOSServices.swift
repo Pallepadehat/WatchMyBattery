@@ -32,11 +32,13 @@ enum MacOSServices {
             name: String(localized: "Spotlight"), iconPath: "/System/Library/CoreServices/Spotlight.app",
             "/System/Library/ExtensionKit/Extensions/SpotlightPreferenceExtension.appex",
             detail: String(localized: "Indexing files so Spotlight can find them. It settles once it's caught up."),
-            processes: ["mds", "mds_stores", "mdworker", "mdworker_shared", "mdsync", "mdbulkimport", "corespotlightd", "spotlightknowledged"]),
+            processes: [
+                "mds", "mds_stores", "mdworker", "mdworker_shared", "mdsync", "mdbulkimport", "mdwrite", "corespotlightd", "spotlightknowledged*",
+            ]),
         Service(
             name: String(localized: "iCloud"), iconPath: "/System/Library/CoreServices/Finder.app/Contents/Applications/iCloud Drive.app",
             detail: String(localized: "Syncing files and data with iCloud."),
-            processes: ["bird", "cloudd", "fileproviderd", "clouddocsd", "CloudKeychainProxy"]),
+            processes: ["bird", "cloudd", "fileproviderd", "clouddocsd", "CloudKeychainProxy", "com.apple.CloudDocs.iCloudDriveFileProvider"]),
         Service(
             name: String(localized: "Photos Analysis"), iconPath: "/System/Applications/Photos.app",
             detail: String(localized: "Finding faces, scenes and memories in your photos. It mostly works while you're away."),
@@ -47,7 +49,10 @@ enum MacOSServices {
         Service(
             name: String(localized: "Software Update"), iconPath: "/System/Library/CoreServices/Software Update.app",
             detail: String(localized: "Checking for and downloading updates."),
-            processes: ["softwareupdated", "SoftwareUpdateNotificationManager", "mobileassetd", "UpdateBrainService", "com.apple.MobileSoftwareUpdate*"]),
+            processes: [
+                "softwareupdated", "SoftwareUpdateNotificationManager", "mobileassetd", "UpdateBrainService", "com.apple.NRD.UpdateBrainService",
+                "com.apple.MobileSoftwareUpdate*", "appstored", "appstoreagent", "storedownloadd", "storeassetd",
+            ]),
         Service(
             name: String(localized: "Window Server"), iconPath: "/System/Applications/Mission Control.app",
             detail: String(localized: "Draws everything on screen. More windows, animations and displays keep it busier."),
@@ -57,7 +62,8 @@ enum MacOSServices {
             detail: String(localized: "Siri and Apple Intelligence, working in the background."),
             processes: [
                 "Siri*", "siri*", "assistantd", "generativeexperiencesd", "intelligenceplatformd", "modelmanagerd", "TGOnDeviceInferenceProviderService",
-                "knowledgeconstructiond",
+                "knowledgeconstructiond", "intelligenceflowd", "intelligencecontextd", "intelligencetasksd", "IntelligencePlatformComputeService",
+                "privatecloudcomputed", "imageplaygroundd",
             ]),
         Service(
             name: String(localized: "Sound"), iconPath: "/System/Library/ExtensionKit/Extensions/Sound.appex",
@@ -99,7 +105,7 @@ enum MacOSServices {
         Service(
             name: String(localized: "Messages & FaceTime"), iconPath: "/System/Applications/Messages.app",
             detail: String(localized: "Messages, FaceTime and notifications arriving in the background."),
-            processes: ["imagent", "identityservicesd", "apsd", "callservicesd", "IMDPersistenceAgent"]),
+            processes: ["imagent", "identityservicesd", "apsd", "callservicesd", "IMDPersistenceAgent", "avconferenced"]),
         Service(
             name: String(localized: "Logs & Diagnostics"), iconPath: "/System/Applications/Utilities/Console.app",
             detail: String(localized: "Logging, and reports about crashes and hangs."),
@@ -108,7 +114,73 @@ enum MacOSServices {
             name: String(localized: "Security Checks"), iconPath: "/System/Library/ExtensionKit/Extensions/SecurityPrivacyExtension.appex",
             "/System/Library/CoreServices/Applications/Keychain Access.app",
             detail: String(localized: "Checking apps and files are safe to open, such as scanning new apps."),
-            processes: ["XProtect*", "syspolicyd", "trustd", "securityd", "amfid", "MRT"]),
+            processes: ["XProtect*", "xprotectd", "XprotectService", "syspolicyd", "trustd", "securityd", "amfid", "MRT"]),
+        Service(
+            name: String(localized: "Location & Maps"), iconPath: "/System/Applications/Maps.app",
+            detail: String(localized: "Working out where your Mac is, for Maps, the weather and apps that ask."),
+            processes: ["locationd", "CoreLocationAgent", "routined", "com.apple.geod", "geodMachServiceBridge", "mapssyncd"]),
+        Service(
+            name: String(localized: "Find My Network"), iconPath: "/System/Applications/FindMy.app",
+            detail: String(localized: "Finding your devices, items and friends, and helping others find theirs."),
+            processes: ["searchpartyd", "searchpartyuseragent", "findmylocateagent", "findmybeaconingd", "findmydevice-user-agent"]),
+        Service(
+            name: String(localized: "Universal Control & Sidecar"), iconPath: "/System/Library/CoreServices/UniversalControl.app",
+            "/System/Library/ExtensionKit/Extensions/DisplaysExt.appex",
+            detail: String(localized: "Sharing your keyboard and mouse with another Mac or iPad, or using an iPad as a display."),
+            processes: ["UniversalControl", "SidecarRelay"]),
+        Service(
+            name: String(localized: "Screen Sharing & Recording"), iconPath: "/System/Applications/Utilities/Screen Sharing.app",
+            detail: String(localized: "Sharing your screen, or recording it. It works hard while it's on."),
+            processes: ["screensharingd", "ScreensharingAgent", "SSMenuAgent", "replayd", "screencaptureui"]),
+        Service(
+            name: String(localized: "Camera"), iconPath: "/System/Applications/Photo Booth.app",
+            detail: String(localized: "Running the camera, or your iPhone as one, for the apps using it."),
+            processes: ["appleh13camerad", "cameracaptured", "VDCAssistant", "UVCAssistant", "ContinuityCaptureAgent"]),
+        Service(
+            name: String(localized: "Video Processing"), iconPath: "/System/Applications/QuickTime Player.app",
+            detail: String(localized: "Decoding and encoding video for apps, such as when you watch, call or record."),
+            processes: ["VTDecoderXPCService", "VTEncoderXPCService"]),
+        Service(
+            name: String(localized: "Music, TV & Podcasts"), iconPath: "/System/Applications/Music.app",
+            detail: String(localized: "Your media libraries, their artwork, and what's playing now."),
+            processes: [
+                "AMPLibraryAgent", "AMPArtworkAgent", "AMPDeviceDiscoveryAgent", "itunescloudd", "PodcastContentService", "mediaremoted", "mediaremoteagent",
+            ]),
+        Service(
+            name: String(localized: "Calendar & Contacts"), iconPath: "/System/Applications/Calendar.app",
+            detail: String(localized: "Keeping your calendars, contacts and reminders up to date."),
+            processes: ["calaccessd", "contactsd", "remindd", "dataaccessd"]),
+        Service(
+            name: String(localized: "Shortcuts in the Background"), iconPath: "/System/Applications/Shortcuts.app",
+            detail: String(localized: "Running your shortcuts and automations."),
+            processes: ["siriactionsd", "BackgroundShortcutRunner", "ShortcutsViewService"]),
+        Service(
+            name: String(localized: "Dictation & Typing"), iconPath: "/System/Library/ExtensionKit/Extensions/KeyboardSettings.appex",
+            detail: String(localized: "Turning speech into text, checking spelling, and switching input sources."),
+            processes: [
+                "corespeechd", "corespeechd_system", "localspeechrecognition", "com.apple.siri.embeddedspeech", "DictationIM", "AppleSpell",
+                "TextInputMenuAgent",
+            ]),
+        Service(
+            name: String(localized: "Accessibility"), iconPath: "/System/Library/ExtensionKit/Extensions/AccessibilitySettingsExtension.appex",
+            "/System/Library/CoreServices/VoiceOver.app",
+            detail: String(localized: "VoiceOver, Zoom, spoken content and the other accessibility features you use."),
+            processes: [
+                "universalaccessd", "VoiceOver", "AccessibilityUIServer", "AccessibilityVisualsAgent", "com.apple.accessibility.mediaaccessibilityd",
+                "com.apple.speech.speechsynthesisd",
+            ]),
+        Service(
+            name: String(localized: "Wallpaper & Screen Saver"), iconPath: "/System/Library/ExtensionKit/Extensions/Wallpaper.appex",
+            "/System/Library/ExtensionKit/Extensions/DesktopSettings.appex",
+            detail: String(localized: "Drawing your wallpaper and screen saver. Moving ones, like the aerials, use more."),
+            processes: ["Wallpaper*", "ScreenSaverEngine", "legacyScreenSaver"]),
+        Service(
+            name: String(localized: "Quick Look & Thumbnails"), iconPath: "/System/Applications/Preview.app",
+            detail: String(localized: "Making previews and thumbnails of your files, such as when you open a folder full of them."),
+            processes: [
+                "QuickLookUIService", "quicklookd", "com.apple.quicklook.ThumbnailsAgent", "ImageThumbnailExtension", "AudiovisualThumbnailExtension",
+                "TextThumbnailExtension", "WebThumbnailExtension", "OfficeThumbnailExtension",
+            ]),
         Service(
             name: String(localized: "macOS Kernel"), iconPath: "/System/Library/CoreServices/Applications/About This Mac.app",
             detail: String(localized: "The core of macOS: memory, files, devices, and keeping the Mac cool."),
