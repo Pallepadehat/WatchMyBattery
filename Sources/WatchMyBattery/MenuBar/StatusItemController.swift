@@ -72,6 +72,10 @@ final class StatusItemController: NSObject {
             menu.addItem(withTitle: String(localized: "Check for Updates…"), action: #selector(checkForUpdates), keyEquivalent: "")
                 .target = self
         }
+        menu.addItem(.separator())
+        let coffee = menu.addItem(withTitle: String(localized: "Buy Me a Coffee…"), action: #selector(buyMeACoffee), keyEquivalent: "")
+        coffee.target = self
+        coffee.image = NSImage(systemSymbolName: "cup.and.saucer.fill", accessibilityDescription: nil)
         #if DEBUG
             // For working on the tour: Debug builds only, and not translated, as nobody else sees it.
             menu.addItem(.separator())
@@ -89,8 +93,9 @@ final class StatusItemController: NSObject {
     #if DEBUG
         @objc private func resetOnboarding() { model.resetOnboarding() }
     #endif
+    @objc private func buyMeACoffee() { NSWorkspace.shared.open(SupportCard.url) }
     @objc private func checkForUpdates() {
-        model.openSettings(.about)
+        model.openSettings(.updates)
         model.updater.checkNow()
     }
 

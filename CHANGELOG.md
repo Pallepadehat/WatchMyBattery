@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-02
+
+Updates on your schedule, a pane of their own, and a coffee within reach.
+
+### Added
+
+- 🔄 **Choose how often to check for updates**: every hour, every 4 hours, every day (still the default) or every week, in Settings › Updates.
+- ☕️ **Buy Me a Coffee…** in the menu bar icon's right-click menu.
+
+### Changed
+
+- **Updates get a pane of their own** in Settings, and About is just about the app. Both have the support card, with its text in two even lines.
+
 ## [0.6.1] - 2026-12-02
 
 Lighter: a Mac that stays quiet and cool with WatchMyBattery in its menu bar, and a few things made simpler.
@@ -441,7 +454,8 @@ The first release.
 - Automatic updates with Sparkle, from EdDSA-signed releases.
 - One-command install, and build, packaging and release scripts.
 
-[Unreleased]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.2...HEAD
+[0.6.2]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.5.0...v0.5.1
