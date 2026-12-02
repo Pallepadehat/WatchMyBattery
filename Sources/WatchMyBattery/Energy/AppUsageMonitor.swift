@@ -276,16 +276,18 @@ final class AppUsageMonitor {
                     id: pid, name: info.name, bundleIdentifier: info.bundleIdentifier, icon: info.icon, tint: info.tint, watts: watts,
                     kind: info.kind, isCommand: info.isCommand, detail: info.detail, members: [pid]))
         }
-        // The slice keeps the ID of the service's busiest process, so it stays the same slice from one sample to the next.
+        // A service's slice is named for its busiest process, but keeps the ID it had while that process is still one of
+        // its own, so it stays the same slice from one sample to the next as its processes take turns being busiest.
+        let shownIDs = Set(apps.map(\.id))
         for index in candidates.indices where candidates[index].members.count > 1 {
-            let members = candidates[index].members.sorted { (appPower.values[$0] ?? 0) > (appPower.values[$1] ?? 0) }
+            var members = candidates[index].members.sorted { (appPower.values[$0] ?? 0) > (appPower.values[$1] ?? 0) }
+            if let kept = members.firstIndex(where: shownIDs.contains), kept > 0 { members.swapAt(0, kept) }
             let first = candidates[index]
             candidates[index] = AppUsage(
                 id: members[0], name: first.name, bundleIdentifier: first.bundleIdentifier, icon: first.icon, tint: first.tint, watts: first.watts,
                 kind: first.kind, isCommand: first.isCommand, detail: first.detail, members: members)
         }
-        let next = Array(
-            candidates.filter { $0.watts >= Self.minimumWatts }.sorted { $0.watts > $1.watts }.prefix(maximumApps))
+        let next = Self.slices(from: candidates, shown: shownIDs, limit: maximumApps)
         sliceOwners = Set(candidates.flatMap(\.owners))
         appInfo.forget(except: Set(appPower.values.keys))
         updateSystemSlice()
@@ -345,6 +347,15 @@ final class AppUsageMonitor {
     }
 
     /// Other apps, another order, or an app's power moved enough to show.
+    /// The apps that get a slice, busiest first. One already shown keeps its slice until it's clearly overtaken (by a
+    /// quarter) or clearly idle (half the minimum), so two apps drawing about the same don't trade places in and out of
+    /// the battery every sample: each trade redrew and animated the whole panel.
+    static func slices(from candidates: [AppUsage], shown: Set<AppUsage.ID>, limit: Int) -> [AppUsage] {
+        func rank(_ app: AppUsage) -> Double { shown.contains(app.id) ? app.watts * 1.25 : app.watts }
+        let kept = candidates.filter { $0.watts >= (shown.contains($0.id) ? minimumWatts / 2 : minimumWatts) }
+        return kept.sorted { rank($0) > rank($1) }.prefix(limit).sorted { $0.watts > $1.watts }
+    }
+
     private static func differsVisibly(_ next: [AppUsage], from shown: [AppUsage]) -> Bool {
         guard next.count == shown.count else { return true }
         return zip(next, shown).contains { new, old in

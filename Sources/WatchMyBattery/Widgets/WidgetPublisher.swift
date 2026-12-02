@@ -35,7 +35,7 @@ final class WidgetPublisher {
 
     init() {
         // An isolated run, or a made-up battery, mustn't show in the real widgets.
-        if LaunchOptions.isIsolated || LaunchOptions.pretendsCharging {
+        if LaunchOptions.isIsolated || LaunchOptions.pretendsBattery {
             folder = nil
         } else {
             folder = Self.appGroup.flatMap { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) }

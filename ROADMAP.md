@@ -217,6 +217,17 @@ Time left as a range, time to full, and numbers you can trust. See the [changelo
 - [x] Each app's draw while it's running, to compare apps fairly ([#97](https://github.com/Pallepadehat/WatchMyBattery/issues/97))
 - [x] How much of the Mac's draw the apps account for, and Display & System for the rest, in the panel and the history ([#98](https://github.com/Pallepadehat/WatchMyBattery/issues/98))
 
+## 0.6.1: lighter ✅
+
+Quiet and cool: the menu bar animation rests while you're away, iPhones on Wi‑Fi aren't read on every wake, and the panel draws only what changes. See the [changelog](CHANGELOG.md).
+
+- [x] The menu bar animation holds still after a minute without input
+- [x] iPhones and iPads on Wi‑Fi read at most every five minutes as they come and go, never as they leave
+- [x] A steadier panel: apps keep their slices until clearly overtaken, and only the battery animates
+- [x] "% of battery" everywhere, past 100% too
+- [x] More of macOS by name
+- [x] Count This Mac removed
+
 ## Waiting on a Developer ID
 
 - [ ] Sign with Developer ID and notarize releases, so new users don't have to click "Open Anyway" ([#8](https://github.com/Pallepadehat/WatchMyBattery/issues/8)). This needs a paid Apple Developer Program membership; until then, releases aren't notarized and `install.sh` handles the first launch.

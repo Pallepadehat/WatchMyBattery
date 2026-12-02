@@ -29,6 +29,12 @@ nonisolated enum LaunchOptions {
         #endif
     }()
 
+    /// `--pretend-holding`: plugged in and held at an 80% limit, the state a Mac on a desk spends most of its day in.
+    static let pretendsHolding = isolatedFlag("--pretend-holding")
+
+    /// A made-up battery, charging or holding, kept out of the history.
+    static var pretendsBattery: Bool { pretendsCharging || pretendsHolding }
+
     /// `--pretend-accessories`: AirPods Pro and the Magic Keyboard, Mouse and Trackpad, instead of what's connected.
     /// Like `--pretend-charging`, Release builds only understand it in an isolated run.
     static let pretendsAccessories: Bool = {
@@ -48,6 +54,20 @@ nonisolated enum LaunchOptions {
             return false
         #endif
     }()
+
+    /// `--pretend-present` and `--pretend-away`: someone using the Mac, or nobody for a long while, whatever the
+    /// keyboard and mouse say, so the end-to-end checks measure the animation, and that it stops, the same every run.
+    /// Release builds only understand them in an isolated run.
+    static let pretendsPresent = isolatedFlag("--pretend-present")
+    static let pretendsAway = isolatedFlag("--pretend-away")
+
+    private static func isolatedFlag(_ flag: String) -> Bool {
+        #if DEBUG
+            return CommandLine.arguments.contains(flag)
+        #else
+            return isIsolated && CommandLine.arguments.contains(flag)
+        #endif
+    }
 
     private static func value(after flag: String) -> String? {
         let arguments = CommandLine.arguments

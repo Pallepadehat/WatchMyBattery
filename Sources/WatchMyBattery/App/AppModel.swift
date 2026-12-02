@@ -19,7 +19,6 @@ final class AppModel {
     let sleep = SleepMonitor()
     let powerDraw = PowerDrawMonitor()
     let chime = ChargingChime()
-    let usageStats = UsageStats()
     let rules = RuleRunner()
     @ObservationIgnored let widgets = WidgetPublisher()
     @ObservationIgnored let weeklySummary = WeeklySummaryScheduler()
@@ -80,7 +79,6 @@ final class AppModel {
         Self.shared = self
         battery.start()
         updater.start()
-        usageStats.start(settings: settings)
         notifier.start(model: self)
         chime.start(model: self)
         history.start(model: self)

@@ -10,7 +10,7 @@ import BatteryKit
 /// motion has only the frames it needs: the glint's are picked by
 /// ``ChargingGlint`` (fewer on a fuller battery, none where it wouldn't
 /// show), a slow fade gets nine a second. The owner stops it whenever nobody
-/// could see it (displays asleep, another user logged in) or it isn't wanted
+/// could see it (displays asleep, another user logged in, nobody at the Mac for a minute) or it isn't wanted
 /// (Reduce Motion, Low Power Mode, the setting turned off).
 final class ChargingAnimator {
     /// Gets the phase, 0–1, of each frame, and `nil` when it rests or stops.

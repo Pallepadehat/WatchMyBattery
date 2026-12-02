@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-02
+
+Lighter: a Mac that stays quiet and cool with WatchMyBattery in its menu bar, and a few things made simpler.
+
+### Changed
+
+- 🪶 **The menu bar battery holds still while nobody's at the Mac.** Its animation (charging, or held at your charge limit) costs macOS about ten milliseconds of work for every frame, and plugged in at a limit it played all day. Now, after a minute without the keyboard, mouse or trackpad, it stops, and it starts again within a couple of seconds of you coming back. Away from the Mac, held at a limit, the app went from about 4 s of CPU time a minute to about 0.02 s.
+- 📱 **iPhones and iPads on Wi‑Fi are read far less often.** A phone on Wi‑Fi drops off and comes back every time it sleeps and wakes, and each time the app opened a session with it, which could hang while the phone dozed, and queued up more behind it. Now a phone is read as it arrives at most every five minutes, never as it leaves, and reads asked for while one is running share it. On a Mac with an iPhone nearby, this was most of what the app cost, all day.
+- ⚡️ **The panel draws only what changes.** Apps trading places as their draw wobbled made the whole panel animate after almost every sample, so it was redrawing at the display's frame rate much of the time it was open. Now an app keeps its slice until it's clearly overtaken, and only the battery animates when apps come and go: about a third of the CPU time it took with the panel open.
+- **"% of battery" past a whole battery too**: "160% of battery" rather than "1.6 charges", in the panel, Stats and the weekly summary.
+- 🍎 **More of macOS by name**: Location & Maps, Find My Network, Universal Control & Sidecar, Screen Sharing & Recording, Camera, Video Processing, Music, TV & Podcasts, Calendar & Contacts, Shortcuts in the Background, Dictation & Typing, Accessibility, Wallpaper & Screen Saver, and Quick Look & Thumbnails get slices of their own with their icons, rather than going into Display & System. Spotlight, iCloud, Software Update, Siri & Apple Intelligence, Messages & FaceTime and Security Checks know more of their processes.
+
+### Removed
+
+- **Count This Mac**, the opt-in daily count of the Macs running WatchMyBattery, and its server. Nothing is sent anywhere now but Sparkle's update check, and the ID it kept on your Mac is forgotten.
+
 ## [0.6.0] - 2026-12-01
 
 Smarter estimates: the time left as a range, a time to full that knows charging slows down, and numbers you can trust.
@@ -425,7 +441,8 @@ The first release.
 - Automatic updates with Sparkle, from EdDSA-signed releases.
 - One-command install, and build, packaging and release scripts.
 
-[Unreleased]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.4.5...v0.5.0

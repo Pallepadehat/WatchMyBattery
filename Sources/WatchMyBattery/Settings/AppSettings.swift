@@ -456,22 +456,6 @@ final class AppSettings {
         didSet { defaults.set(hasCompletedOnboarding, forKey: Key.hasCompletedOnboarding) }
     }
 
-    /// Count this Mac among the ones running WatchMyBattery: a ping a day with a random ID and the versions, nothing else
-    /// (see ``UsageStats``). Off until it's turned on, in the welcome tour or Settings › General.
-    var sharesUsageStats: Bool {
-        didSet { defaults.set(sharesUsageStats, forKey: Key.sharesUsageStats) }
-    }
-
-    /// The random ID the pings are sent with, made when sharing is turned on and forgotten when it's turned off.
-    var usageStatsID: String? {
-        didSet { defaults.set(usageStatsID, forKey: Key.usageStatsID) }
-    }
-
-    /// When the last ping got through, so there's at most one a day.
-    var usageStatsSentAt: Date? {
-        didSet { defaults.set(usageStatsSentAt, forKey: Key.usageStatsSentAt) }
-    }
-
     /// The panel's level chart goes on past now, to where the battery is headed (see ``BatteryForecast``).
     var showsForecast: Bool {
         didSet { defaults.set(showsForecast, forKey: Key.showsForecast) }
@@ -579,7 +563,6 @@ final class AppSettings {
             Key.historyRetention: HistoryRetention.twoWeeks.rawValue,
             Key.historyPeriod: HistoryPeriod.twoWeeks.rawValue,
             Key.showsDevices: true,
-            Key.sharesUsageStats: false,
             Key.showsForecast: true,
             Key.usesOwnTimeEstimates: true,
             Key.notifiesWeeklySummary: false,
@@ -636,9 +619,8 @@ final class AppSettings {
         showsDevices = defaults.bool(forKey: Key.showsDevices)
         showsReplaceTip = defaults.bool(forKey: Key.showsReplaceTip)
         hasCompletedOnboarding = defaults.bool(forKey: Key.hasCompletedOnboarding)
-        sharesUsageStats = defaults.bool(forKey: Key.sharesUsageStats)
-        usageStatsID = defaults.string(forKey: Key.usageStatsID)
-        usageStatsSentAt = defaults.object(forKey: Key.usageStatsSentAt) as? Date
+        // Count This Mac is gone (0.6.1): forget what it kept.
+        for key in ["sharesUsageStats", "usageStatsID", "usageStatsSentAt"] { defaults.removeObject(forKey: key) }
         panelShortcut = defaults.data(forKey: Key.panelShortcut).flatMap { try? JSONDecoder().decode(Hotkey.self, from: $0) }
         showsForecast = defaults.bool(forKey: Key.showsForecast)
         usesOwnTimeEstimates = defaults.bool(forKey: Key.usesOwnTimeEstimates)
@@ -715,9 +697,6 @@ final class AppSettings {
         static let historyRetention = "historyRetention"
         static let historyPeriod = "historyPeriod"
         static let showsDevices = "showsDevices"
-        static let sharesUsageStats = "sharesUsageStats"
-        static let usageStatsID = "usageStatsID"
-        static let usageStatsSentAt = "usageStatsSentAt"
         static let showsForecast = "showsForecast"
         static let usesOwnTimeEstimates = "usesOwnTimeEstimates"
         static let notifiesWeeklySummary = "notifiesWeeklySummary"

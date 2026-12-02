@@ -50,7 +50,6 @@ struct BatteryPanelView: View {
             }
         }
         .frame(width: Self.width)
-        .animation(.smooth(duration: 0.45), value: model.usage.apps.map(\.id))
         .animation(.smooth(duration: 0.6), value: snapshot)
         .animation(.snappy(duration: 0.3), value: model.usage.refusal)
         .animation(.snappy(duration: 0.3), value: model.lowPowerMode.suggests(for: snapshot))
@@ -107,6 +106,10 @@ struct BatteryPanelView: View {
                     isSystemInspected: model.usage.isInspectingSystem,
                     inspectSystem: { withAnimation(.snappy(duration: 0.3)) { model.usage.isInspectingSystem.toggle() } }
                 )
+                // Apps coming and going slide in and out of the battery, and only the battery animates for it: apps trading
+                // places as their draw wobbles don't animate at all. Animating the whole panel for every reordering (most
+                // samples, every two seconds) kept it drawing at the display's frame rate about a third of the time.
+                .animation(.smooth(duration: 0.45), value: Set(model.usage.apps.map(\.id)))
                 .padding(.horizontal, Self.inset)
                 .padding(.top, 14)
 

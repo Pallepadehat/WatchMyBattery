@@ -15,11 +15,6 @@
 	<key>SUScheduledCheckInterval</key>
 	<integer>86400</integer>
 
-	<!-- The opt-in install count (Server/stats, a Cloudflare Worker). The host comes from WMB_USAGE_STATS_HOST in
-	     Config/Local.xcconfig (git-ignored); without it, nothing is sent. -->
-	<key>WMBUsageStatsURL</key>
-	<string>https://$(WMB_USAGE_STATS_HOST)</string>
-
 	<!-- The app group the widgets read the app's state from. Signed with a team, it has the team's prefix; without one
 	     (an ad hoc build) it has none, and the app leaves the widgets alone. -->
 	<key>WMBAppGroup</key>
