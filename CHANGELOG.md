@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- ✨ **What's New after an update**: once, after updating to a release with something new to turn on, a card lists what's new, with a switch for each feature right there, or a button to its place in Settings.
+
 ## [0.6.2] - 2026-12-02
 
 Updates on your schedule, a pane of their own, and a coffee within reach.

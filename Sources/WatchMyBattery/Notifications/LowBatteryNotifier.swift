@@ -33,6 +33,7 @@ final class LowBatteryNotifier: NSObject, UNUserNotificationCenterDelegate {
     private static let meetingID = "meeting"
     private static let quitActionID = "quit"
     private static let lowPowerModeActionID = "lowPowerMode"
+    private static let accessoriesNotifiedKey = "accessoriesNotifiedLow"
     /// What clicking a notification opens, when it's not the panel.
     nonisolated private static let opensKey = "opens"
     nonisolated private static let opensHistory = "history"
@@ -197,8 +198,6 @@ final class LowBatteryNotifier: NSObject, UNUserNotificationCenterDelegate {
         guard enabled else { return }
         for accessory in low { Task { await notify(accessory) } }
     }
-
-    private static let accessoriesNotifiedKey = "accessoriesNotifiedLow"
 
     /// The accessories already notified about, kept across launches so a relaunch doesn't tell you again.
     private static var savedAccessoriesNotified: Set<String> {

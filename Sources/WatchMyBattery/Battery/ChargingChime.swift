@@ -58,7 +58,7 @@ final class ChargingChime {
             try? await Task.sleep(for: Self.settleTime)
             guard !Task.isCancelled, let self, let model = self.model else { return }
             guard model.battery.snapshot.isPluggedIn == (change == .pluggedIn) else { return }
-            self.play(change, sound: model.settings.chimeSound)
+            play(change, sound: model.settings.chimeSound)
         }
     }
 

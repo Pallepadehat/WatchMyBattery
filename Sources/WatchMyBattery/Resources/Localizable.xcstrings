@@ -1111,6 +1111,16 @@
         }
       }
     },
+    "A few things you might have missed, ready to turn on." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et par ting, du måske har overset, klar til at slå til."
+          }
+        }
+      }
+    },
     "A full battery reads higher, an empty one lower. It drops a little under load and rises while charging. Over months, the voltage at the same charge level drifts a little lower as a battery wears." : {
       "localizations" : {
         "da" : {
@@ -1147,6 +1157,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En normal dvale."
+          }
+        }
+      }
+    },
+    "A note on Monday morning with how the battery did the week before." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En besked mandag morgen om, hvordan batteriet klarede sig ugen før."
           }
         }
       }
@@ -1277,6 +1297,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En blød bølge af lys ruller ind i batteriet."
+          }
+        }
+      }
+    },
+    "A sound as you plug in and unplug." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En lyd, når du sætter strøm til og fra."
           }
         }
       }
@@ -2881,6 +2911,16 @@
         }
       }
     },
+    "Charging Chime" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opladningslyd"
+          }
+        }
+      }
+    },
     "Charging Stats Start Now" : {
       "localizations" : {
         "da" : {
@@ -3027,6 +3067,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vælg blandt dine genveje"
+          }
+        }
+      }
+    },
+    "Choose how often WatchMyBattery looks for a new version." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg, hvor ofte WatchMyBattery leder efter en ny version."
           }
         }
       }
@@ -5048,6 +5098,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Venstre %@"
+          }
+        }
+      }
+    },
+    "Let WatchMyBattery act on its own: Low Power Mode when it runs low, quitting an app on battery, and more." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lad WatchMyBattery handle selv: strømsparetilstand, når batteriet er ved at løbe tør, luk en app på batteri og meget mere."
           }
         }
       }
@@ -9414,6 +9474,16 @@
         }
       }
     },
+    "Update Checks" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søg efter opdateringer"
+          }
+        }
+      }
+    },
     "Update available" : {
       "localizations" : {
         "da" : {
@@ -10045,6 +10115,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hvad hele Mac’en brugte, og hvad der kom ind fra opladeren. Forskellen, når den er tilsluttet, er det, der oplader batteriet; når Mac’en bruger mere end opladeren giver, tager batteriet resten."
+          }
+        }
+      }
+    },
+    "What's New in WatchMyBattery" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyt i WatchMyBattery"
           }
         }
       }

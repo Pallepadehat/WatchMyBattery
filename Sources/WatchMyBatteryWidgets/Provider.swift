@@ -16,6 +16,11 @@ struct BatteryEntry: TimelineEntry {
         return NSImage(contentsOf: folder.appending(path: file))
     }
 
+    /// When the forecast has the battery reaching 20%, if that's still ahead.
+    var reachesLow: Date? {
+        state?.forecast?.reachesLow.flatMap { $0 > date ? $0 : nil }
+    }
+
     static let preview = BatteryEntry(
         date: Date(),
         battery: .init(percentage: 72, isPluggedIn: false, isCharging: false, isLowPowerModeOn: false, timeRemaining: 4 * 3600 + 35 * 60, chargeTarget: 100),

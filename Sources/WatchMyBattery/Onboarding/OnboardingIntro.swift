@@ -226,6 +226,6 @@ struct OnboardingWindowBackground: ViewModifier {
         content
             .background(Color(nsColor: .windowBackgroundColor), in: shape)
             .clipShape(shape)
-            .overlay(shape.strokeBorder(.primary.opacity(0.1), lineWidth: 1))
+            .overlay { shape.strokeBorder(.primary.opacity(0.1), lineWidth: 1) }
     }
 }

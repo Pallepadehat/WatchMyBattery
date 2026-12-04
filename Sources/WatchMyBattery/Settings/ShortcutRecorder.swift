@@ -54,9 +54,9 @@ struct ShortcutRecorder: View {
 
     private func record(_ event: NSEvent) {
         let plain = event.modifierFlags.isDisjoint(with: [.command, .option, .control, .shift])
-        if plain && event.keyCode == 53 {  // Escape
+        if plain && event.keyCode == KeyCode.escape {
             stopRecording()
-        } else if plain && (event.keyCode == 51 || event.keyCode == 117) {  // Delete, Forward Delete
+        } else if plain && (event.keyCode == KeyCode.delete || event.keyCode == KeyCode.forwardDelete) {
             model.setPanelShortcut(nil)
             stopRecording()
         } else if let hotkey = Hotkey(event: event) {
@@ -74,5 +74,12 @@ struct ShortcutRecorder: View {
         if isRecording { model.registerPanelShortcut() }
         isRecording = false
         needsModifier = false
+    }
+
+    /// The virtual key codes of the keys that cancel and clear instead of being recorded.
+    private enum KeyCode {
+        static let escape: UInt16 = 53
+        static let delete: UInt16 = 51
+        static let forwardDelete: UInt16 = 117
     }
 }

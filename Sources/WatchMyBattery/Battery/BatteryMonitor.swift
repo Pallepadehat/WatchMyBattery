@@ -129,8 +129,8 @@ final class BatteryMonitor {
         Task { [weak self] in
             let health = await BatteryHealthReader.read()
             guard let self else { return }
-            self.isReadingHealth = false
-            self.healthReadAt = Date()
+            isReadingHealth = false
+            healthReadAt = Date()
             if health != self.health { self.health = health }
         }
     }

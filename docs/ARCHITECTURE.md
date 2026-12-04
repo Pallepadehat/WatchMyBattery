@@ -47,10 +47,11 @@ Everything is in `Sources/WatchMyBattery`. The Xcode project uses synchronized f
 | `Sleep` | `SleepMonitor`: how much each sleep used, and what's keeping the Mac awake. |
 | `Notifications` | `LowBatteryNotifier`: every notification the app sends, and their buttons. |
 | `Accessories` | AirPods, Magic accessories, iPhone and iPad: `AccessoryMonitor`, their rows in the panel, and the AirPods card that slides in when they connect. |
-| `MenuBar` | The status item, `MenuBarItem` (the icon and text it shows, shared with Settings), the icon in its three styles (`BatteryIcon`, `BatteryIcon+Styles`) and its charging animation, the keyboard shortcut, and the panel's window (`BatteryPanelController`). |
-| `Onboarding` | The welcome tour: its opening animation (`OnboardingIntro`), the steps (`OnboardingView`), and its window. Shown once, and from Settings › General. |
-| `Panel` | What the panel shows: `BatteryPanelView` lays it out, with the gauge, the rows and the sections around it. `HistorySection` is the history at the bottom, and `AppHistoryViews` the pieces an app's history is drawn with there and in Settings. `DragToQuit` is pulling an app out of the battery to quit it. |
-| `Settings` | `AppSettings` (every preference, in `UserDefaults`), the Settings window, and its panes, grouped in the sidebar. `StatsPane` is Settings › Stats and its tabs: `HistoryPane` (Usage, with a page for each app and `WeekSummarySection` at the top), `ChargingStats` (in `StatsPane`), `VitalsPane` (Health) and `SleepStats`. `RulesPane` is Settings › Rules. |
+| `MenuBar` | The status item, `MenuBarItem` (the icon and text it shows, shared with Settings), the keyboard shortcut, and the panel's window (`BatteryPanelController`). `Icon/` draws the icon in its three styles (`BatteryIcon`, with `BatteryIcon+Battery` and `BatteryIcon+Ring`), its charging animation (`ChargingAnimator`) and the previews Settings shows (`MotionPreview`). |
+| `Onboarding` | The welcome tour: its opening animation (`OnboardingIntro`), the tour (`OnboardingView`) and its steps (`OnboardingSteps`), the card, row and switch they're built from (`OnboardingComponents`, shared with What's New), and its window (`CardWindow`, shared too). Shown once, and from Settings › General. |
+| `WhatsNew` | What's New: shown once after an update, with a switch for each new thing worth turning on. `ReleaseNotes` lists each release's features; BatteryKit's `WhatsNewSchedule` decides which are due. See [What's New](#whats-new). |
+| `Panel` | What the panel shows: `BatteryPanelView` lays it out. `Gauge/` is the big battery and its slices, `Details/` the rows under it (time, health, charger, charge limit, readings, sleep), `Cards/` the cards that open over it (an app, Display & System, insights, notices), and `History/` the history at the bottom, with the charts and text an app's history is drawn with there and in Settings. `DragToQuit` is pulling an app out of the battery to quit it. |
+| `Settings` | `AppSettings` (every preference, in `UserDefaults`) with its choices in `Options/`, the Settings window and sidebar (`SettingsView`), and the shared rows and icons (`SettingsComponents`). `Panes/` has a file for each pane (`RuleEditor` is Settings › Rules' editor). `Stats/` is Settings › Stats and its tabs: `Usage/` (`HistoryPane`, with a page for each app and `WeekSummarySection` at the top), `Charging/`, `Health/` (`VitalsPane`) and `Sleep/`. |
 | `Intents` | The Shortcuts actions. |
 | `Support` | Small helpers used across the app: launch options, logging, the language setting, opening System Settings. |
 | `Resources` | The asset catalog, the app icon (an Icon Composer icon, drawn by `scripts/generate-icon.swift`) and the string catalogs with their translations. |
@@ -61,6 +62,7 @@ Everything is in `Sources/WatchMyBattery`. The Xcode project uses synchronized f
 `Packages/BatteryKit` is a Swift package with three targets:
 
 - **`BatteryKit`**, the library. Roughly: *readers* that talk to the system (`PowerSourceReader`, `SystemPowerReader`, `BatteryReadings`, `PowerAdapter`, `ProcessEnergySampler`, `AccessoryReader`, `AppleDeviceReader`, `ChargeLimitClient`, `PowerAssertions`), *models* of what they read (`BatterySnapshot`, `BatteryHealth`, `Accessory`, `SleepLog`), and the *logic* on top (`Estimates`, `TimeEstimate`, `BatteryHistory` with `HistoryStore`, `UsageProfile` with `UsageReport` (the history over any stretch of time, and one app's), `Insights`, `RunawayDetector`, `LowBatteryAlert`, `ChargingGlint`, `ChargingNote`, `PowerChime`, `MenuBarReadout`, `GaugeLayout`, from 0.5.0 `BatteryForecast` with `ForecastModel`, `WeeklySummary`, `BatteryRule` with `RuleEngine`, and `WidgetState`, what the widgets are handed, from 0.5.1 `BatteryUse`, energy as a share of the battery, and `ChargeTime`, the time on the charger, and from 0.6.0 the time left as a range (`BatteryForecast.TimeLeft`), `AppDraw` with `AppSession` (each app's draw while running, and the open app that sets the pace), `BatteryLedger` (where the battery went over any stretch of time: each app, Display & System and while asleep, adding up to the battery used; every "% of battery" in the app comes from it) and `ChargeCurve` with `ChargeTimeModel` (how this battery's charging slows down, and the time to full)).
+  The library's files are in folders by what they're about: `Readers/` (and `Readers/Energy/` for each process's energy), `Models/`, `Estimates/`, `History/`, `Vitals/`, `Insights/`, `Alerts/`, `Accessories/`, `MenuBar/`, `Panel/`, `Rules/` and `Widgets/`.
 - **`BatteryKitBenchmarks`**, which times the hot paths against a budget each and a recorded baseline.
 - The tests: **`BatteryKitTests`** run on made-up data, and **`BatteryKitIntegrationTests`** against the Mac they run on.
 
@@ -75,6 +77,14 @@ macOS has no API for apps to change Low Power Mode. `Sources/WatchMyBatteryHelpe
 - **What they show** comes from `WidgetState.json` in the app group container (`<team ID>.com.pallepadehat.WatchMyBattery`), which `WidgetPublisher` writes. The battery's own level is read straight from macOS in the widget, so it's never stale; on battery, the timeline adds an entry every five minutes along the forecast, so the widget keeps counting down between updates. App icons are PNGs next to the state, as the widget can't look them up.
 - **What they do** goes through the app: Control Center's Low Power Mode toggle posts a Darwin notification (`WidgetCommand`), and the app switches Low Power Mode through its helper. Clicking a widget opens `watchmybattery://panel`.
 - **The app group needs a team.** Its identifier has the signing team's prefix, which needs no provisioning profile on macOS. An ad hoc build has no team, so both sides leave the container alone, and the widgets only show the battery.
+
+## What's New
+
+After an update, the app shows what's new once: a card like the welcome tour's, listing the features of every release since the last one seen, each with its switch (applied right away) or a button to its pane in Settings.
+
+- **Adding a release's notes:** add a `ReleaseNotes` at the top of `ReleaseNotes.all` (`WhatsNew/ReleaseNotes.swift`) with the version it ships in, as part of the work that adds the feature. Only releases with something to turn on or find need notes; a release without any shows nothing.
+- **Once:** `AppSettings.whatsNewSeenVersion` remembers the version notes were last due for, and is updated before the card opens. Someone new gets the welcome tour instead, and their version's notes are marked seen. Someone updating from 0.6.2 or older has no version on record, so 0.6.2 stands in.
+- **Trying it:** `--show-whats-new` in a Debug build, and `--render-previews` draws it.
 
 ## What's stored, and where
 

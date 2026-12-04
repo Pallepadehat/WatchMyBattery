@@ -131,7 +131,7 @@ import Testing
 
     // MARK: - Resting
 
-    @Test func aHeldBatteryBreathesSlowlyAndSmoothly() {
+    @Test func aHeldBatteryBreathesSlowlyAndSmoothly() throws {
         // Full brightness at the start and end of a breath, deepest where breathing out turns to breathing in.
         #expect(Breathing.dimming(at: 0) == 0)
         #expect(Breathing.dimming(at: 1) < 0.0001)
@@ -142,7 +142,8 @@ import Testing
         // No jumps: neighbouring frames are close, and the first and last barely move from still.
         let values = Breathing.phases.map(Breathing.dimming(at:))
         #expect(zip(values, values.dropFirst()).allSatisfy { abs($0 - $1) < 0.12 })
-        #expect(values.first! < 0.05 && values.last! < 0.05)
+        #expect(try #require(values.first) < 0.05)
+        #expect(try #require(values.last) < 0.05)
         #expect(Breathing.depth >= 0.15 && Breathing.depth <= 0.3)
     }
 
@@ -165,16 +166,18 @@ import Testing
         #expect(motion(onBattery) == nil)
     }
 
-    @Test func loopsAreSeamlessAndBurstsRest() {
+    @Test func loopsAreSeamlessAndBurstsRest() throws {
         for loop in [MenuBarMotion.liquid, .stripes, .calmLiquid, .stillWater] {
             let cycle = loop.cycle
             #expect(cycle.rest == 0)
-            #expect(cycle.phases.first == 0 && cycle.phases.last! < 1)
+            #expect(cycle.phases.first == 0)
+            #expect(try #require(cycle.phases.last) < 1)
         }
         for burst in [MenuBarMotion.slowPulse, .heartbeat, .breathing] {
             let cycle = burst.cycle
             #expect(cycle.rest > 0)
-            #expect(cycle.phases.first! > 0 && cycle.phases.last! < 1)
+            #expect(try #require(cycle.phases.first) > 0)
+            #expect(try #require(cycle.phases.last) < 1)
         }
         // A loop ends where it starts, so there's no jump from its last frame to its first.
         for y in stride(from: 0.0, through: 12, by: 1.5) {
@@ -185,11 +188,11 @@ import Testing
         #expect(Stripes.offset(at: 1) == Stripes.spacing)
     }
 
-    @Test func theShapesStaySubtle() {
+    @Test func theShapesStaySubtle() throws {
         let surface = stride(from: 0.0, through: 1, by: 0.01).flatMap { phase in
             stride(from: 0.0, through: 12, by: 0.5).map { LiquidSurface.charging(y: $0, phase: phase) }
         }
-        #expect(surface.map(abs).max()! <= 1.5)
+        #expect(try #require(surface.map(abs).max()) <= 1.5)
         #expect(EdgePulse.strength(at: 0) == 0 && abs(EdgePulse.strength(at: 0.5) - 1) < 1e-9)
         #expect(Heartbeat.swell(at: 0) == 0)
         #expect(Heartbeat.swell(at: 0.2) > 0.1)
