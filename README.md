@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/badge/macOS-14%2B-blue" alt="macOS 14 or later">
   <img src="https://img.shields.io/badge/Swift-6-orange" alt="Swift 6">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+  <img src="https://visitor-badge.laobi.icu/badge?page_id=Pallepadehat.WatchMyBattery&left_text=visits" alt="Page visits">
 </p>
 
 <p align="center">
