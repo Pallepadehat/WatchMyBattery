@@ -29,8 +29,8 @@ struct ReleaseNotes: Identifiable {
         case toggle(ReferenceWritableKeyPath<AppSettings, Bool>)
         /// A switch for a notification, which asks for permission to send notifications when it's turned on.
         case notificationToggle(ReferenceWritableKeyPath<AppSettings, Bool>)
-        /// A button to its pane in Settings, for what takes more than a switch.
-        case openSettings(SettingsPane)
+        /// A button to its pane in Settings (and its tab, in Stats), for what takes more than a switch.
+        case openSettings(SettingsPane, tab: StatsTab? = nil)
     }
 }
 
@@ -40,22 +40,24 @@ extension ReleaseNotes {
     static let all: [ReleaseNotes] = [
         ReleaseNotes(
             version: ReleaseVersion(0, 7, 0),
-            headline: "A few things you might have missed, ready to turn on.",
+            headline: "How your battery is ageing, and what you can do about it, in Stats › Health.",
             features: [
                 Feature(
-                    symbol: "calendar", color: .indigo, title: "Weekly Summary",
+                    symbol: "battery.100percent", color: .green, title: "Capacity",
+                    detail: "What the battery was made to hold and holds now, in mAh and Wh, and about when it reaches 80 percent.",
+                    action: .openSettings(.stats, tab: .health)),
+                Feature(
+                    symbol: "flame.fill", color: .red, title: "Stress",
+                    detail: "How long it sits full or warm each day, how deep it goes, and what the charge limit saved.",
+                    action: .openSettings(.stats, tab: .health)),
+                Feature(
+                    symbol: "square.split.1x2.fill", color: .indigo, title: "Cells Drifting Apart",
+                    detail: "A heads-up when the battery's cells drift apart at rest, an early sign of a weak cell.",
+                    action: .notificationToggle(\.notifiesAboutCellBalance)),
+                Feature(
+                    symbol: "calendar", color: .orange, title: "Weekly Summary",
                     detail: "A note on Monday morning with how the battery did the week before.",
                     action: .notificationToggle(\.notifiesWeeklySummary)),
-                Feature(
-                    symbol: "bell.and.waves.left.and.right.fill", color: .pink, title: "Charging Chime",
-                    detail: "A sound as you plug in and unplug.", action: .toggle(\.playsChargingChime)),
-                Feature(
-                    symbol: "wand.and.stars", color: .purple, title: "Rules",
-                    detail: "Let WatchMyBattery act on its own: Low Power Mode when it runs low, quitting an app on battery, and more.",
-                    action: .openSettings(.rules)),
-                Feature(
-                    symbol: "arrow.triangle.2.circlepath", color: .blue, title: "Update Checks",
-                    detail: "Choose how often WatchMyBattery looks for a new version.", action: .openSettings(.updates)),
             ])
     ]
 

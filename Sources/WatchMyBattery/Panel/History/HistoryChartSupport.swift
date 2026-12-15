@@ -66,14 +66,3 @@ enum HistoryAxis {
     /// A bar's width in its slot: a little wider when there are many, so they don't thin to hairlines.
     static func barWidth(count: Int) -> MarkDimension { .ratio(count > 45 ? 0.72 : 0.58) }
 }
-
-extension UsageReport.Granularity {
-    /// The calendar unit each of a chart's bars spans.
-    var calendarComponent: Calendar.Component {
-        switch self {
-        case .hour: .hour
-        case .day: .day
-        case .week: .weekOfYear
-        }
-    }
-}

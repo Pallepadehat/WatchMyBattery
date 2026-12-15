@@ -105,6 +105,11 @@
                 VitalsState(name: "freshlist", page: nil, days: 7, compares: false, filter: .all, throughTheDay: false),
                 VitalsState(name: "power", page: .power, days: 30, compares: false, filter: .onBattery, throughTheDay: true),
                 VitalsState(name: "health", page: .health, days: 365, compares: false, filter: .all, throughTheDay: false),
+                VitalsState(name: "capacity", page: .capacity, days: 90, compares: false, filter: .all, throughTheDay: false),
+                VitalsState(name: "cells", page: .cells, days: 30, compares: false, filter: .all, throughTheDay: false),
+                VitalsState(name: "resistance", page: .resistance, days: 90, compares: false, filter: .all, throughTheDay: false),
+                VitalsState(name: "stress", page: .stress, days: 30, compares: false, filter: .all, throughTheDay: false),
+                VitalsState(name: "depth", page: .depth, days: 90, compares: false, filter: .all, throughTheDay: false),
             ]
             for scheme in schemes {
                 for state in states {
@@ -114,6 +119,7 @@
                     UserDefaults.standard.set(state.compares, forKey: "vitalsCompares")
                     UserDefaults.standard.set(state.filter.rawValue, forKey: "vitalsFilter")
                     model.history.preview(vitals: state.name.hasPrefix("fresh") ? freshVitals() : PretendHistory.makeVitals())
+                    model.history.longevity.preview(state.name.hasPrefix("fresh") ? LongevityLog() : PretendHistory.makeLongevity())
                     model.battery.preview(
                         BatterySnapshot(percentage: 81, powerSource: .powerAdapter, chargeState: .charging, timeRemaining: 35 * 60),
                         health: BatteryHealth(condition: .normal, maximumCapacity: 0.94, cycleCount: 296),
@@ -161,12 +167,20 @@
             }
         }
 
-        /// What's New with the newest notes, and with every release's together, as after skipping a few updates.
+        /// What's New with the newest notes, and with every release's together, as after skipping a few updates; and
+        /// Settings › Updates, with it on and off.
         static func renderWhatsNew(to folder: URL) {
             for scheme in schemes {
                 for (name, releases) in [("whats-new", Array(ReleaseNotes.all.prefix(1))), ("whats-new-all", ReleaseNotes.all)] {
                     let view = WhatsNewView(model: makeModel(), releases: releases, close: {}).environment(\.colorScheme, scheme)
                     saveInWindow(view, scheme: scheme, scrolledBy: 0, to: folder.appending(path: "\(name)-\(suffix(scheme)).png"))
+                }
+                for isOn in [true, false] {
+                    let model = makeModel()
+                    model.settings.showsWhatsNew = isOn
+                    let view = UpdatesPane(model: model).formStyle(.grouped).frame(width: 545, height: 620).environment(\.colorScheme, scheme)
+                    saveInWindow(
+                        view, scheme: scheme, scrolledBy: 0, to: folder.appending(path: "updates-\(isOn ? "on" : "off")-\(suffix(scheme)).png"))
                 }
             }
         }

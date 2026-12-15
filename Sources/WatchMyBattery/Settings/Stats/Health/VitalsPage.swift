@@ -4,8 +4,16 @@ import SwiftUI
 /// The pages behind Stats › Health's rows.
 enum VitalsPage: String, CaseIterable, Identifiable {
     case temperature, level, power, voltage, health
+    case capacity, cells, resistance, stress, depth
 
     var id: Self { self }
+
+    /// The vital signs over the period, with the readings to show and the period before to compare with.
+    static let history: [VitalsPage] = [.temperature, .level, .power, .voltage, .health]
+    /// How the battery is ageing: from the longevity log, and the vitals and health over months.
+    static let longevity: [VitalsPage] = [.capacity, .cells, .resistance, .stress, .depth]
+
+    var isLongevity: Bool { Self.longevity.contains(self) }
 
     var title: LocalizedStringKey {
         switch self {
@@ -14,6 +22,11 @@ enum VitalsPage: String, CaseIterable, Identifiable {
         case .power: "Power"
         case .voltage: "Voltage"
         case .health: "Health"
+        case .capacity: "Capacity"
+        case .cells: "Cell Balance"
+        case .resistance: "Internal Resistance"
+        case .stress: "Stress"
+        case .depth: "Discharge Depth"
         }
     }
 
@@ -24,6 +37,11 @@ enum VitalsPage: String, CaseIterable, Identifiable {
         case .power: "bolt.fill"
         case .voltage: "waveform.path.ecg"
         case .health: "heart.fill"
+        case .capacity: "battery.100percent"
+        case .cells: "square.split.1x2.fill"
+        case .resistance: "bolt.horizontal.fill"
+        case .stress: "flame.fill"
+        case .depth: "chart.bar.fill"
         }
     }
 
@@ -34,6 +52,11 @@ enum VitalsPage: String, CaseIterable, Identifiable {
         case .power: .blue
         case .voltage: .teal
         case .health: .pink
+        case .capacity: .green
+        case .cells: .indigo
+        case .resistance: .purple
+        case .stress: .red
+        case .depth: .cyan
         }
     }
 
@@ -50,13 +73,35 @@ enum VitalsPage: String, CaseIterable, Identifiable {
             "A full battery reads higher, an empty one lower. It drops a little under load and rises while charging. Over months, the voltage at the same charge level drifts a little lower as a battery wears."
         case .health:
             "The battery's maximum capacity against when it was new, and its charge cycles: a cycle is a full battery used, in one go or over several days. Read once a day from macOS's own figures, and kept for good, so you can see the battery wear over the years."
+        case .capacity:
+            "What the battery was made to hold and what it holds now, in milliamp-hours and watt-hours, from the battery's own controller: macOS rounds the same figures into its maximum capacity. Where it's headed is worked out from how the capacity moved over the last months; a battery is usually considered worn at 80 percent, where Apple replaces one under warranty."
+        case .cells:
+            "A MacBook's battery is a few cells in a row, and they share every charge and discharge, so at rest they should read within a few hundredths of a volt of each other. One drifting away from the others is an early sign of a weak cell. Only readings at rest count: under load, every battery's cells spread a little."
+        case .resistance:
+            "How much the battery holds back as current flows, worked out from how its voltage dips when the Mac suddenly draws more. It rises slowly as a battery wears, and a battery with high resistance can't deliver bursts of power, and runs warmer. It reads higher in the cold, so compare months rather than days. The battery's own controller keeps a figure too, shown as its change."
+        case .stress:
+            "The two things that wear a battery most are sitting full and being warm. The score adds up the time it spent full or at 38 °C and above in a typical day: under 3 hours is low, over 8 hours high. Time held at a charge limit below full counts as saved."
+        case .depth:
+            "How far each discharge went, from unplugging to plugging in again. Shallow discharges are kinder to a battery than deep ones, and a charge cycle is a whole battery used in pieces: 40 percent one day and 60 the next is one cycle."
         }
     }
 }
 
 extension VitalsPage {
     /// A row's line: what the period says about it, in a few words.
-    func summary(in report: VitalsReport) -> String? {
+    func summary(in reports: VitalsReports) -> String? {
+        if isLongevity { return reports.longevity.flatMap { LongevitySummary.line(self, in: $0) } }
+        return summary(in: reports.current)
+    }
+
+    /// A row's sparkline.
+    func sparkline(in reports: VitalsReports) -> [Double] {
+        if isLongevity { return reports.longevity.map { LongevitySummary.sparkline(self, in: $0) } ?? [] }
+        return sparkline(in: reports.current)
+    }
+
+    /// The line for one of the vital signs over the period.
+    private func summary(in report: VitalsReport) -> String? {
         let whole = report.whole.stats
         switch self {
         case .temperature:
@@ -89,17 +134,20 @@ extension VitalsPage {
                 return String(localized: "\(VitalsText.percent(capacity)) maximum capacity, \(cycles) cycles")
             }
             return String(localized: "\(VitalsText.percent(capacity)) maximum capacity")
+        case .capacity, .cells, .resistance, .stress, .depth:
+            return nil
         }
     }
 
-    /// A row's sparkline: the average in each hour, day or week.
-    func sparkline(in report: VitalsReport) -> [Double] {
+    /// The average in each hour, day or week.
+    private func sparkline(in report: VitalsReport) -> [Double] {
         switch self {
         case .temperature: report.periods.compactMap(\.stats.temperature.mean)
         case .level: report.periods.compactMap(\.stats.level.mean)
         case .power: report.periods.compactMap(\.stats.system.mean)
         case .voltage: report.periods.compactMap(\.stats.voltage.mean)
         case .health: report.health.compactMap(\.maximumCapacity)
+        case .capacity, .cells, .resistance, .stress, .depth: []
         }
     }
 }

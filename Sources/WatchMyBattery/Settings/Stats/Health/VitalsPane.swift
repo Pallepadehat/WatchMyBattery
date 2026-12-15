@@ -40,7 +40,7 @@ struct VitalsPane: View {
         ZStack {
             if let page {
                 VitalsDetail(
-                    page: page, reports: reports, periodPicker: periodPicker, chartMode: page == .power ? $powerMode : $temperatureMode,
+                    model: model, page: page, reports: reports, periodPicker: periodPicker, chartMode: page == .power ? $powerMode : $temperatureMode,
                     filter: $filter, compares: $compares
                 ) {
                     show(nil)
@@ -51,7 +51,11 @@ struct VitalsPane: View {
                     .transition(.move(edge: .leading).combined(with: .opacity))
             }
         }
-        .task(id: ReportKey(days: shownDays, filter: filter, compares: compares, revision: model.history.vitalsRevision, hour: hour)) {
+        .task(
+            id: ReportKey(
+                days: shownDays, filter: filter, compares: compares, revision: model.history.vitalsRevision,
+                longevityRevision: model.history.longevity.revision, hour: hour)
+        ) {
             let period = VitalsPeriod(days: shownDays)
             let vitals = model.history.vitals
             let start = period.start(endingAt: now)
@@ -61,7 +65,9 @@ struct VitalsPane: View {
                 let before = period.start(before: start)
                 previous = vitals.report(from: before, to: start, granularity: period.granularity, filter: filter)
             }
-            reports = VitalsReports(current: current, previous: previous)
+            let longevity = LongevityReports(
+                log: model.history.longevity.log, vitals: vitals, pack: BatteryPackReader.read(), from: start, to: now, granularity: period.granularity)
+            reports = VitalsReports(current: current, previous: previous, longevity: longevity, start: start, end: now)
         }
         .task {
             // The readings the panel shows, while this pane is open, and the clock for the charts' last bar.
@@ -79,6 +85,7 @@ struct VitalsPane: View {
         let filter: VitalsFilter
         let compares: Bool
         let revision: Int
+        let longevityRevision: Int
         let hour: Date?
     }
 
@@ -99,8 +106,13 @@ struct VitalsPane: View {
     }
 }
 
-/// The period's readings, and when comparing, the same length of time just before.
+/// The period's readings, and when comparing, the same length of time just before; and the longevity pages' reports
+/// for the same period.
 struct VitalsReports {
     let current: VitalsReport
     let previous: VitalsReport?
+    var longevity: LongevityReports?
+    /// The period's ends, for the longevity pages' charts.
+    var start = Date.distantPast
+    var end = Date()
 }

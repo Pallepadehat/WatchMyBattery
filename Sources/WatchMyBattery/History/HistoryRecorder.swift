@@ -45,6 +45,8 @@ final class HistoryRecorder {
     private(set) var vitals: BatteryVitals
     /// Goes up whenever the vitals change, like ``revision``.
     private(set) var vitalsRevision = 0
+    /// The battery's capacity, cells and resistance day by day, and its discharges, for the longevity pages.
+    let longevity: LongevityRecorder
 
     /// Called after every energy sample, for the insights to take another look.
     @ObservationIgnored var didRecordSample: () -> Void = {}
@@ -70,6 +72,8 @@ final class HistoryRecorder {
     static let interval: Duration = .seconds(5 * 60)
     private static let leeway: Duration = .seconds(60)
     private static let firstVitalsDelay: Duration = .seconds(120)
+    /// The cell balance notification comes at most this often.
+    private static let cellBalanceRepeat: TimeInterval = 30 * 24 * 3600
     /// Level changes are saved at most this often; samples are saved as they come.
     private static let saveInterval: TimeInterval = 5 * 60
 
@@ -92,11 +96,13 @@ final class HistoryRecorder {
             Logger.app.error("Couldn't open the battery vitals, starting them over: \(error.localizedDescription, privacy: .public)")
         }
         vitals = vitalsStore.vitals
+        longevity = LongevityRecorder(url: storeURL == nil ? nil : Self.longevityURL, levels: store.history.levels)
         #if DEBUG
             if LaunchOptions.pretendsHistory {
                 (history, profile) = PretendHistory.make()
                 vitals = PretendHistory.makeVitals()
                 chargeCurve = PretendHistory.makeChargeCurve()
+                longevity.preview(PretendHistory.makeLongevity())
             }
         #endif
         updateDerived()
@@ -118,6 +124,9 @@ final class HistoryRecorder {
 
     /// `ChargeCurve.json`, next to the history.
     nonisolated static var chargeCurveURL: URL? { supportFolder?.appending(path: "ChargeCurve.json") }
+
+    /// `Longevity.json`, next to the history.
+    nonisolated static var longevityURL: URL? { supportFolder?.appending(path: "Longevity.json") }
 
     /// Where the history was kept before 0.2.5, as a property list.
     nonisolated static var legacyFileURL: URL? { supportFolder?.appending(path: "History.plist") }
@@ -150,6 +159,13 @@ final class HistoryRecorder {
         self.model = model
         // A made-up history stays as it was made.
         guard !LaunchOptions.pretendsHistory else { return }
+        longevity.cellsDriftedApart = { [weak model] gap in
+            guard let model, model.settings.notifiesAboutCellBalance else { return }
+            // A gap that stays is worth knowing about once in a while, not every day.
+            if let last = model.settings.cellBalanceNotifiedAt, Date().timeIntervalSince(last) < Self.cellBalanceRepeat { return }
+            model.settings.cellBalanceNotifiedAt = Date()
+            Task { await model.notifier.notifyCellBalance(gap: gap) }
+        }
         observe()
     }
 
@@ -157,12 +173,14 @@ final class HistoryRecorder {
     func flush() {
         save(force: true)
         saveVitals()
+        longevity.flush()
     }
 
     /// Forgets the whole history, on disk too.
     func clear() {
         store.removeAll()
         vitalsStore.removeAll()
+        longevity.clear()
         chargeCurve = ChargeCurve()
         saveChargeCurve()
         detector.reset()
@@ -229,6 +247,7 @@ final class HistoryRecorder {
         }
         if snapshot.hasBattery { startReadingVitals() } else { stopReadingVitals() }
         store.record(snapshot)
+        longevity.track(snapshot)
         publish()
         // A charge just ended (it's full, held at its limit, or unplugged): learn how it slowed down as it filled.
         if wasCharging, !snapshot.isCharging { learnFromCharge() }
@@ -351,11 +370,13 @@ final class HistoryRecorder {
         guard snapshot.hasBattery else { return }
         // Plugged in and not charging: held at the charge limit (or by Optimized Charging), or full.
         let isHolding = snapshot.isPluggedIn && (snapshot.chargeState == .charged || snapshot.chargeState == .notCharging)
+        let readings = readingsReader.read()
         let reading = VitalsReading(
-            readings: readingsReader.read(), flow: systemPower.currentFlow(), percentage: snapshot.percentage, isPluggedIn: snapshot.isPluggedIn,
+            readings: readings, flow: systemPower.currentFlow(), percentage: snapshot.percentage, isPluggedIn: snapshot.isPluggedIn,
             isHolding: isHolding, reachedLimit: isHolding && wasHolding == false)
         wasHolding = isHolding
         vitalsStore.record(reading)
+        longevity.record(readings, snapshot: snapshot)
         publish()
         saveVitals()
         readHealthIfNeeded()

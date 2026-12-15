@@ -27,14 +27,7 @@ struct WhatsNewView: View {
             .frame(maxHeight: 420)
             .fixedSize(horizontal: false, vertical: true)
 
-            Button(action: close) {
-                Text("Continue")
-                    .frame(minWidth: 140)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(OnboardingView.tint)
-            .controlSize(.large)
-            .keyboardShortcut(.defaultAction)
+            footer
         }
         .padding(.top, 28)
         .padding(.bottom, 22)
@@ -66,6 +59,26 @@ struct WhatsNewView: View {
             .multilineTextAlignment(.center)
         }
         .padding(.horizontal, 24)
+    }
+
+    /// Continue, and the same choice as Settings › Updates, where someone who'd rather not see this would look for it.
+    private var footer: some View {
+        @Bindable var settings = model.settings
+        return VStack(spacing: 12) {
+            Button(action: close) {
+                Text("Continue")
+                    .frame(minWidth: 140)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(OnboardingView.tint)
+            .controlSize(.large)
+            .keyboardShortcut(.defaultAction)
+            Toggle("Show this after updates", isOn: $settings.showsWhatsNew)
+                .toggleStyle(.checkbox)
+                .controlSize(.small)
+                .foregroundStyle(.secondary)
+                .help("You can change this, and open What's New again, in Settings › Updates.")
+        }
     }
 
     private var closeButton: some View {
@@ -125,8 +138,8 @@ private struct FeatureRow: View {
             case .notificationToggle(let setting):
                 switchFor($settings[dynamicMember: setting])
                     .requestsNotifications(whenOn: settings[keyPath: setting], from: model.notifier)
-            case .openSettings(let pane):
-                Button("Show…") { model.openSettings(pane) }
+            case .openSettings(let pane, let tab):
+                Button("Show…") { model.openSettings(pane, tab: tab) }
             case nil:
                 EmptyView()
             }

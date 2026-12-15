@@ -23,6 +23,7 @@ struct VitalsOverview: View {
 
                 if model.settings.recordsHistory {
                     historySection
+                    longevitySection
                     Section {
                         VitalsExportRow(model: model)
                     }
@@ -35,14 +36,7 @@ struct VitalsOverview: View {
 
     private var historySection: some View {
         Section {
-            ForEach(VitalsPage.allCases) { page in
-                VitalsRow(
-                    page: page, summary: reports.flatMap { page.summary(in: $0.current) },
-                    values: reports.map { page.sparkline(in: $0.current) } ?? []
-                ) {
-                    open(page)
-                }
-            }
+            rows(VitalsPage.history)
         } header: {
             HStack {
                 Text("History")
@@ -53,6 +47,26 @@ struct VitalsOverview: View {
             Text("Read every five minutes, plugged in or not, and kept as long as the history. Health is read once a day and kept for good.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    private var longevitySection: some View {
+        Section {
+            rows(VitalsPage.longevity)
+        } header: {
+            Text("Longevity")
+        } footer: {
+            Text("How the battery is ageing, and what wears it. Its capacity, cells and resistance are kept a day at a time, for good.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func rows(_ pages: [VitalsPage]) -> some View {
+        ForEach(pages) { page in
+            VitalsRow(page: page, summary: reports.flatMap { page.summary(in: $0) }, values: reports.map { page.sparkline(in: $0) } ?? []) {
+                open(page)
+            }
         }
     }
 }

@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var accessoryCard: AccessoryCardController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        MainMenu.install()
         statusItem = StatusItemController(model: model)
         model.showPanel = { [weak self] in self?.statusItem?.showPanel() }
         model.togglePanel = { [weak self] in self?.statusItem?.togglePanel() }

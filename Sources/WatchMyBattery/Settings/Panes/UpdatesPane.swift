@@ -1,13 +1,16 @@
 import SwiftUI
 
-/// The Updates pane: Check Now, and how WatchMyBattery keeps itself up to date.
+/// The Updates pane: Check Now, how WatchMyBattery keeps itself up to date, and whether it says what's new after.
 struct UpdatesPane: View {
-    let updater: Updater
+    let model: AppModel
 
     var body: some View {
         Form {
             Section {
-                UpdateRows(updater: updater)
+                UpdateRows(updater: model.updater)
+            }
+            Section {
+                WhatsNewRows(model: model)
             }
             Section {
                 SupportCard()
@@ -36,6 +39,39 @@ private struct UpdateRows: View {
             SettingLabel("Install Updates Automatically", symbol: "square.and.arrow.down.fill", color: .blue)
         }
         .disabled(!updater.checksAutomatically)
+    }
+}
+
+/// What's New: whether its card opens by itself after an update, and a way to it any time, for whoever keeps it off or
+/// closed it too soon.
+private struct WhatsNewRows: View {
+    let model: AppModel
+
+    var body: some View {
+        @Bindable var settings = model.settings
+        Toggle(isOn: $settings.showsWhatsNew) {
+            SettingLabel("Show What's New After Updating", symbol: "gift.fill", color: .pink) {
+                Group {
+                    if settings.showsWhatsNew {
+                        Text("A card with what's new, once, when an update brings something to turn on.")
+                    } else {
+                        Text("Updates come quietly. What's new is always here.")
+                    }
+                }
+                .contentTransition(.opacity)
+            }
+        }
+        .animation(.snappy, value: settings.showsWhatsNew)
+        if let newest = ReleaseNotes.all.first {
+            LabeledContent {
+                Button("Open") { model.openWhatsNew() }
+                    .accessibilityLabel("Open What's New")
+            } label: {
+                SettingLabel("What's New in \(newest.version.displayName)", symbol: "sparkles", color: .purple) {
+                    Text(newest.headline)
+                }
+            }
+        }
     }
 }
 

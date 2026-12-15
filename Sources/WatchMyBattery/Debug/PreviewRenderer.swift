@@ -19,6 +19,9 @@
             // `--stats-only`: just Settings › Stats and the sidebar, quicker while working on them.
             if LaunchOptions.contains("--stats-only") {
                 renderStats(to: folder)
+            } else if LaunchOptions.contains("--vitals-only") {
+                // `--vitals-only`: just Stats › Health and its pages, the longevity ones among them.
+                renderVitals(to: folder)
             } else {
                 render(to: folder)
             }

@@ -3,6 +3,7 @@ import SwiftUI
 
 /// A page behind one of Stats › Health's rows: its chart and numbers, what to show, and what it's about.
 struct VitalsDetail: View {
+    let model: AppModel
     let page: VitalsPage
     let reports: VitalsReports?
     let periodPicker: VitalsPeriodPicker
@@ -16,8 +17,10 @@ struct VitalsDetail: View {
         Form {
             Section {
                 VStack(alignment: .leading, spacing: 16) {
-                    VitalsPageHeader(page: page, summary: reports.flatMap { page.summary(in: $0.current) })
-                    if let reports {
+                    VitalsPageHeader(page: page, summary: reports.flatMap { page.summary(in: $0) })
+                    if let reports, page.isLongevity, let longevity = reports.longevity {
+                        LongevityPageContent(page: page, reports: longevity, vitals: reports.current, start: reports.start, end: reports.end)
+                    } else if let reports {
                         VitalsPageContent(page: page, report: reports.current, previous: reports.previous, chartMode: chartMode)
                     } else {
                         ProgressView()
@@ -34,8 +37,11 @@ struct VitalsDetail: View {
                 }
             }
 
-            if page != .health {
+            if VitalsPage.history.contains(page), page != .health {
                 optionsSection
+            }
+            if page == .cells {
+                CellBalanceNotificationSection(model: model)
             }
 
             Section {
@@ -159,6 +165,8 @@ private struct VitalsPageContent: View {
                 Divider()
                 HealthChart(report: report)
             }
+        case .capacity, .cells, .resistance, .stress, .depth:
+            EmptyView()
         }
     }
 }

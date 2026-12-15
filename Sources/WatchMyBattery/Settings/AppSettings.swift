@@ -220,6 +220,16 @@ final class AppSettings {
         didSet { defaults.set(weeklySummarySentFor, forKey: Key.weeklySummarySentFor) }
     }
 
+    /// Send a notification when the battery's cells stay further apart at rest than a healthy battery's.
+    var notifiesAboutCellBalance: Bool {
+        didSet { defaults.set(notifiesAboutCellBalance, forKey: Key.notifiesAboutCellBalance) }
+    }
+
+    /// When the cell balance notification last went out, so it comes at most once a month.
+    var cellBalanceNotifiedAt: Date? {
+        didSet { defaults.set(cellBalanceNotifiedAt, forKey: Key.cellBalanceNotifiedAt) }
+    }
+
     /// Send a notification when the battery has charged to ``chargedLevel``, to unplug it by hand.
     var notifiesWhenCharged: Bool {
         didSet { defaults.set(notifiesWhenCharged, forKey: Key.notifiesWhenCharged) }
@@ -273,6 +283,12 @@ final class AppSettings {
     /// too, as the menu bar's settings changed.
     var hasCompletedOnboarding: Bool {
         didSet { defaults.set(hasCompletedOnboarding, forKey: Key.hasCompletedOnboarding) }
+    }
+
+    /// Open What's New after an update that brings something worth turning on. Off, updates come quietly; the notes
+    /// are still behind Settings › Updates.
+    var showsWhatsNew: Bool {
+        didSet { defaults.set(showsWhatsNew, forKey: Key.showsWhatsNew) }
     }
 
     /// The version What's New was last shown for (or due for), so each release's notes show once; `nil` until the
@@ -379,6 +395,8 @@ final class AppSettings {
         notifiesAboutNewApps = defaults.bool(forKey: Key.notifiesAboutNewApps)
         notifiesWeeklySummary = defaults.bool(forKey: Key.notifiesWeeklySummary)
         weeklySummarySentFor = defaults.object(forKey: Key.weeklySummarySentFor) as? Date
+        notifiesAboutCellBalance = defaults.bool(forKey: Key.notifiesAboutCellBalance)
+        cellBalanceNotifiedAt = defaults.object(forKey: Key.cellBalanceNotifiedAt) as? Date
         notifiesWhenCharged = defaults.bool(forKey: Key.notifiesWhenCharged)
         let charged = defaults.integer(forKey: Key.chargedLevel)
         chargedLevel = Self.chargedLevelChoices.contains(charged) ? charged : Fallback.chargedLevel
@@ -393,6 +411,7 @@ final class AppSettings {
         historyPeriod = HistoryPeriod(rawValue: defaults.integer(forKey: Key.historyPeriod)) ?? .twoWeeks
         rules = BatteryRule.decode(defaults.data(forKey: Key.rules))
         hasCompletedOnboarding = defaults.bool(forKey: Key.hasCompletedOnboarding)
+        showsWhatsNew = defaults.bool(forKey: Key.showsWhatsNew)
         whatsNewSeenVersion = defaults.string(forKey: Key.whatsNewSeenVersion)
 
         Self.forgetRetiredSettings(in: defaults)
@@ -452,6 +471,8 @@ final class AppSettings {
             Key.showsForecast: true,
             Key.usesOwnTimeEstimates: true,
             Key.notifiesWeeklySummary: false,
+            Key.notifiesAboutCellBalance: false,
+            Key.showsWhatsNew: true,
         ])
     }
 
@@ -511,6 +532,7 @@ final class AppSettings {
         static let accessoryLowBatteryLevel = "accessoryLowBatteryLevel"
         static let showsReplaceTip = "showsReplaceTip"
         static let hasCompletedOnboarding = "hasCompletedOnboarding"
+        static let showsWhatsNew = "showsWhatsNew"
         static let whatsNewSeenVersion = "whatsNewSeenVersion"
         static let panelShortcut = "panelShortcut"
         static let showsSystemSlice = "showsSystemSlice"
@@ -531,6 +553,8 @@ final class AppSettings {
         static let usesOwnTimeEstimates = "usesOwnTimeEstimates"
         static let notifiesWeeklySummary = "notifiesWeeklySummary"
         static let weeklySummarySentFor = "weeklySummarySentFor"
+        static let notifiesAboutCellBalance = "notifiesAboutCellBalance"
+        static let cellBalanceNotifiedAt = "cellBalanceNotifiedAt"
         static let rules = "rules"
     }
 }

@@ -179,21 +179,21 @@ final class AppModel {
 
     /// After an update, What's New for every release since the last one seen, once. Someone new gets the welcome tour
     /// instead, which covers it all, so the notes of the version they started on are marked seen.
+    /// So are the ones that came while it was turned off: turning it back on starts with the next update.
     func showWhatsNewIfDue() {
         guard let current = ReleaseVersion.running else { return }
         let lastSeen = settings.whatsNewSeenVersion.flatMap(ReleaseVersion.init) ?? ReleaseNotes.lastVersionWithoutWhatsNew
         // Marked before it's shown, so it never shows twice, even if the app quits with it open.
         if lastSeen < current { settings.whatsNewSeenVersion = current.description }
-        guard settings.hasCompletedOnboarding else { return }
+        guard settings.hasCompletedOnboarding, settings.showsWhatsNew else { return }
         whatsNewWindow.show(ReleaseNotes.due(lastSeen: lastSeen, current: current))
     }
 
-    #if DEBUG
-        /// What's New for the newest notes, whatever was seen: for working on it (`--show-whats-new`).
-        func openWhatsNew() {
-            whatsNewWindow.show(Array(ReleaseNotes.all.prefix(1)))
-        }
-    #endif
+    /// What's New for the newest notes, whatever was seen: from Settings › Updates (and `--show-whats-new`, for working
+    /// on it).
+    func openWhatsNew() {
+        whatsNewWindow.show(Array(ReleaseNotes.all.prefix(1)))
+    }
 
     func openSettings(_ pane: SettingsPane? = nil, tab: StatsTab? = nil) {
         if let pane { settingsPane = pane }

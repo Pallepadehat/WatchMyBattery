@@ -28,8 +28,9 @@ struct NotificationsPane: View {
             Section {
                 ChargedNotificationRows(model: model)
                 SleepDrainNotificationRows(model: model)
+                CellBalanceNotificationRows(model: model)
             } header: {
-                Text("Charging and Sleep")
+                Text("Battery")
             }
             Section {
                 AccessoryLowBatteryRows(model: model)
@@ -246,7 +247,40 @@ private struct WeeklySummaryRows: View {
     }
 }
 
-// MARK: - Charging and sleep
+// MARK: - Battery
+
+/// A heads-up when the battery's cells drift apart (see ``CellBalance``): here, and on Stats › Health's Cell Balance
+/// page.
+struct CellBalanceNotificationRows: View {
+    let model: AppModel
+
+    var body: some View {
+        @Bindable var settings = model.settings
+        Toggle(isOn: $settings.notifiesAboutCellBalance) {
+            SettingLabel("Cells Drifting Apart", symbol: VitalsPage.cells.symbol, color: VitalsPage.cells.color) {
+                Text("When the battery's cells stay further apart at rest than a healthy battery's, an early sign of a weak cell. At most once a month.")
+            }
+        }
+        .disabled(!settings.recordsHistory)
+        .requestsNotifications(whenOn: settings.notifiesAboutCellBalance, from: model.notifier)
+        if !settings.recordsHistory {
+            NeedsHistoryNote()
+        }
+    }
+}
+
+/// The Cell Balance page's own section for the notification.
+struct CellBalanceNotificationSection: View {
+    let model: AppModel
+
+    var body: some View {
+        Section {
+            CellBalanceNotificationRows(model: model)
+        } header: {
+            Text("Notify")
+        }
+    }
+}
 
 /// The "charged to" notification: on or off, and at which level.
 private struct ChargedNotificationRows: View {

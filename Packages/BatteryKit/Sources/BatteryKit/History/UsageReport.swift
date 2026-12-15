@@ -374,3 +374,14 @@ extension UsageProfile {
         return max(days + (calendar.startOfDay(for: end) == end ? 0 : 1), 1)
     }
 }
+
+extension UsageReport.Granularity {
+    /// The calendar unit one bar stands for.
+    public var calendarComponent: Calendar.Component {
+        switch self {
+        case .hour: .hour
+        case .day: .day
+        case .week: .weekOfYear
+        }
+    }
+}

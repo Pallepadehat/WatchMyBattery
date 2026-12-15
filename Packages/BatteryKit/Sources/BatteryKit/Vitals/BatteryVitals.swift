@@ -140,12 +140,7 @@ public struct BatteryVitals: Codable, Sendable, Equatable {
     public func report(
         from start: Date, to end: Date, granularity: UsageReport.Granularity, filter: VitalsFilter = .all, calendar: Calendar = .current
     ) -> VitalsReport {
-        let component: Calendar.Component =
-            switch granularity {
-            case .hour: .hour
-            case .day: .day
-            case .week: .weekOfYear
-            }
+        let component = granularity.calendarComponent
         var periods: [VitalsReport.Period] = []
         var cursor = calendar.dateInterval(of: component, for: start)?.start ?? start
         while cursor < end {

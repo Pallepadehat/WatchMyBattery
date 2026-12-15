@@ -228,6 +228,18 @@ Quiet and cool: the menu bar animation rests while you're away, iPhones on Wi‑
 - [x] More of macOS by name
 - [x] Count This Mac removed
 
+## 0.7.0: longevity
+
+How the battery ages, and what you can do about it, in Settings › Stats › Health. See the [changelog](CHANGELOG.md).
+
+- [x] When the battery reaches 80%: from the maximum capacity day by day, "about May 2028", with the cycles a month and the wear per 100 cycles ([#99](https://github.com/Pallepadehat/WatchMyBattery/issues/99))
+- [x] Capacity in Wh and mAh: what it was made to hold, what it holds now, and the battery's own figure beside macOS's rounded percentage ([#100](https://github.com/Pallepadehat/WatchMyBattery/issues/100))
+- [x] Cell balance: each cell's voltage, and a heads-up when the gap grows ([#101](https://github.com/Pallepadehat/WatchMyBattery/issues/101))
+- [x] Internal resistance over time, estimated from the voltage moving when the current jumps ([#102](https://github.com/Pallepadehat/WatchMyBattery/issues/102))
+- [x] A stress score: the time full and warm each day and week, and what the charge limit saved ([#103](https://github.com/Pallepadehat/WatchMyBattery/issues/103))
+- [x] How deep the battery goes: a histogram of discharge depths, and the partial cycles that make up each charge cycle ([#104](https://github.com/Pallepadehat/WatchMyBattery/issues/104))
+- [x] What's New after an update, with a switch to turn it off
+
 ## Waiting on a Developer ID
 
 - [ ] Sign with Developer ID and notarize releases, so new users don't have to click "Open Anyway" ([#8](https://github.com/Pallepadehat/WatchMyBattery/issues/8)). This needs a paid Apple Developer Program membership; until then, releases aren't notarized and `install.sh` handles the first launch.

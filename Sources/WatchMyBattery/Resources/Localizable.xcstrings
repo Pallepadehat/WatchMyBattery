@@ -24,62 +24,12 @@
         }
       }
     },
-    "Buy Me a Coffee…" : {
+    "A card with what's new, once, when an update brings something to turn on." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giv mig en kop kaffe…"
-          }
-        }
-      }
-    },
-    "Check" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tjek"
-          }
-        }
-      }
-    },
-    "Every 4 Hours" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hver 4. time"
-          }
-        }
-      }
-    },
-    "Every Day" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hver dag"
-          }
-        }
-      }
-    },
-    "Every Hour" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hver time"
-          }
-        }
-      }
-    },
-    "Every Week" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hver uge"
+            "value" : "Et kort med nyhederne, én gang, når en opdatering har noget, du kan slå til."
           }
         }
       }
@@ -151,6 +101,26 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@  %2$@, %3$lld cycles"
+          }
+        }
+      }
+    },
+    "%@  average %@, %@–%@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@  gennemsnit %@, %@–%@"
+          }
+        }
+      }
+    },
+    "%@  full %@, warm %@, held below full %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@  fuld %@, varm %@, holdt under fuld %@"
           }
         }
       }
@@ -281,6 +251,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ i timen"
+          }
+        }
+      }
+    },
+    "%@ apart at rest, more than they should be" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ fra hinanden i hvile, mere end de bør"
           }
         }
       }
@@ -620,6 +600,16 @@
         }
       }
     },
+    "%@ points" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ point"
+          }
+        }
+      }
+    },
     "%@ to full" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -767,6 +757,16 @@
         }
       }
     },
+    "%@, %@ around %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@ omkring %@"
+          }
+        }
+      }
+    },
     "%@, %@ more" : {
       "localizations" : {
         "da" : {
@@ -779,6 +779,16 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@, %2$@ more"
+          }
+        }
+      }
+    },
+    "%@, %@ since %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@ siden %@"
           }
         }
       }
@@ -799,6 +809,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%@: %@ a day full or warm" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ om dagen fuld eller varm"
           }
         }
       }
@@ -865,6 +885,16 @@
         }
       }
     },
+    "%lld cells, %@ apart right now" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld celler, %@ fra hinanden lige nu"
+          }
+        }
+      }
+    },
     "%lld cycles" : {
       "localizations" : {
         "da" : {
@@ -905,6 +935,56 @@
         }
       }
     },
+    "%lld cycles ago" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld cyklusser siden"
+          }
+        }
+      }
+    },
+    "%lld discharges, %@ on average" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld afladning, %@ i gennemsnit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld afladninger, %@ i gennemsnit"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld discharge, %@ on average"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld discharges, %@ on average"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld more" : {
       "localizations" : {
         "da" : {
@@ -937,6 +1017,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld d"
+          }
+        }
+      }
+    },
+    "0 to 100, from the time full or warm in a typical day: 16 hours of it scores 100." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 til 100, ud fra tiden fuld eller varm på en typisk dag: 16 timer giver 100."
           }
         }
       }
@@ -1101,6 +1191,16 @@
         }
       }
     },
+    "A cycle is a whole battery used, in pieces: each piece is one discharge." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cyklus er et helt batteri brugt i stykker: hvert stykke er én afladning."
+          }
+        }
+      }
+    },
     "a day" : {
       "localizations" : {
         "da" : {
@@ -1111,22 +1211,22 @@
         }
       }
     },
-    "A few things you might have missed, ready to turn on." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Et par ting, du måske har overset, klar til at slå til."
-          }
-        }
-      }
-    },
     "A full battery reads higher, an empty one lower. It drops a little under load and rises while charging. Over months, the voltage at the same charge level drifts a little lower as a battery wears." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Et fuldt batteri viser højere, et tomt lavere. Spændingen falder lidt under belastning og stiger under opladning. Over måneder glider spændingen ved samme opladningsniveau en smule ned, efterhånden som batteriet slides."
+          }
+        }
+      }
+    },
+    "A heads-up when the battery's cells drift apart at rest, an early sign of a weak cell." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Besked, når batteriets celler glider fra hinanden i hvile, et tidligt tegn på en svag celle."
           }
         }
       }
@@ -1147,6 +1247,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lidt mere end normalt. En Mac i dvale bør bruge ca. 1 % i timen."
+          }
+        }
+      }
+    },
+    "A MacBook's battery is a few cells in a row, and they share every charge and discharge, so at rest they should read within a few hundredths of a volt of each other. One drifting away from the others is an early sign of a weak cell. Only readings at rest count: under load, every battery's cells spread a little." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En MacBooks batteri er nogle få celler i række, og de deler hver opladning og afladning, så i hvile bør de ligge inden for få hundrededele af en volt af hinanden. En celle, der glider væk fra de andre, er et tidligt tegn på en svag celle. Kun målinger i hvile tæller: under belastning spreder alle batteriers celler sig lidt."
           }
         }
       }
@@ -1301,22 +1411,22 @@
         }
       }
     },
-    "A sound as you plug in and unplug." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En lyd, når du sætter strøm til og fra."
-          }
-        }
-      }
-    },
     "About" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Om"
+          }
+        }
+      }
+    },
+    "About %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omkring %@"
           }
         }
       }
@@ -1718,6 +1828,16 @@
         }
       }
     },
+    "Already" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allerede"
+          }
+        }
+      }
+    },
     "An Apple Watch only talks to its iPhone, so a Mac can't read its battery." : {
       "localizations" : {
         "da" : {
@@ -1898,6 +2018,36 @@
         }
       }
     },
+    "At rest, the cells have been %@ apart over the last few days, where a healthy battery's stay within a few hundredths of a volt. It can be an early sign of a weak cell. If it keeps growing, or the battery doesn't last as it did, have it checked." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I hvile har cellerne ligget %@ fra hinanden de seneste dage, hvor et sundt batteris holder sig inden for få hundrededele af en volt. Det kan være et tidligt tegn på en svag celle. Hvis forskellen bliver ved med at vokse, eller batteriet ikke holder som før, så få det tjekket."
+          }
+        }
+      }
+    },
+    "At rest, they've been %@ apart for a few days, where a healthy battery stays within a few hundredths of a volt. It can be an early sign of a weak cell. See Stats › Health." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I hvile har de ligget %@ fra hinanden i et par dage, hvor et sundt batteri holder sig inden for få hundrededele af en volt. Det kan være et tidligt tegn på en svag celle. Se Statistik › Tilstand."
+          }
+        }
+      }
+    },
+    "At the pace the capacity has fallen over the last months. It's redrawn every day." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I det tempo, kapaciteten er faldet de seneste måneder. Det regnes om hver dag."
+          }
+        }
+      }
+    },
     "At the pace your Mac is going now, then the way the battery usually goes at these hours, on weekdays or weekends as today is. A guess, not a promise: it moves with what you do." : {
       "localizations" : {
         "da" : {
@@ -1971,6 +2121,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gennemsnitlig dag"
+          }
+        }
+      }
+    },
+    "Average Depth" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gennemsnitlig dybde"
           }
         }
       }
@@ -2349,6 +2509,16 @@
         }
       }
     },
+    "Battery's Own Figure" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteriets eget tal"
+          }
+        }
+      }
+    },
     "Before" : {
       "localizations" : {
         "da" : {
@@ -2365,6 +2535,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "før %@"
+          }
+        }
+      }
+    },
+    "Below %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under %@"
           }
         }
       }
@@ -2631,6 +2811,56 @@
         }
       }
     },
+    "Cell %lld" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celle %lld"
+          }
+        }
+      }
+    },
+    "Cell Balance" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cellebalance"
+          }
+        }
+      }
+    },
+    "Cells" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celler"
+          }
+        }
+      }
+    },
+    "Cells Drifting Apart" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celler der glider fra hinanden"
+          }
+        }
+      }
+    },
+    "Change" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ændring"
+          }
+        }
+      }
+    },
     "Change the Charge Limit" : {
       "localizations" : {
         "da" : {
@@ -2677,6 +2907,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oplad før dit møde kl. %@"
+          }
+        }
+      }
+    },
+    "Charge Cycles" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opladningscyklusser"
           }
         }
       }
@@ -2851,16 +3091,6 @@
         }
       }
     },
-    "Charging and Sleep" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opladning og dvale"
-          }
-        }
-      }
-    },
     "Charging Animation" : {
       "localizations" : {
         "da" : {
@@ -2877,6 +3107,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gns. opladning"
+          }
+        }
+      }
+    },
+    "Charging Chime" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opladningslyd"
           }
         }
       }
@@ -2907,16 +3148,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oplader langsomt, mens batteriet er varmt"
-          }
-        }
-      }
-    },
-    "Charging Chime" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opladningslyd"
           }
         }
       }
@@ -2977,6 +3208,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diagram"
+          }
+        }
+      }
+    },
+    "Buy Me a Coffee…" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giv mig en kop kaffe…"
+          }
+        }
+      }
+    },
+    "Check" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tjek"
           }
         }
       }
@@ -3067,16 +3318,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vælg blandt dine genveje"
-          }
-        }
-      }
-    },
-    "Choose how often WatchMyBattery looks for a new version." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vælg, hvor ofte WatchMyBattery leder efter en ny version."
           }
         }
       }
@@ -3311,6 +3552,16 @@
         }
       }
     },
+    "Copy" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiér"
+          }
+        }
+      }
+    },
     "Cost %@ of battery" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3352,12 +3603,32 @@
         }
       }
     },
+    "Cut" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klip"
+          }
+        }
+      }
+    },
     "Cycles" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cyklusser"
+          }
+        }
+      }
+    },
+    "Cycles a Month" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cyklusser om måneden"
           }
         }
       }
@@ -3422,12 +3693,52 @@
         }
       }
     },
+    "Depth" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dybde"
+          }
+        }
+      }
+    },
     "Dictation & Typing" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diktering og skrivning"
+          }
+        }
+      }
+    },
+    "Discharge depth" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afladningsdybde"
+          }
+        }
+      }
+    },
+    "Discharge Depth" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afladningsdybde"
+          }
+        }
+      }
+    },
+    "Discharges" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afladninger"
           }
         }
       }
@@ -3725,6 +4036,16 @@
         }
       }
     },
+    "Edit" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rediger"
+          }
+        }
+      }
+    },
     "Edit…" : {
       "localizations" : {
         "da" : {
@@ -3785,6 +4106,16 @@
         }
       }
     },
+    "Every 4 Hours" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hver 4. time"
+          }
+        }
+      }
+    },
     "Every app, day by day, for as long as the history is kept, in Settings." : {
       "localizations" : {
         "da" : {
@@ -3795,12 +4126,42 @@
         }
       }
     },
+    "Every Day" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hver dag"
+          }
+        }
+      }
+    },
     "Every few minutes, WatchMyBattery notes whether your Mac is on battery, charging, held at its limit or sitting full. Check back once it's been on the charger for a while." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Med få minutters mellemrum noterer WatchMyBattery, om din Mac kører på batteri, oplader, holdes ved grænsen eller står fuldt opladet. Kig igen, når den har været tilsluttet et stykke tid."
+          }
+        }
+      }
+    },
+    "Every Hour" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hver time"
+          }
+        }
+      }
+    },
+    "Every Week" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hver uge"
           }
         }
       }
@@ -4071,12 +4432,32 @@
         }
       }
     },
+    "Full" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuld"
+          }
+        }
+      }
+    },
     "full %@" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "fuldt %@"
+          }
+        }
+      }
+    },
+    "Full a Day" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuld om dagen"
           }
         }
       }
@@ -4107,6 +4488,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fuldt opladet"
+          }
+        }
+      }
+    },
+    "Gap at Rest" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forskel i hvile"
           }
         }
       }
@@ -4302,6 +4693,16 @@
         }
       }
     },
+    "Held Below Full" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holdt under fuld"
+          }
+        }
+      }
+    },
     "Hidden" : {
       "localizations" : {
         "da" : {
@@ -4382,6 +4783,16 @@
         }
       }
     },
+    "High" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Høj"
+          }
+        }
+      }
+    },
     "Highest" : {
       "localizations" : {
         "da" : {
@@ -4448,6 +4859,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Når opladningen holdes"
+          }
+        }
+      }
+    },
+    "Holds %@ of %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rummer %@ af %@"
+          }
+        }
+      }
+    },
+    "Holds Now" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rummer nu"
           }
         }
       }
@@ -4532,12 +4963,32 @@
         }
       }
     },
+    "How far each discharge went, from unplugging to plugging in again. Shallow discharges are kinder to a battery than deep ones, and a charge cycle is a whole battery used in pieces: 40 percent one day and 60 the next is one cycle." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor langt hver afladning gik, fra strømmen blev taget fra, til den blev sat i igen. Lave afladninger er mildere for et batteri end dybe, og en opladningscyklus er et helt batteri brugt i stykker: 40 procent den ene dag og 60 den næste er én cyklus."
+          }
+        }
+      }
+    },
     "How It Moves" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sådan bevæger det sig"
+          }
+        }
+      }
+    },
+    "How long it sits full or warm each day, how deep it goes, and what the charge limit saved." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor længe det står fuldt eller varmt hver dag, hvor dybt det går, og hvad opladningsgrænsen sparede."
           }
         }
       }
@@ -4582,12 +5033,52 @@
         }
       }
     },
+    "How much the battery holds back as current flows, worked out from how its voltage dips when the Mac suddenly draws more. It rises slowly as a battery wears, and a battery with high resistance can't deliver bursts of power, and runs warmer. It reads higher in the cold, so compare months rather than days. The battery's own controller keeps a figure too, shown as its change." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor meget batteriet holder igen, når strømmen løber, regnet ud fra hvordan spændingen dykker, når Mac'en pludselig trækker mere. Den stiger langsomt, efterhånden som et batteri slides, og et batteri med høj modstand kan ikke levere pludselige stød af strøm og kører varmere. Den måles højere i kulde, så sammenlign måneder frem for dage. Batteriets egen controller har også et tal, vist som dets ændring."
+          }
+        }
+      }
+    },
+    "How the battery is ageing, and what wears it. Its capacity, cells and resistance are kept a day at a time, for good." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvordan batteriet ældes, og hvad der slider på det. Kapacitet, celler og modstand gemmes en dag ad gangen, for altid."
+          }
+        }
+      }
+    },
+    "How the resistance the battery's own controller works out has changed since WatchMyBattery started noting it." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvordan den modstand, batteriets egen controller regner ud, har ændret sig, siden WatchMyBattery begyndte at notere den."
+          }
+        }
+      }
+    },
     "How to Show Your iPhone or iPad" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sådan viser du din iPhone eller iPad"
+          }
+        }
+      }
+    },
+    "How your battery is ageing, and what you can do about it, in Stats › Health." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvordan dit batteri ældes, og hvad du kan gøre ved det, i Statistik › Tilstand."
           }
         }
       }
@@ -4738,6 +5229,16 @@
         }
       }
     },
+    "Internal Resistance" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indre modstand"
+          }
+        }
+      }
+    },
     "iPhone and iPad" : {
       "localizations" : {
         "da" : {
@@ -4809,6 +5310,16 @@
         }
       }
     },
+    "It takes a month of daily health readings to tell." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det kræver en måned med daglige målinger af tilstanden at sige."
+          }
+        }
+      }
+    },
     "It's %@, so macOS charges more gently until it cools down." : {
       "localizations" : {
         "da" : {
@@ -4825,6 +5336,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Det er %@. macOS holder opladningen tilbage, mens batteriet er så varmt, og fortsætter af sig selv, når det er kølet af."
+          }
+        }
+      }
+    },
+    "It's worked out on battery, when the Mac's draw jumps between two readings. It takes a little use to start." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den regnes ud på batteri, når Mac'ens forbrug springer mellem to målinger. Det kræver lidt brug at komme i gang."
           }
         }
       }
@@ -5032,6 +5553,16 @@
         }
       }
     },
+    "Last cycle" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sidste cyklus"
+          }
+        }
+      }
+    },
     "Last Few Percent" : {
       "localizations" : {
         "da" : {
@@ -5082,6 +5613,16 @@
         }
       }
     },
+    "Lately" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For nylig"
+          }
+        }
+      }
+    },
     "Left" : {
       "localizations" : {
         "da" : {
@@ -5102,16 +5643,6 @@
         }
       }
     },
-    "Let WatchMyBattery act on its own: Low Power Mode when it runs low, quitting an app on battery, and more." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lad WatchMyBattery handle selv: strømsparetilstand, når batteriet er ved at løbe tør, luk en app på batteri og meget mere."
-          }
-        }
-      }
-    },
     "Lets the panel switch Low Power Mode right away. macOS asks you to allow it once, in Login Items." : {
       "localizations" : {
         "da" : {
@@ -5128,6 +5659,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niveau"
+          }
+        }
+      }
+    },
+    "Level with each other at rest" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lige med hinanden i hvile"
           }
         }
       }
@@ -5212,12 +5753,32 @@
         }
       }
     },
+    "Longevity" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levetid"
+          }
+        }
+      }
+    },
     "Look" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Udseende"
+          }
+        }
+      }
+    },
+    "Low" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lav"
           }
         }
       }
@@ -5435,6 +5996,16 @@
         }
       }
     },
+    "Made to Hold" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavet til at rumme"
+          }
+        }
+      }
+    },
     "Making previews and thumbnails of your files, such as when you open a folder full of them." : {
       "localizations" : {
         "da" : {
@@ -5562,6 +6133,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beskeder, FaceTime og notifikationer, der kommer ind i baggrunden."
+          }
+        }
+      }
+    },
+    "Moderate" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderat"
           }
         }
       }
@@ -5757,6 +6338,16 @@
         }
       }
     },
+    "No discharges in this time yet." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen afladninger i denne periode endnu."
+          }
+        }
+      }
+    },
     "No hour stands out" : {
       "localizations" : {
         "da" : {
@@ -5885,6 +6476,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der er ikke målt nok før til at sammenligne."
+          }
+        }
+      }
+    },
+    "Not in sight" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke i sigte"
           }
         }
       }
@@ -6021,6 +6622,16 @@
         }
       }
     },
+    "Notify" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giv besked"
+          }
+        }
+      }
+    },
     "Notify At" : {
       "localizations" : {
         "da" : {
@@ -6093,6 +6704,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "af tiden"
+          }
+        }
+      }
+    },
+    "of them" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "af dem"
           }
         }
       }
@@ -6237,6 +6858,16 @@
         }
       }
     },
+    "Open" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn"
+          }
+        }
+      }
+    },
     "Open %@'s history" : {
       "localizations" : {
         "da" : {
@@ -6344,6 +6975,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Åbn WatchMyBattery for at se de apps, der bruger mest batteri."
+          }
+        }
+      }
+    },
+    "Open What's New" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn nyhederne"
           }
         }
       }
@@ -6538,6 +7179,16 @@
         }
       }
     },
+    "Paste" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sæt ind"
+          }
+        }
+      }
+    },
     "peaks around %@" : {
       "localizations" : {
         "da" : {
@@ -6564,6 +7215,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Procent inde i batteriet"
+          }
+        }
+      }
+    },
+    "Percentage points used" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procentpoint brugt"
           }
         }
       }
@@ -7070,6 +7731,16 @@
         }
       }
     },
+    "Reaches %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når %@"
+          }
+        }
+      }
+    },
     "read %@" : {
       "localizations" : {
         "da" : {
@@ -7146,6 +7817,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Optag genvej"
+          }
+        }
+      }
+    },
+    "Redo" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gentag"
           }
         }
       }
@@ -7440,6 +8121,26 @@
         }
       }
     },
+    "Saved by the Limit" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparet af grænsen"
+          }
+        }
+      }
+    },
+    "Score" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score"
+          }
+        }
+      }
+    },
     "Screen & hardware" : {
       "localizations" : {
         "da" : {
@@ -7486,6 +8187,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se, hvad der dræner dit batteri, direkte fra menulinjen."
+          }
+        }
+      }
+    },
+    "Select All" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg alt"
           }
         }
       }
@@ -7770,12 +8481,32 @@
         }
       }
     },
+    "Show this after updates" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vis dette efter opdateringer"
+          }
+        }
+      }
+    },
     "Show What's in It" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vis, hvad den indeholder"
+          }
+        }
+      }
+    },
+    "Show What's New After Updating" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vis nyheder efter opdatering"
           }
         }
       }
@@ -8143,6 +8874,16 @@
         }
       }
     },
+    "Stress" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belastning"
+          }
+        }
+      }
+    },
     "Stripes" : {
       "localizations" : {
         "da" : {
@@ -8329,6 +9070,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apps, i batteriet"
+          }
+        }
+      }
+    },
+    "The average gap between the highest and lowest cell at rest over the last week with readings." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den gennemsnitlige forskel mellem den højeste og den laveste celle i hvile over den seneste uge med målinger."
+          }
+        }
+      }
+    },
+    "The average over the last week with readings, for the whole battery." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gennemsnittet over den seneste uge med målinger, for hele batteriet."
           }
         }
       }
@@ -8523,12 +9284,32 @@
         }
       }
     },
+    "The battery's readings start a few minutes after WatchMyBattery opens." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteriets målinger begynder et par minutter efter, at WatchMyBattery åbner."
+          }
+        }
+      }
+    },
     "The battery's temperature." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Batteriets temperatur."
+          }
+        }
+      }
+    },
+    "The capacity has barely moved over the last months." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapaciteten har næsten ikke flyttet sig de seneste måneder."
           }
         }
       }
@@ -8609,6 +9390,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kanten af opladningen pulserer blødt."
+          }
+        }
+      }
+    },
+    "The gap is read every five minutes while the battery rests: neither charging nor running the Mac." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forskellen måles hvert femte minut, mens batteriet hviler: når det hverken oplader eller driver Mac'en."
           }
         }
       }
@@ -8720,6 +9511,16 @@
         }
       }
     },
+    "The maximum capacity is at or below %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den maksimale kapacitet er på eller under %@."
+          }
+        }
+      }
+    },
     "The menu bar, how it moves, the panel and notifications, one step at a time." : {
       "localizations" : {
         "da" : {
@@ -8780,6 +9581,16 @@
         }
       }
     },
+    "The share of discharges that took the battery below %@, the deep ones." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andelen af afladninger, der tog batteriet under %@: de dybe."
+          }
+        }
+      }
+    },
     "The shortcut “%@” didn't run. Check it's in the Shortcuts app with this name." : {
       "localizations" : {
         "da" : {
@@ -8796,6 +9607,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tiden tilbage ud fra tempoet nu, hvordan dit batteri plejer at gå på dette tidspunkt og med de apps, du har åbne, som et interval, når den ikke kan være sikker; og tiden til fuldt ud fra, hvordan dit batteri oplader langsommere, når det fyldes. Slået fra er det macOS' egen tid, ud fra de sidste par minutter."
+          }
+        }
+      }
+    },
+    "The two things that wear a battery most are sitting full and being warm. The score adds up the time it spent full or at 38 °C and above in a typical day: under 3 hours is low, over 8 hours high. Time held at a charge limit below full counts as saved." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De to ting, der slider mest på et batteri, er at stå fuldt og at være varmt. Scoren lægger den tid sammen, det stod fuldt eller var på 38 °C og derover på en typisk dag: under 3 timer er lav, over 8 timer høj. Tid holdt ved en opladningsgrænse under fuld tæller som sparet."
           }
         }
       }
@@ -8836,6 +9657,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der er ikke længere nogen historik for denne app."
+          }
+        }
+      }
+    },
+    "This battery doesn't report its capacity." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette batteri oplyser ikke sin kapacitet."
+          }
+        }
+      }
+    },
+    "This battery doesn't report its cells." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette batteri oplyser ikke sine celler."
+          }
+        }
+      }
+    },
+    "This cycle" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne cyklus"
           }
         }
       }
@@ -8901,6 +9752,16 @@
         }
       }
     },
+    "Threshold" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grænse"
+          }
+        }
+      }
+    },
     "Through the day" : {
       "localizations" : {
         "da" : {
@@ -8937,6 +9798,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tid"
+          }
+        }
+      }
+    },
+    "Time held at a charge limit below full, that it would otherwise have spent full." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tid holdt ved en opladningsgrænse under fuld, som det ellers ville have stået fuldt."
           }
         }
       }
@@ -9364,6 +10235,7 @@
       }
     },
     "under 1m" : {
+      "extractionState" : "stale",
       "localizations" : {
         "da" : {
           "stringUnit" : {
@@ -9379,6 +10251,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Under batteriet, hver med niveauet for hver del."
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortryd"
           }
         }
       }
@@ -9474,16 +10356,6 @@
         }
       }
     },
-    "Update Checks" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Søg efter opdateringer"
-          }
-        }
-      }
-    },
     "Update available" : {
       "localizations" : {
         "da" : {
@@ -9494,12 +10366,33 @@
         }
       }
     },
+    "Update Checks" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søg efter opdateringer"
+          }
+        }
+      }
+    },
     "Updates" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opdateringer"
+          }
+        }
+      }
+    },
+    "Updates come quietly. What's new is always here." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opdateringer sker i stilhed. Nyhederne er altid her."
           }
         }
       }
@@ -9849,6 +10742,16 @@
         }
       }
     },
+    "Warm a Day" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varm om dagen"
+          }
+        }
+      }
+    },
     "Warmest around %@" : {
       "localizations" : {
         "da" : {
@@ -9959,6 +10862,26 @@
         }
       }
     },
+    "Wear a Month" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slid om måneden"
+          }
+        }
+      }
+    },
+    "Wear per 100 Cycles" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slid pr. 100 cyklusser"
+          }
+        }
+      }
+    },
     "Week" : {
       "localizations" : {
         "da" : {
@@ -10029,6 +10952,16 @@
         }
       }
     },
+    "What it holds now against what it was made to hold, before macOS rounds it into its maximum capacity." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad det rummer nu i forhold til, hvad det blev lavet til at rumme, før macOS runder det af til sin maksimale kapacitet."
+          }
+        }
+      }
+    },
     "What quitting it would give back, at the pace your Mac is going now." : {
       "localizations" : {
         "da" : {
@@ -10055,6 +10988,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hvad batteriets controller måler, under batteriet."
+          }
+        }
+      }
+    },
+    "What the battery was made to hold and holds now, in mAh and Wh, and about when it reaches 80 percent." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad batteriet blev lavet til at rumme og rummer nu, i mAh og Wh, og omtrent hvornår det når 80 procent."
+          }
+        }
+      }
+    },
+    "What the battery was made to hold and what it holds now, in milliamp-hours and watt-hours, from the battery's own controller: macOS rounds the same figures into its maximum capacity. Where it's headed is worked out from how the capacity moved over the last months; a battery is usually considered worn at 80 percent, where Apple replaces one under warranty." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad batteriet blev lavet til at rumme, og hvad det rummer nu, i milliampere-timer og watt-timer, fra batteriets egen controller: macOS runder de samme tal af til sin maksimale kapacitet. Hvor det er på vej hen, regnes ud fra, hvordan kapaciteten har flyttet sig de seneste måneder; et batteri regnes normalt for slidt ved 80 procent, hvor Apple udskifter det under garantien."
           }
         }
       }
@@ -10119,16 +11072,6 @@
         }
       }
     },
-    "What's New in WatchMyBattery" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nyt i WatchMyBattery"
-          }
-        }
-      }
-    },
     "What's going into the battery, or coming out of it." : {
       "localizations" : {
         "da" : {
@@ -10145,6 +11088,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nyheder"
+          }
+        }
+      }
+    },
+    "What's New in %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyt i %@"
+          }
+        }
+      }
+    },
+    "What's New in WatchMyBattery" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyt i WatchMyBattery"
           }
         }
       }
@@ -10249,6 +11212,16 @@
         }
       }
     },
+    "When the battery's cells stay further apart at rest than a healthy battery's, an early sign of a weak cell. At most once a month." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når batteriets celler i hvile ligger længere fra hinanden end et sundt batteris, et tidligt tegn på en svag celle. Højst én gang om måneden."
+          }
+        }
+      }
+    },
     "When the charger is connected" : {
       "localizations" : {
         "da" : {
@@ -10349,6 +11322,16 @@
         }
       }
     },
+    "Window" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vindue"
+          }
+        }
+      }
+    },
     "Window Server" : {
       "localizations" : {
         "da" : {
@@ -10405,6 +11388,16 @@
         }
       }
     },
+    "Within %@ of each other at rest" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inden for %@ af hinanden i hvile"
+          }
+        }
+      }
+    },
     "Without %@" : {
       "localizations" : {
         "da" : {
@@ -10441,6 +11434,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finder ud af, hvor din Mac er, til Kort, vejret og apps, der spørger."
+          }
+        }
+      }
+    },
+    "You can change this, and open What's New again, in Settings › Updates." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan ændre det og åbne nyhederne igen i Indstillinger › Opdateringer."
           }
         }
       }
@@ -10491,6 +11494,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dit batteri, og hvem der dræner det."
+          }
+        }
+      }
+    },
+    "Your battery's cells are drifting apart" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit batteris celler glider fra hinanden"
           }
         }
       }

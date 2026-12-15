@@ -109,7 +109,7 @@ struct SettingsView: View {
                 case .accessories: AccessoriesPane(model: model)
                 case .notifications: NotificationsPane(model: model)
                 case .rules: RulesPane(model: model)
-                case .updates: UpdatesPane(updater: model.updater)
+                case .updates: UpdatesPane(model: model)
                 case .about: AboutPane(model: model)
                 }
             }

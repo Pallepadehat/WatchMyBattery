@@ -23,10 +23,15 @@ enum VitalsAxis {
 
     /// "Mon 14:00", "Mon 12 Nov" or "Week of 11 Nov": a bar's name, for its caption.
     static func name(of period: VitalsReport.Period, granularity: UsageReport.Granularity) -> String {
+        name(start: period.start, granularity: granularity)
+    }
+
+    /// The name of the hour, day or week starting at `start`.
+    static func name(start: Date, granularity: UsageReport.Granularity) -> String {
         switch granularity {
-        case .hour: period.start.formatted(.dateTime.weekday(.abbreviated).hour().minute())
-        case .day: period.start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
-        case .week: String(localized: "Week of \(period.start.formatted(.dateTime.day().month(.abbreviated)))")
+        case .hour: start.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+        case .day: start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        case .week: String(localized: "Week of \(start.formatted(.dateTime.day().month(.abbreviated)))")
         }
     }
 
