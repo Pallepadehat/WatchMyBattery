@@ -103,8 +103,8 @@ final class AccessoryCardController {
         let seconds = seconds ?? Double(model.settings.accessoryCardDuration)
         dismissTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(seconds))
-            guard !Task.isCancelled, let self, !self.isHovered else { return }
-            self.dismiss()
+            guard !Task.isCancelled, let self, !isHovered else { return }
+            dismiss()
         }
     }
 

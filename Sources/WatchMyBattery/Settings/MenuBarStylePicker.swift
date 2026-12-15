@@ -1,8 +1,6 @@
 import BatteryKit
 import SwiftUI
 
-// MARK: - Menu bar style
-
 /// Three menu bars side by side, one per icon style, each with the text you chose; click one to choose it. In
 /// Settings › Menu Bar and the welcome tour alike.
 struct MenuBarStylePicker: View {

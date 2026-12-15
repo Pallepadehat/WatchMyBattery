@@ -146,7 +146,7 @@ struct NotificationsDeniedRow: View {
                     .labelStyle(InlineIconLabelStyle(color: .orange))
                     .font(.caption)
             }
-            .padding(.leading, 34)
+            .indentedUnderSetting()
         }
     }
 }
@@ -157,11 +157,40 @@ struct NeedsHistoryNote: View {
         Label("Needs Battery History, in Settings › General.", systemImage: "info.circle.fill")
             .labelStyle(InlineIconLabelStyle(color: .secondary))
             .font(.caption)
-            .padding(.leading, 34)
+            .indentedUnderSetting()
+    }
+}
+
+/// "… is in [Stats]": a section footer that ends in a link to another pane.
+struct PaneLinkFooter: View {
+    let text: LocalizedStringKey
+    let link: LocalizedStringKey
+    let action: () -> Void
+
+    init(_ text: LocalizedStringKey, link: LocalizedStringKey, action: @escaping () -> Void) {
+        self.text = text
+        self.link = link
+        self.action = action
+    }
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text(text)
+            Button(link, action: action)
+                .buttonStyle(.link)
+        }
+        .font(.callout)
+        .foregroundStyle(.secondary)
     }
 }
 
 extension View {
+    /// Indents a row that belongs to the setting above it, so it lines up with that ``SettingLabel``'s title, past
+    /// the icon.
+    func indentedUnderSetting() -> some View {
+        padding(.leading, 34)
+    }
+
     /// Asks for permission to send notifications when a switch for one is turned on.
     func requestsNotifications(whenOn isOn: Bool, from notifier: LowBatteryNotifier) -> some View {
         onChange(of: isOn) { _, on in

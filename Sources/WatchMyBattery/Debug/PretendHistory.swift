@@ -193,6 +193,50 @@
             return vitals
         }
 
+        /// The longevity log to go with ``makeVitals(days:now:)``: a 72 Wh battery wearing like its health days, its
+        /// cells a little apart and its resistance creeping up, and a discharge or two on most days.
+        static func makeLongevity(days: Int = 120, now: Date = Date()) -> LongevityLog {
+            var log = LongevityLog()
+            let calendar = Calendar.current
+            let today = calendar.startOfDay(for: now)
+            var random = SplitMix(seed: 1213)
+            let design = 6249
+            for dayIndex in 0..<days {
+                guard let day = calendar.date(byAdding: .day, value: dayIndex - days + 1, to: today) else { continue }
+                let worn = Double(dayIndex) / Double(days)
+                let nominal = Int(Double(design) * (0.97 - worn * 0.03))
+                // Readings through the day: the pack at rest now and then, and a load jumping for the resistance.
+                for reading in 0..<12 {
+                    let date = day.addingTimeInterval(Double(8 * 3600 + reading * 1800))
+                    guard date <= now else { continue }
+                    let gap = 0.006 + worn * 0.004 + random.next() * 0.004
+                    let cells = [3.80, 3.80 + gap, 3.80 + gap * 0.4]
+                    let pack = BatteryPack(
+                        designCapacity: design, nominalCapacity: nominal, fullChargeCapacity: nominal - 140, cellVoltages: cells,
+                        gaugeResistances: Array(repeating: 88 + worn * 10 + random.next() * 3, count: 3))
+                    log.record(pack, current: reading.isMultiple(of: 3) ? 0.1 : -1.2, at: date)
+                    let resistance = 0.105 + worn * 0.012 + (random.next() - 0.5) * 0.01
+                    let base = 11.4 + random.next() * 0.2
+                    log.record(ResistanceEstimate.Sample(date: date, voltage: base, current: -0.6, level: 60, temperature: 31))
+                    log.record(
+                        ResistanceEstimate.Sample(
+                            date: date.addingTimeInterval(240), voltage: base - resistance * 1.4, current: -2.0, level: 60, temperature: 31))
+                }
+                // Weekdays off the charger from nine; a shorter run in the evening some days.
+                guard !calendar.isDateInWeekend(day) else { continue }
+                let morning = 80 - Int(random.next() * 6)
+                let runs = [(9.0, morning, morning - 20 - Int(random.next() * 45)), (19.0, 80, 80 - Int(random.next() * 30))]
+                for (hour, from, to) in runs where random.next() > 0.25 {
+                    let start = day.addingTimeInterval(hour * 3600)
+                    guard start < now else { continue }
+                    log.track(level: from, isPluggedIn: false, at: start)
+                    log.track(level: max(to, 4), isPluggedIn: false, at: start.addingTimeInterval(3 * 3600))
+                    log.track(level: max(to, 4), isPluggedIn: true, at: start.addingTimeInterval(3 * 3600 + 60))
+                }
+            }
+            return log
+        }
+
         private struct SplitMix {
             var state: UInt64
             init(seed: UInt64) { state = seed }

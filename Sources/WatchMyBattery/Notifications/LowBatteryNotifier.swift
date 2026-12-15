@@ -33,9 +33,11 @@ final class LowBatteryNotifier: NSObject, UNUserNotificationCenterDelegate {
     private static let meetingID = "meeting"
     private static let quitActionID = "quit"
     private static let lowPowerModeActionID = "lowPowerMode"
+    private static let accessoriesNotifiedKey = "accessoriesNotifiedLow"
     /// What clicking a notification opens, when it's not the panel.
     nonisolated private static let opensKey = "opens"
     nonisolated private static let opensHistory = "history"
+    nonisolated private static let opensHealth = "health"
 
     func start(model: AppModel) {
         self.model = model
@@ -198,8 +200,6 @@ final class LowBatteryNotifier: NSObject, UNUserNotificationCenterDelegate {
         for accessory in low { Task { await notify(accessory) } }
     }
 
-    private static let accessoriesNotifiedKey = "accessoriesNotifiedLow"
-
     /// The accessories already notified about, kept across launches so a relaunch doesn't tell you again.
     private static var savedAccessoriesNotified: Set<String> {
         guard !LaunchOptions.isIsolated else { return [] }
@@ -254,6 +254,24 @@ final class LowBatteryNotifier: NSObject, UNUserNotificationCenterDelegate {
         content.userInfo = [Self.opensKey: Self.opensHistory]
         content.sound = .default
         await send(UNNotificationRequest(identifier: "weeklySummary", content: content, trigger: nil), kind: "weekly summary")
+    }
+
+    // MARK: - Cell balance
+
+    /// "Your battery's cells are drifting apart": a heads-up, once in a while, when they stay further apart at rest
+    /// than a healthy battery's. Clicking it opens Settings › Stats › Health.
+    func notifyCellBalance(gap: Double) async {
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Your battery's cells are drifting apart")
+        let millivolts = Measurement(value: gap * 1000, unit: UnitElectricPotentialDifference.millivolts)
+            .formatted(.measurement(width: .abbreviated, numberFormatStyle: .number.precision(.fractionLength(0))))
+        content.body = String(
+            localized:
+                "At rest, they've been \(millivolts) apart for a few days, where a healthy battery stays within a few hundredths of a volt. It can be an early sign of a weak cell. See Stats › Health."
+        )
+        content.userInfo = [Self.opensKey: Self.opensHealth]
+        content.sound = .default
+        await send(UNNotificationRequest(identifier: "cellBalance", content: content, trigger: nil), kind: "cell balance")
     }
 
     // MARK: - Runaway apps
@@ -368,6 +386,8 @@ final class LowBatteryNotifier: NSObject, UNUserNotificationCenterDelegate {
                 model?.setLowPowerMode(true)
             } else if action == UNNotificationDefaultActionIdentifier, opens == Self.opensHistory {
                 model?.openHistory()
+            } else if action == UNNotificationDefaultActionIdentifier, opens == Self.opensHealth {
+                model?.openSettings(.stats, tab: .health)
             } else if action == UNNotificationDefaultActionIdentifier {
                 model?.showPanel()
             }

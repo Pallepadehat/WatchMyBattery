@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-15
+
+How your battery is ageing, and what wears it, kept a day at a time, and a card with what's new after an update.
+
+### Added
+
+- ✨ **What's New after an update**: once, after updating to a release with something new to turn on, a card lists what's new, with a switch for each feature right there, or a button to its place in Settings. Rather not see it? Turn off **Show What's New After Updating** in Settings › Updates, or right on the card, and open it from there whenever you like.
+- 🔋 **Longevity, in Settings › Stats › Health**: how the battery is ageing, and what wears it, kept a day at a time for good.
+  - **Capacity** in mAh and Wh ([#99](https://github.com/Pallepadehat/WatchMyBattery/issues/99), [#100](https://github.com/Pallepadehat/WatchMyBattery/issues/100)): what the battery was made to hold, what it holds now, and the battery's own figure beside macOS's rounded maximum capacity. And when it reaches 80%, from how the capacity moved over the last months ("about May 2028"), with the wear a month, cycles a month and wear per 100 cycles.
+  - **Cell Balance** ([#101](https://github.com/Pallepadehat/WatchMyBattery/issues/101)): each cell's voltage, and the gap between them at rest, day by day. Turn on **Cells Drifting Apart** in Settings › Notifications for a heads-up when the gap grows, an early sign of a weak cell.
+  - **Internal Resistance** ([#102](https://github.com/Pallepadehat/WatchMyBattery/issues/102)): worked out from how the voltage dips when the Mac suddenly draws more, day by day, with how it has changed since it was first measured, and the battery's own figure.
+  - **Stress** ([#103](https://github.com/Pallepadehat/WatchMyBattery/issues/103)): a score from the time spent full or warm in a typical day, each day or week, and the time a charge limit held it below full.
+  - **Discharge Depth** ([#104](https://github.com/Pallepadehat/WatchMyBattery/issues/104)): how far each discharge went, from unplugging to plugging in, and the discharges that made up each of the last charge cycles.
+
 ## [0.6.2] - 2026-12-02
 
 Updates on your schedule, a pane of their own, and a coffee within reach.
@@ -454,7 +468,8 @@ The first release.
 - Automatic updates with Sparkle, from EdDSA-signed releases.
 - One-command install, and build, packaging and release scripts.
 
-[Unreleased]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.5.1...v0.6.0

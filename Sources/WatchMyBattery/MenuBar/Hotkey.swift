@@ -10,7 +10,7 @@ struct Hotkey: Equatable, Codable {
 
     init(keyCode: UInt32, modifiers: NSEvent.ModifierFlags) {
         self.keyCode = keyCode
-        self.modifierFlags = modifiers.intersection(Self.relevantModifiers).rawValue
+        modifierFlags = modifiers.intersection(Self.relevantModifiers).rawValue
     }
 
     /// A shortcut from a key press, if it makes a good global one: it needs ⌘, ⌥ or ⌃, so typing

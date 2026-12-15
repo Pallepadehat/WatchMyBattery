@@ -26,7 +26,7 @@ final class PowerDrawMonitor {
             task = Task { [weak self] in
                 while !Task.isCancelled {
                     guard let self else { return }
-                    self.read()
+                    read()
                     try? await Task.sleep(for: Self.interval, tolerance: .seconds(1))
                 }
             }

@@ -244,9 +244,9 @@ private struct PanelGlass: ViewModifier {
                 .glassEffect(.regular.tint(Color(nsColor: .windowBackgroundColor).opacity(0.55)), in: shape)
         } else {
             content
-                .background(MenuMaterial())
+                .background { MenuMaterial() }
                 .clipShape(shape)
-                .overlay(shape.strokeBorder(.primary.opacity(0.12), lineWidth: 0.5))
+                .overlay { shape.strokeBorder(.primary.opacity(0.12), lineWidth: 0.5) }
                 .shadow(color: .black.opacity(0.25), radius: 14, y: 6)
         }
     }

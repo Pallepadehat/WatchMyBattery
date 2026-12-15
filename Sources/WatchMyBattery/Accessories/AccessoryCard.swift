@@ -62,7 +62,7 @@ struct AccessoryCard: View {
                 .background {
                     Circle()
                         .fill(LinearGradient(colors: [.primary.opacity(0.12), .primary.opacity(0.04)], startPoint: .top, endPoint: .bottom))
-                        .overlay(Circle().strokeBorder(.primary.opacity(0.08), lineWidth: 0.5))
+                        .overlay { Circle().strokeBorder(.primary.opacity(0.08), lineWidth: 0.5) }
                 }
             VStack(alignment: .leading, spacing: 1) {
                 Text(accessory.name)
@@ -113,10 +113,13 @@ private struct PartRing: View {
 
     private static let diameter: CGFloat = 64
 
+    /// Empty until the card fills its rings.
+    private var shownLevel: Double { isFilled ? part.level : 0 }
+
     var body: some View {
         VStack(spacing: 7) {
             LevelRing(
-                level: isFilled ? part.level : 0, color: AccessoryColor.of(part), lineWidth: 5.5, isCharging: part.isCharging,
+                level: shownLevel, color: AccessoryColor.of(part), lineWidth: 5.5, isCharging: part.isCharging,
                 fillsCenter: true
             )
             .frame(width: Self.diameter, height: Self.diameter)
@@ -134,11 +137,11 @@ private struct PartRing: View {
                 }
             }
             VStack(spacing: 1) {
-                Text(isFilled ? part.level : 0, format: .percent.precision(.fractionLength(0)))
+                Text(shownLevel, format: .percent.precision(.fractionLength(0)))
                     .font(.system(size: 16, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(part.isLow ? AnyShapeStyle(AccessoryColor.red) : AnyShapeStyle(.primary))
-                    .contentTransition(.numericText(value: isFilled ? part.level : 0))
+                    .contentTransition(.numericText(value: shownLevel))
                 if let title = part.title {
                     Text(title)
                         .font(.system(size: 11))
@@ -156,9 +159,9 @@ private struct ChargingBadge: View {
             .font(.system(size: 8.5, weight: .black))
             .foregroundStyle(.white)
             .frame(width: 19, height: 19)
-            .background(
+            .background {
                 Circle().fill(LinearGradient(colors: [AccessoryColor.green, AccessoryColor.green.opacity(0.8)], startPoint: .top, endPoint: .bottom))
-            )
+            }
             .padding(2)
             .background(.background.opacity(0.85), in: .circle)
     }

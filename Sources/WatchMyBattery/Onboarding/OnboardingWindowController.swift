@@ -17,10 +17,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         let window = makeWindow(at: step)
         self.window = window
         window.center()
-        NSApp.setActivationPolicy(.regular)
-        NSApp.activate()
-        window.orderFrontRegardless()
-        window.makeKeyAndOrderFront(nil)
+        ForegroundWindows.present(window)
     }
 
     private func finish() {
@@ -34,7 +31,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
-        NSApp.setActivationPolicy(.accessory)
+        if let window { ForegroundWindows.windowWillClose(window) }
         window = nil
     }
 
@@ -43,24 +40,25 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             model: model, startingAt: step, finish: { [weak self] in self?.finish() }, close: { [weak self] in self?.close() })
         let controller = NSHostingController(rootView: view)
         controller.sizingOptions = []
-        let window = OnboardingWindow(contentViewController: controller)
+        let window = CardWindow(contentViewController: controller, title: String(localized: "Welcome to WatchMyBattery"))
         window.setContentSize(OnboardingIntro<EmptyView, EmptyView>.size)
         window.delegate = self
         return window
     }
 }
 
-/// Borderless, transparent around the tour's rounded glass, and still able to take key focus for its controls.
-private final class OnboardingWindow: NSWindow {
-    convenience init(contentViewController: NSViewController) {
+/// A borderless window for a rounded card of its own (the welcome tour, What's New): transparent around the card,
+/// draggable by its background, and still able to take key focus for its controls.
+final class CardWindow: NSWindow {
+    convenience init(contentViewController: NSViewController, title: String) {
         self.init(contentRect: .zero, styleMask: [.borderless, .fullSizeContentView], backing: .buffered, defer: false)
         self.contentViewController = contentViewController
+        self.title = title
         isOpaque = false
         backgroundColor = .clear
         hasShadow = true
         isMovableByWindowBackground = true
         isReleasedWhenClosed = false
-        title = String(localized: "Welcome to WatchMyBattery")
     }
 
     override var canBecomeKey: Bool { true }

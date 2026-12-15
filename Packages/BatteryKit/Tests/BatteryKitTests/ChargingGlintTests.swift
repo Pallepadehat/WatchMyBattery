@@ -41,11 +41,11 @@ import Testing
         #expect(sweep.phases.count == ChargingGlint.maximumFrames - 2)
     }
 
-    @Test func aFullerBatteryNeedsFewerFrames() {
+    @Test func aFullerBatteryNeedsFewerFrames() throws {
         let counts = [0.2, 0.62, 0.8, 0.9, 0.97].map { ChargingGlint(bodyWidth: body, level: $0).phases.count }
         #expect(counts == counts.sorted(by: >))
-        #expect(counts.first! <= ChargingGlint.maximumFrames)
-        #expect(counts.last! >= ChargingGlint.minimumFrames - 2)
+        #expect(try #require(counts.first) <= ChargingGlint.maximumFrames)
+        #expect(try #require(counts.last) >= ChargingGlint.minimumFrames - 2)
         // A nearly full battery takes well under half the frames it used to.
         #expect(Double(ChargingGlint(bodyWidth: body, level: 0.9).phases.count) < Double(ChargingGlint.maximumFrames) * 0.5)
     }
@@ -59,10 +59,10 @@ import Testing
         #expect(abs(ChargingGlint(bodyWidth: body, level: 0.2).frameInterval - 1.0 / 24) < 1e-9)
     }
 
-    @Test func framesThatLookLikeTheStillIconAreLeftOut() {
+    @Test func framesThatLookLikeTheStillIconAreLeftOut() throws {
         let sweep = ChargingGlint(bodyWidth: body, level: 0.62)
-        #expect(sweep.phases.first! > 0)
-        #expect(sweep.phases.last! < 1)
+        #expect(try #require(sweep.phases.first) > 0)
+        #expect(try #require(sweep.phases.last) < 1)
         #expect(sweep.phases.allSatisfy { !ChargingGlint.frame(at: $0, bodyWidth: body, level: 0.62).isInvisible })
         #expect(ChargingGlint.frame(at: 0, bodyWidth: body, level: 0.62).isInvisible)
         #expect(ChargingGlint.frame(at: 1, bodyWidth: body, level: 0.62).isInvisible)

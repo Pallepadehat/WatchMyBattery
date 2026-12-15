@@ -45,6 +45,11 @@ enum WidgetText {
         return battery.timeRemaining.map { String(localized: "\(TimeFormat.clock($0)) left") } ?? String(localized: "On Battery")
     }
 
+    /// "20% around 16:40": when the battery should run low.
+    static func reachesLow(at date: Date) -> String {
+        String(localized: "\(percent(WidgetColors.lowLevel)) around \(time(date))")
+    }
+
     /// "16:40", or "Tue 08:10" past today.
     static func time(_ date: Date) -> String {
         Calendar.current.isDateInToday(date)

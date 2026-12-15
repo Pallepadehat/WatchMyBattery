@@ -77,7 +77,7 @@ final class DragToQuitController {
         // A missed mouse-up (the button let go while another app took over, say) still ends the drag.
         guard NSEvent.pressedMouseButtons & 1 == 1 else { return finish() }
         window.setFrameOrigin(origin(for: point))
-        let armed = !panelFrame.insetBy(dx: -Self.armingMargin, dy: -Self.armingMargin).contains(point)
+        let armed = isFarEnoughOut(point)
         if armed != isArmed {
             isArmed = armed
             NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
@@ -90,7 +90,7 @@ final class DragToQuitController {
     private func finish() {
         guard isDragging, let window else { return }
         let point = NSEvent.mouseLocation
-        let armed = !panelFrame.insetBy(dx: -Self.armingMargin, dy: -Self.armingMargin).contains(point)
+        let armed = isFarEnoughOut(point)
         stopFollowing()
         window.setFrameOrigin(origin(for: point))
 
@@ -111,9 +111,7 @@ final class DragToQuitController {
             }
         }
 
-        let completion = self.completion
-        self.completion = nil
-        completion?(armed)
+        complete(quits: armed)
     }
 
     /// Drops the drag without quitting anything (when the panel closes underneath it, say).
@@ -121,9 +119,19 @@ final class DragToQuitController {
         guard isDragging else { return }
         stopFollowing()
         hide()
+        complete(quits: false)
+    }
+
+    /// Far enough past the panel's edge that letting go would quit.
+    private func isFarEnoughOut(_ point: CGPoint) -> Bool {
+        !panelFrame.insetBy(dx: -Self.armingMargin, dy: -Self.armingMargin).contains(point)
+    }
+
+    /// Reports how the drag ended, once.
+    private func complete(quits: Bool) {
         let completion = self.completion
         self.completion = nil
-        completion?(false)
+        completion?(quits)
     }
 
     private func stopFollowing() {

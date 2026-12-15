@@ -106,7 +106,7 @@ final class Updater: NSObject, SPUStandardUserDriverDelegate, SPUUpdaterDelegate
         // Builds from Xcode stay as they are, rather than being swapped for the latest release.
         // `--start-updater` turns updates on in a debug build, for trying them out.
         #if DEBUG
-            if CommandLine.arguments.contains("--start-updater") { controller.startUpdater() }
+            if LaunchOptions.contains("--start-updater") { controller.startUpdater() }
         #else
             // An isolated run (an end-to-end check) is a copy next to the real app, which keeps itself up to date.
             if !LaunchOptions.isIsolated { controller.startUpdater() }
