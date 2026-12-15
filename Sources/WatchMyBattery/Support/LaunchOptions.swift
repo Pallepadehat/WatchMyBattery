@@ -17,17 +17,11 @@ nonisolated enum LaunchOptions {
     static let isolatedDefaultsDomain = "com.pallepadehat.WatchMyBattery.isolated"
 
     /// `--show-panel`: opens the panel right away.
-    static let showsPanel = CommandLine.arguments.contains("--show-panel")
+    static let showsPanel = contains("--show-panel")
 
     /// `--pretend-charging`: the battery charging at 62%, to see (or measure) the charging animation on any battery.
     /// Debug builds always understand it; Release builds only in an isolated run, so it can't end up in real use.
-    static let pretendsCharging: Bool = {
-        #if DEBUG
-            return CommandLine.arguments.contains("--pretend-charging")
-        #else
-            return isIsolated && CommandLine.arguments.contains("--pretend-charging")
-        #endif
-    }()
+    static let pretendsCharging = isolatedFlag("--pretend-charging")
 
     /// `--pretend-holding`: plugged in and held at an 80% limit, the state a Mac on a desk spends most of its day in.
     static let pretendsHolding = isolatedFlag("--pretend-holding")
@@ -37,19 +31,13 @@ nonisolated enum LaunchOptions {
 
     /// `--pretend-accessories`: AirPods Pro and the Magic Keyboard, Mouse and Trackpad, instead of what's connected.
     /// Like `--pretend-charging`, Release builds only understand it in an isolated run.
-    static let pretendsAccessories: Bool = {
-        #if DEBUG
-            return CommandLine.arguments.contains("--pretend-accessories")
-        #else
-            return isIsolated && CommandLine.arguments.contains("--pretend-accessories")
-        #endif
-    }()
+    static let pretendsAccessories = isolatedFlag("--pretend-accessories")
 
     /// `--pretend-history`: four months of made-up history instead of the real one, kept in memory, for working on
     /// Settings › History. Debug builds only. With `--isolated`, Settings keeps a year of it, so every period shows.
     static let pretendsHistory: Bool = {
         #if DEBUG
-            return CommandLine.arguments.contains("--pretend-history")
+            return contains("--pretend-history")
         #else
             return false
         #endif
@@ -61,17 +49,26 @@ nonisolated enum LaunchOptions {
     static let pretendsPresent = isolatedFlag("--pretend-present")
     static let pretendsAway = isolatedFlag("--pretend-away")
 
-    private static func isolatedFlag(_ flag: String) -> Bool {
-        #if DEBUG
-            return CommandLine.arguments.contains(flag)
-        #else
-            return isIsolated && CommandLine.arguments.contains(flag)
-        #endif
+    // MARK: - Reading the command line
+
+    /// Whether `flag` was passed.
+    static func contains(_ flag: String) -> Bool {
+        CommandLine.arguments.contains(flag)
     }
 
-    private static func value(after flag: String) -> String? {
+    /// The argument after `flag` (`--settings-pane updates` → "updates"); `nil` without one.
+    static func value(after flag: String) -> String? {
         let arguments = CommandLine.arguments
         guard let index = arguments.firstIndex(of: flag), arguments.indices.contains(index + 1) else { return nil }
         return arguments[index + 1]
+    }
+
+    /// A flag Debug builds always understand, and Release builds only in an isolated run.
+    private static func isolatedFlag(_ flag: String) -> Bool {
+        #if DEBUG
+            return contains(flag)
+        #else
+            return isIsolated && contains(flag)
+        #endif
     }
 }

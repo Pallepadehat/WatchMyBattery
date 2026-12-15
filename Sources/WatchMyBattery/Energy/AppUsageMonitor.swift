@@ -85,6 +85,10 @@ final class AppUsageMonitor {
     private static let interval: Duration = .seconds(2)
     /// The first reading comes quickly, so the panel fills in right away.
     private static let firstInterval: Duration = .milliseconds(500)
+    /// How long an app gets to quit before we say it didn't.
+    private static let quitGracePeriod: Duration = .seconds(1.5)
+
+    // MARK: - Sampling
 
     func start() {
         guard task == nil else { return }
@@ -111,6 +115,8 @@ final class AppUsageMonitor {
         chargerWatts = nil
         Task { [sampler] in await sampler.reset() }
     }
+
+    // MARK: - Quitting
 
     /// Asks the app to quit, the same as choosing Quit from its menu. Apps with
     /// unsaved work can still ask what to do with it.
@@ -160,9 +166,6 @@ final class AppUsageMonitor {
         refusal = nil
     }
 
-    /// How long an app gets to quit before we say it didn't.
-    private static let quitGracePeriod: Duration = .seconds(1.5)
-
     private func refuse(_ app: AppUsage, running: RunningProgram) {
         quitting[app.id] = nil
         refusal = QuitRefusal(id: app.id, name: app.name, icon: app.icon, isApp: app.isApp)
@@ -188,6 +191,8 @@ final class AppUsageMonitor {
         }
     }
 
+    // MARK: - Hungriest app
+
     /// Measures for a moment and returns the app using the most energy, for
     /// the low battery notification. Works while the panel is closed, too.
     func hungriestApp() async -> AppUsage? {
@@ -205,6 +210,8 @@ final class AppUsageMonitor {
         }
         return nil
     }
+
+    // MARK: - Previews
 
     #if DEBUG
         /// Shows made-up apps, for previews.
@@ -229,7 +236,7 @@ final class AppUsageMonitor {
         }
     #endif
 
-    // MARK: - Measuring
+    // MARK: - Each sample
 
     private func update(with readings: [pid_t: Double]) {
         appPower.add(readings)
@@ -323,11 +330,11 @@ final class AppUsageMonitor {
         let owners = sliceOwners
         Task { [weak self, sampler] in
             let processes = await sampler.processes(notOf: owners, limit: 40)
-            guard let self, self.isInspectingSystem else { return }
+            guard let self, isInspectingSystem else { return }
             let listed = Array(processes.filter { $0.watts >= 0.01 }.prefix(6))
             let processWatts = processes.reduce(0) { $0 + $1.watts }
             let next = SystemBreakdown(processes: listed, hardwareWatts: max(slice - processWatts, 0))
-            if next.differsVisibly(from: self.systemBreakdown) { self.systemBreakdown = next }
+            if next.differsVisibly(from: systemBreakdown) { systemBreakdown = next }
         }
     }
 
@@ -338,24 +345,24 @@ final class AppUsageMonitor {
         let owners = inspected.owners
         Task { [weak self, sampler] in
             let processes = await sampler.processes(ofAny: owners)
-            guard let self, self.inspectedApp == pid else { return }
+            guard let self, inspectedApp == pid else { return }
             let changed =
-                processes.map(\.pid) != self.inspectedProcesses.map(\.pid)
-                || zip(processes, self.inspectedProcesses).contains { DisplayThreshold.watts.isVisible(from: $1.watts, to: $0.watts) }
-            if changed { self.inspectedProcesses = processes }
+                processes.map(\.pid) != inspectedProcesses.map(\.pid)
+                || zip(processes, inspectedProcesses).contains { DisplayThreshold.watts.isVisible(from: $1.watts, to: $0.watts) }
+            if changed { inspectedProcesses = processes }
         }
     }
 
-    /// Other apps, another order, or an app's power moved enough to show.
     /// The apps that get a slice, busiest first. One already shown keeps its slice until it's clearly overtaken (by a
     /// quarter) or clearly idle (half the minimum), so two apps drawing about the same don't trade places in and out of
     /// the battery every sample: each trade redrew and animated the whole panel.
-    static func slices(from candidates: [AppUsage], shown: Set<AppUsage.ID>, limit: Int) -> [AppUsage] {
+    private static func slices(from candidates: [AppUsage], shown: Set<AppUsage.ID>, limit: Int) -> [AppUsage] {
         func rank(_ app: AppUsage) -> Double { shown.contains(app.id) ? app.watts * 1.25 : app.watts }
         let kept = candidates.filter { $0.watts >= (shown.contains($0.id) ? minimumWatts / 2 : minimumWatts) }
         return kept.sorted { rank($0) > rank($1) }.prefix(limit).sorted { $0.watts > $1.watts }
     }
 
+    /// Other apps, another order, or an app's power moved enough to show.
     private static func differsVisibly(_ next: [AppUsage], from shown: [AppUsage]) -> Bool {
         guard next.count == shown.count else { return true }
         return zip(next, shown).contains { new, old in
@@ -385,181 +392,4 @@ struct QuitRefusal: Equatable {
     let name: String
     let icon: NSImage
     var isApp = true
-}
-
-/// Something to quit: an app, asked the way its Quit menu item would, or a program that isn't one, sent the signal
-/// Ctrl-C or `kill` would send. Remembers when the process started, as process IDs get reused.
-struct RunningProgram {
-    let pid: pid_t
-    private let app: NSRunningApplication?
-    private let started: UInt64?
-
-    init?(pid: pid_t, isApp: Bool) {
-        self.pid = pid
-        if isApp {
-            guard let app = NSRunningApplication(processIdentifier: pid) else { return nil }
-            self.app = app
-            started = nil
-        } else {
-            guard let started = Self.startTime(of: pid) else { return nil }
-            app = nil
-            self.started = started
-        }
-    }
-
-    var isTerminated: Bool {
-        if let app { return app.isTerminated }
-        return Self.startTime(of: pid) != started
-    }
-
-    /// Quit, letting it tidy up: an app may ask about unsaved changes, a program gets SIGTERM. A command that leads its
-    /// own process group (one typed at a shell does) is stopped along with what it started, like Ctrl-C would.
-    func terminate() -> Bool {
-        if let app { return app.terminate() }
-        return signal(SIGTERM)
-    }
-
-    /// Quit straight away, losing unsaved work.
-    func forceTerminate() -> Bool {
-        if let app { return app.forceTerminate() }
-        return signal(SIGKILL)
-    }
-
-    private func signal(_ signal: Int32) -> Bool {
-        guard !isTerminated else { return true }
-        if getpgid(pid) == pid { return killpg(pid, signal) == 0 }
-        return kill(pid, signal) == 0
-    }
-
-    /// Whether the process is still there (as any process: an app or not).
-    static func isRunning(_ pid: pid_t) -> Bool {
-        if let app = NSRunningApplication(processIdentifier: pid) { return !app.isTerminated }
-        return startTime(of: pid) != nil
-    }
-
-    private static func startTime(of pid: pid_t) -> UInt64? {
-        var info = proc_bsdinfo()
-        let size = Int32(MemoryLayout<proc_bsdinfo>.size)
-        guard proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, size) == size, info.pbi_status != SZOMB else { return nil }
-        return info.pbi_start_tvsec &* 1_000_000 &+ info.pbi_start_tvusec
-    }
-}
-
-/// Names, icons and colours of what gets a slice (apps, programs that aren't apps, and parts of macOS), looked up once
-/// per process.
-@MainActor
-struct AppInfoCache {
-    struct Info {
-        let name: String
-        let bundleIdentifier: String?
-        let icon: NSImage
-        let tint: Color
-        var kind: AppUsage.Kind = .app
-        var isCommand = false
-        var detail: String? = nil
-    }
-
-    /// `nil` marks a process with no slice of its own: it stays in Display & System.
-    private var cache: [pid_t: Info?] = [:]
-
-    mutating func info(for pid: pid_t) -> Info? {
-        if let cached = cache[pid] { return cached }
-        let info = lookUp(pid)
-        cache[pid] = .some(info)
-        return info
-    }
-
-    mutating func forget(except pids: Set<pid_t>) {
-        if cache.count > pids.count * 2 + 32 { cache = cache.filter { pids.contains($0.key) } }
-    }
-
-    private mutating func lookUp(_ pid: pid_t) -> Info? {
-        guard pid != ProcessInfo.processInfo.processIdentifier else { return nil }
-        if let app = NSRunningApplication(processIdentifier: pid) {
-            guard let name = app.localizedName, let icon = app.icon else { return nil }
-            let tint = IconTint.color(of: icon, for: app.bundleIdentifier ?? "name:" + name)
-            // Finder, the Dock and the like: part of macOS, with their own icons, but not to be quit.
-            if Self.alwaysRunning.contains(app.bundleIdentifier ?? "") {
-                return Info(name: name, bundleIdentifier: app.bundleIdentifier, icon: icon, tint: tint, kind: .macOS)
-            }
-            if Self.isQuittable(app) { return Info(name: name, bundleIdentifier: app.bundleIdentifier, icon: icon, tint: tint) }
-            // An agent of macOS's own (Control Center, Notification Center): one of its services, if it's a known one.
-        }
-        if let service = Self.service(pid) { return service }
-        return Self.program(pid)
-    }
-
-    /// A part of macOS worth a slice of its own (see ``MacOSServices``).
-    private static func service(_ pid: pid_t) -> Info? {
-        guard let service = MacOSServices.service(forProcessNamed: ProcessName.of(pid)) else { return nil }
-        let icon = service.icon
-        return Info(
-            name: service.name, bundleIdentifier: nil, icon: icon, tint: IconTint.color(of: icon, for: "service:" + service.name),
-            kind: .macOS, detail: service.detail)
-    }
-
-    /// A program of yours that isn't an app: a command typed in a terminal or sent to the background from one, wherever
-    /// it lives, or one running by itself that isn't part of macOS (Docker's engine, a VM, `ollama serve`, a Homebrew
-    /// service). One inside an app's bundle, or named like an installed app, takes that app's icon ("Docker"); others
-    /// get the icon of the app they run in, with a terminal badge, or macOS's plain icon for a program. Other users' processes, and
-    /// macOS's own that aren't a known service, stay in Display & System.
-    private static func program(_ pid: pid_t) -> Info? {
-        guard Self.owner(of: pid) == getuid(), let path = ProcessName.path(of: pid),
-            Ownership.isCommand(pid) || Ownership.isStartedByAnother(pid) || !Self.isPartOfMacOS(path)
-        else { return nil }
-        if let bundle = Self.enclosingApp(of: path) {
-            let name = FileManager.default.displayName(atPath: bundle).replacingOccurrences(of: ".app", with: "")
-            let icon = NSWorkspace.shared.icon(forFile: bundle)
-            return Info(
-                name: name, bundleIdentifier: nil, icon: icon, tint: IconTint.color(of: icon, for: "name:" + name), kind: .program)
-        }
-        guard let name = CommandName.of(pid), !name.isEmpty else { return nil }
-        if let icon = InstalledApps.icon(forCommand: name) {
-            return Info(name: name, bundleIdentifier: nil, icon: icon, tint: IconTint.color(of: icon, for: "name:" + name), kind: .program)
-        }
-        // No icon of its own: the icon of the terminal (or editor) it runs in, which says where to find it, or macOS's own
-        // for a program, as Finder shows it.
-        let host = NSRunningApplication(processIdentifier: Ownership.responsiblePID(of: pid))
-        let hosted = host.flatMap { $0.processIdentifier != pid && $0.activationPolicy == .regular ? $0 : nil }
-        return Info(
-            name: name, bundleIdentifier: nil, icon: hosted?.icon ?? NSWorkspace.shared.icon(forFile: path), tint: ProgramTint.color(for: name),
-            kind: .program, isCommand: hosted != nil, detail: hosted?.localizedName.map { String(localized: "Running in \($0). Quit stops it, like Ctrl-C.") })
-    }
-
-    private static func owner(of pid: pid_t) -> uid_t? {
-        var info = proc_bsdshortinfo()
-        let size = Int32(MemoryLayout<proc_bsdshortinfo>.size)
-        guard proc_pidinfo(pid, PROC_PIDT_SHORTBSDINFO, 0, &info, size) == size else { return nil }
-        return info.pbsi_uid
-    }
-
-    /// Where macOS keeps its own programs. `/usr/local` is yours (Homebrew on Intel, and other installers).
-    static func isPartOfMacOS(_ path: String) -> Bool {
-        if path.hasPrefix("/usr/local/") { return false }
-        return ["/System/", "/usr/", "/bin/", "/sbin/", "/Library/Apple/", "/private/var/", "/Library/Developer/"]
-            .contains { path.hasPrefix($0) }
-    }
-
-    /// `/Applications/Docker.app/Contents/MacOS/com.docker.backend` → `/Applications/Docker.app`: the outermost app.
-    static func enclosingApp(of path: String) -> String? {
-        guard let range = path.range(of: ".app/") else { return nil }
-        return String(path[..<range.lowerBound]) + ".app"
-    }
-
-    /// Apps you see and can quit: ones in the Dock, and menu bar apps that aren't part of macOS.
-    private static func isQuittable(_ app: NSRunningApplication) -> Bool {
-        let bundleID = app.bundleIdentifier ?? ""
-        if alwaysRunning.contains(bundleID) { return false }
-        switch app.activationPolicy {
-        case .regular: return true
-        case .accessory: return !bundleID.hasPrefix("com.apple.")
-        default: return false
-        }
-    }
-
-    /// Parts of macOS that would come straight back (or shouldn't go).
-    private static let alwaysRunning: Set<String> = [
-        "com.apple.finder", "com.apple.dock", "com.apple.loginwindow", "com.apple.systemuiserver",
-        "com.apple.controlcenter", "com.apple.WindowManager",
-    ]
 }

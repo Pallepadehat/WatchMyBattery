@@ -32,7 +32,7 @@ final class AccessoryMonitor {
 
     private static let slowRefreshInterval: Duration = .seconds(15 * 60)
 
-    // MARK: iPhone and iPad
+    // iPhones and iPads
 
     /// iPhones and iPads show along with the accessories (Settings › Accessories).
     var includesDevices = true {
@@ -75,6 +75,8 @@ final class AccessoryMonitor {
     private static let deviceReadInterval: Duration = .seconds(60)
     private static let deviceRefreshInterval: Duration = .seconds(10 * 60)
 
+    // MARK: - Accessories
+
     func start() {
         guard observer == nil else { return }
         if LaunchOptions.pretendsAccessories {
@@ -98,6 +100,85 @@ final class AccessoryMonitor {
         refresh()
         if includesDevices { startDevices() }
     }
+
+    /// Reads the accessories now, for example as the panel opens.
+    func refresh() {
+        pendingRefresh?.cancel()
+        pendingRefresh = nil
+        if LaunchOptions.pretendsAccessories { return }
+        if needsRescan {
+            needsRescan = false
+            registry.rescan()
+        }
+        let next = AccessoryReader.read(registry: registry)
+        // Only publish real changes, so the panel doesn't redraw for nothing.
+        if next != local { publish(next) }
+        for accessory in arrivals.update(with: next) { onArrival(accessory) }
+        updateSlowRefresh()
+        readDevices()
+    }
+
+    /// The local accessories, then the devices, publishing only real changes.
+    private func publish(_ local: [Accessory]) {
+        self.local = local
+        let next = local + (includesDevices ? devices : [])
+        guard next != accessories else { return }
+        if Set(next.map(\.id)) != Set(accessories.map(\.id)) { scheduleFollowUp() }
+        log(next)
+        accessories = next
+    }
+
+    /// Notifications come in bursts (each earbud, then the case), so they're gathered into one read.
+    private func scheduleRefresh(rescanning: Bool = false) {
+        if rescanning { needsRescan = true }
+        pendingRefresh?.cancel()
+        pendingRefresh = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            self?.refresh()
+        }
+    }
+
+    /// One more read a few seconds after something connects or goes: a new
+    /// device's levels (a Magic accessory's especially) often come in a moment
+    /// after the device itself.
+    private func scheduleFollowUp() {
+        followUp?.cancel()
+        followUp = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(4))
+            guard !Task.isCancelled else { return }
+            self?.needsRescan = true
+            self?.refresh()
+        }
+    }
+
+    /// Reads now and then while a Magic accessory is connected, as its level changes without a word.
+    private func updateSlowRefresh() {
+        let needed = local.contains { $0.id.hasPrefix("hid:") }
+        guard needed != (slowRefresh != nil) else { return }
+        slowRefresh?.cancel()
+        slowRefresh = nil
+        guard needed else { return }
+        slowRefresh = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: Self.slowRefreshInterval, tolerance: .seconds(5 * 60))
+                guard !Task.isCancelled else { return }
+                self?.refresh()
+            }
+        }
+    }
+
+    /// What's connected, for `log stream --predicate 'subsystem == "com.pallepadehat.WatchMyBattery"'`. Names stay private.
+    private func log(_ accessories: [Accessory]) {
+        let summary = accessories.map { accessory in
+            let parts = accessory.parts.map { "\($0.role) \($0.percentage)%\($0.isCharging ? " charging" : "")" }.joined(separator: ", ")
+            let source = accessory.id.hasPrefix("hid:") ? "registry" : accessory.id.hasPrefix("device:") ? "MobileDevice" : "power sources"
+            return "\(accessory.kind) from \(source): \(parts)"
+        }
+        Logger.app.notice("Accessories: \(summary.isEmpty ? "none" : summary.joined(separator: "; "), privacy: .public)")
+    }
+
+    // MARK: - iPhone and iPad
 
     private func startDevices() {
         guard deviceReader == nil, !LaunchOptions.isIsolated, AppleDeviceReader.isAvailable else { return }
@@ -150,12 +231,12 @@ final class AccessoryMonitor {
             let elapsed = ContinuousClock.now - started
             if elapsed < Self.refreshMinimum { try? await Task.sleep(for: Self.refreshMinimum - elapsed) }
             guard let self else { return }
-            self.isRefreshingDevices = false
-            self.showUnreachable(unreachable)
+            isRefreshingDevices = false
+            showUnreachable(unreachable)
             // A device came or went while it read: read once more, so it isn't missed.
-            if self.missedDeviceChange {
-                self.missedDeviceChange = false
-                self.readDevices(force: true)
+            if missedDeviceChange {
+                missedDeviceChange = false
+                readDevices(force: true)
             }
         }
     }
@@ -202,8 +283,8 @@ final class AccessoryMonitor {
             if force { try? await Task.sleep(for: .seconds(2)) }
             let live = await reader.read()
             guard let self, !Task.isCancelled else { return }
-            self.remember(live)
-            self.updateDeviceRefresh(hasDevices: reader.hasDevices)
+            remember(live)
+            updateDeviceRefresh(hasDevices: reader.hasDevices)
         }
     }
 
@@ -226,6 +307,20 @@ final class AccessoryMonitor {
         }
     }
 
+    private func updateDeviceRefresh(hasDevices: Bool) {
+        guard hasDevices != (deviceRefresh != nil) else { return }
+        deviceRefresh?.cancel()
+        deviceRefresh = nil
+        guard hasDevices else { return }
+        deviceRefresh = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: Self.deviceRefreshInterval, tolerance: .seconds(2 * 60))
+                guard !Task.isCancelled else { return }
+                self?.readDevices(force: true)
+            }
+        }
+    }
+
     private static let deviceCacheKey = "cachedDevices"
 
     private static func loadDeviceCache() -> [String: CachedDevice] {
@@ -241,96 +336,7 @@ final class AccessoryMonitor {
         UserDefaults.standard.set(data, forKey: deviceCacheKey)
     }
 
-    private func updateDeviceRefresh(hasDevices: Bool) {
-        guard hasDevices != (deviceRefresh != nil) else { return }
-        deviceRefresh?.cancel()
-        deviceRefresh = nil
-        guard hasDevices else { return }
-        deviceRefresh = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: Self.deviceRefreshInterval, tolerance: .seconds(2 * 60))
-                guard !Task.isCancelled else { return }
-                self?.readDevices(force: true)
-            }
-        }
-    }
-
-    /// The local accessories, then the devices, publishing only real changes.
-    private func publish(_ local: [Accessory]) {
-        self.local = local
-        let next = local + (includesDevices ? devices : [])
-        guard next != accessories else { return }
-        if Set(next.map(\.id)) != Set(accessories.map(\.id)) { scheduleFollowUp() }
-        log(next)
-        accessories = next
-    }
-
-    /// Reads the accessories now, for example as the panel opens.
-    func refresh() {
-        pendingRefresh?.cancel()
-        pendingRefresh = nil
-        if LaunchOptions.pretendsAccessories { return }
-        if needsRescan {
-            needsRescan = false
-            registry.rescan()
-        }
-        let next = AccessoryReader.read(registry: registry)
-        // Only publish real changes, so the panel doesn't redraw for nothing.
-        if next != local { publish(next) }
-        for accessory in arrivals.update(with: next) { onArrival(accessory) }
-        updateSlowRefresh()
-        readDevices()
-    }
-
-    /// One more read a few seconds after something connects or goes: a new
-    /// device's levels (a Magic accessory's especially) often come in a moment
-    /// after the device itself.
-    private func scheduleFollowUp() {
-        followUp?.cancel()
-        followUp = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(4))
-            guard !Task.isCancelled else { return }
-            self?.needsRescan = true
-            self?.refresh()
-        }
-    }
-
-    /// What's connected, for `log stream --predicate 'subsystem == "com.pallepadehat.WatchMyBattery"'`. Names stay private.
-    private func log(_ accessories: [Accessory]) {
-        let summary = accessories.map { accessory in
-            let parts = accessory.parts.map { "\($0.role) \($0.percentage)%\($0.isCharging ? " charging" : "")" }.joined(separator: ", ")
-            let source = accessory.id.hasPrefix("hid:") ? "registry" : accessory.id.hasPrefix("device:") ? "MobileDevice" : "power sources"
-            return "\(accessory.kind) from \(source): \(parts)"
-        }
-        Logger.app.notice("Accessories: \(summary.isEmpty ? "none" : summary.joined(separator: "; "), privacy: .public)")
-    }
-
-    /// Notifications come in bursts (each earbud, then the case), so they're gathered into one read.
-    private func scheduleRefresh(rescanning: Bool = false) {
-        if rescanning { needsRescan = true }
-        pendingRefresh?.cancel()
-        pendingRefresh = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(300))
-            guard !Task.isCancelled else { return }
-            self?.refresh()
-        }
-    }
-
-    /// Reads now and then while a Magic accessory is connected, as its level changes without a word.
-    private func updateSlowRefresh() {
-        let needed = local.contains { $0.id.hasPrefix("hid:") }
-        guard needed != (slowRefresh != nil) else { return }
-        slowRefresh?.cancel()
-        slowRefresh = nil
-        guard needed else { return }
-        slowRefresh = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: Self.slowRefreshInterval, tolerance: .seconds(5 * 60))
-                guard !Task.isCancelled else { return }
-                self?.refresh()
-            }
-        }
-    }
+    // MARK: - Previews and samples
 
     #if DEBUG
         /// Shows made-up accessories, for previews.

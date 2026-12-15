@@ -65,9 +65,7 @@ struct SmallBattery: View {
     }
 
     private var detail: String {
-        if !battery.isPluggedIn, let low = entry.state?.forecast?.reachesLow, low > entry.date {
-            return String(localized: "\(WidgetText.percent(WidgetColors.lowLevel)) around \(WidgetText.time(low))")
-        }
+        if !battery.isPluggedIn, let low = entry.reachesLow { return WidgetText.reachesLow(at: low) }
         if battery.isLowPowerModeOn { return String(localized: "Low Power Mode") }
         if let used = entry.state?.usedToday, used > 0 { return String(localized: "\(WidgetText.percent(used)) used today") }
         return battery.isPluggedIn ? String(localized: "Plugged in") : String(localized: "On battery")
@@ -100,18 +98,7 @@ struct MediumBattery: View {
                 Text("Used the most")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.secondary)
-                if let apps = entry.state?.apps, !apps.isEmpty {
-                    let largest = apps.map(AppRow.size).max() ?? 1
-                    ForEach(apps.prefix(3)) { app in
-                        AppRow(app: app, icon: entry.icon(for: app), largest: largest)
-                    }
-                } else if entry.state == nil {
-                    OpenAppHint()
-                } else {
-                    Text("Apps show up here once they've been measured on battery.")
-                        .font(.system(size: 10))
-                        .foregroundStyle(.secondary)
-                }
+                HungriestApps(entry: entry, limit: 3)
                 Spacer(minLength: 0)
                 if let line = forecastLine {
                     Label(line, systemImage: "chart.line.downtrend.xyaxis")
@@ -124,8 +111,8 @@ struct MediumBattery: View {
     }
 
     private var forecastLine: String? {
-        guard !battery.isPluggedIn, let low = entry.state?.forecast?.reachesLow, low > entry.date else { return nil }
-        return String(localized: "\(WidgetText.percent(WidgetColors.lowLevel)) around \(WidgetText.time(low))")
+        guard !battery.isPluggedIn, let low = entry.reachesLow else { return nil }
+        return WidgetText.reachesLow(at: low)
     }
 }
 
@@ -172,18 +159,7 @@ struct LargeBattery: View {
                 Text("Used the most, last 24 hours")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.secondary)
-                if let apps = entry.state?.apps, !apps.isEmpty {
-                    let largest = apps.map(AppRow.size).max() ?? 1
-                    ForEach(apps.prefix(4)) { app in
-                        AppRow(app: app, icon: entry.icon(for: app), largest: largest)
-                    }
-                } else if entry.state == nil {
-                    OpenAppHint()
-                } else {
-                    Text("Apps show up here once they've been measured on battery.")
-                        .font(.system(size: 10))
-                        .foregroundStyle(.secondary)
-                }
+                HungriestApps(entry: entry, limit: 4)
             }
         }
     }
@@ -193,12 +169,33 @@ struct LargeBattery: View {
         var lines: [String] = []
         if battery.isPluggedIn {
             lines.append(String(localized: "Plugged in"))
-        } else if let low = entry.state?.forecast?.reachesLow, low > entry.date {
-            lines.append(String(localized: "\(WidgetText.percent(WidgetColors.lowLevel)) around \(WidgetText.time(low))"))
+        } else if let low = entry.reachesLow {
+            lines.append(WidgetText.reachesLow(at: low))
         }
         if let used = entry.state?.usedToday, used > 0 {
             lines.append(String(localized: "\(WidgetText.percent(used)) used today"))
         }
         return lines
+    }
+}
+
+/// The apps that used the most of the battery, a row each; until there are any, what to do about it.
+private struct HungriestApps: View {
+    let entry: BatteryEntry
+    let limit: Int
+
+    var body: some View {
+        if let apps = entry.state?.apps, !apps.isEmpty {
+            let largest = apps.map(AppRow.size).max() ?? 1
+            ForEach(apps.prefix(limit)) { app in
+                AppRow(app: app, icon: entry.icon(for: app), largest: largest)
+            }
+        } else if entry.state == nil {
+            OpenAppHint()
+        } else {
+            Text("Apps show up here once they've been measured on battery.")
+                .font(.system(size: 10))
+                .foregroundStyle(.secondary)
+        }
     }
 }

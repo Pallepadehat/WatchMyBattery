@@ -23,17 +23,6 @@ final class AppModel {
     @ObservationIgnored let widgets = WidgetPublisher()
     @ObservationIgnored let weeklySummary = WeeklySummaryScheduler()
 
-    init(settings: AppSettings = AppSettings(), history: HistoryRecorder? = nil) {
-        self.settings = settings
-        #if DEBUG
-            // Every period of a made-up history, but never by changing the real app's settings.
-            if LaunchOptions.pretendsHistory, LaunchOptions.isIsolated { settings.historyRetention = .year }
-        #endif
-        // Opened with the chosen retention, as opening it already lets go of anything older.
-        self.history = history ?? HistoryRecorder(retention: settings.historyRetention.interval)
-        battery.estimator = { [weak self] raw in self?.estimate(for: raw) ?? .init() }
-    }
-
     /// Opens the panel under the menu bar icon (set up by the app delegate).
     @ObservationIgnored var showPanel: () -> Void = {}
     /// Opens the panel, or closes it if it's open: what the keyboard shortcut does.
@@ -71,9 +60,23 @@ final class AppModel {
 
     @ObservationIgnored private lazy var settingsWindow = SettingsWindowController(model: self)
     @ObservationIgnored private lazy var onboardingWindow = OnboardingWindowController(model: self)
+    @ObservationIgnored private lazy var whatsNewWindow = WhatsNewWindowController(model: self)
 
     /// The running app's model, for Shortcuts actions that act on it (Low Power Mode, the forecast).
     static weak var shared: AppModel?
+
+    init(settings: AppSettings = AppSettings(), history: HistoryRecorder? = nil) {
+        self.settings = settings
+        #if DEBUG
+            // Every period of a made-up history, but never by changing the real app's settings.
+            if LaunchOptions.pretendsHistory, LaunchOptions.isIsolated { settings.historyRetention = .year }
+        #endif
+        // Opened with the chosen retention, as opening it already lets go of anything older.
+        self.history = history ?? HistoryRecorder(retention: settings.historyRetention.interval)
+        battery.estimator = { [weak self] raw in self?.estimate(for: raw) ?? .init() }
+    }
+
+    // MARK: - Lifecycle
 
     func start() {
         Self.shared = self
@@ -84,8 +87,8 @@ final class AppModel {
         history.start(model: self)
         insights.start(model: self)
         accessories.onArrival = { [weak self] accessory in
-            guard let self, self.settings.showsAccessoryCard else { return }
-            self.showAccessoryCard(accessory)
+            guard let self, settings.showsAccessoryCard else { return }
+            showAccessoryCard(accessory)
         }
         accessories.includesDevices = settings.showsDevices
         accessories.start()
@@ -101,38 +104,12 @@ final class AppModel {
         watchWhatEstimatesDependOn()
     }
 
-    /// `watchmybattery://panel`, `watchmybattery://history` or `watchmybattery://settings/rules`: what the widgets
-    /// open when clicked, and a way in for scripts.
-    func open(_ url: URL) {
-        guard url.scheme == "watchmybattery" else { return }
-        switch url.host() {
-        case "history": openHistory()
-        case "settings": openSettings(named: url.pathComponents.dropFirst().first)
-        default: showPanel()
-        }
+    /// The app is quitting: save what's left to save.
+    func stop() {
+        history.flush()
     }
 
-    /// Saves the panel's keyboard shortcut and starts listening for it; `nil` removes it.
-    func setPanelShortcut(_ hotkey: Hotkey?) {
-        settings.panelShortcut = hotkey
-        registerPanelShortcut()
-    }
-
-    /// Stops listening for the shortcut while a new one is being recorded, so pressing the old one records it rather than opening the panel.
-    func pausePanelShortcut() {
-        GlobalHotkey.shared.register(nil)
-    }
-
-    func registerPanelShortcut() {
-        // An isolated run would take the real app's shortcut away from it.
-        guard !LaunchOptions.isIsolated else { return }
-        isPanelShortcutTaken = !GlobalHotkey.shared.register(settings.panelShortcut)
-    }
-
-    /// Turns Low Power Mode on or off, through the helper once it's allowed, or else after macOS asks for a password.
-    func setLowPowerMode(_ on: Bool) {
-        lowPowerMode.set(on)
-    }
+    // MARK: - Panel
 
     /// The panel is open: start measuring which apps use energy.
     func panelDidOpen() {
@@ -151,41 +128,39 @@ final class AppModel {
         if battery.snapshot.isPluggedIn { lowPowerMode.isSuggestionDismissed = false }
     }
 
-    /// Never give this app a slice again (from its slice's menu, or Settings).
-    func exclude(_ app: AppUsage) {
-        guard let bundleIdentifier = app.bundleIdentifier else { return }
-        settings.exclude(bundleIdentifier: bundleIdentifier)
-        usage.excludedApps = Set(settings.excludedApps)
-    }
-
-    func removeExclusion(_ bundleIdentifier: String) {
-        settings.excludedApps.removeAll { $0 == bundleIdentifier }
-        usage.excludedApps = Set(settings.excludedApps)
-    }
-
     func panelDidClose() {
         isPanelOpen = false
         usage.stop()
         sleep.stopReadingHolders(for: .panel)
     }
 
-    /// Keeps the hourly history this long from now on.
-    func setHistoryRetention(_ retention: HistoryRetention) {
-        settings.historyRetention = retention
-        // Settings › History can't look further back than what's kept.
-        settings.historyPeriod = settings.historyPeriod.limited(to: retention)
-        history.setRetention(retention.interval)
+    /// Whether macOS's own battery is in the menu bar too: read when the panel opens, and by the welcome tour.
+    func refreshBuiltInBatteryShown() {
+        let shown = Self.readBuiltInBatteryShown()
+        if shown != isBuiltInBatteryShown { isBuiltInBatteryShown = shown }
     }
 
-    /// Shows or hides iPhones and iPads with the accessories.
-    func setShowsDevices(_ shows: Bool) {
-        settings.showsDevices = shows
-        accessories.includesDevices = shows
+    /// Control Center's own setting for its battery (see ``ControlCenterBattery``). Reading it is one preferences
+    /// lookup, done when the panel opens rather than watched, as nothing needs it in between.
+    private static func readBuiltInBatteryShown() -> Bool? {
+        let domain = ControlCenterBattery.domain as CFString
+        // Control Center changes it from its own process, so drop what's cached first.
+        CFPreferencesSynchronize(domain, kCFPreferencesCurrentUser, kCFPreferencesCurrentHost)
+        let value = CFPreferencesCopyValue(ControlCenterBattery.key as CFString, domain, kCFPreferencesCurrentUser, kCFPreferencesCurrentHost)
+        return ControlCenterBattery.isShownInMenuBar(flags: value as? Int)
     }
 
-    /// The app is quitting: save what's left to save.
-    func stop() {
-        history.flush()
+    // MARK: - Windows and links
+
+    /// `watchmybattery://panel`, `watchmybattery://history` or `watchmybattery://settings/rules`: what the widgets
+    /// open when clicked, and a way in for scripts.
+    func open(_ url: URL) {
+        guard url.scheme == "watchmybattery" else { return }
+        switch url.host() {
+        case "history": openHistory()
+        case "settings": openSettings(named: url.pathComponents.dropFirst().first)
+        default: showPanel()
+        }
     }
 
     /// The welcome tour: on first launch, and from Settings › General.
@@ -202,10 +177,22 @@ final class AppModel {
         }
     #endif
 
-    /// Whether macOS's own battery is in the menu bar too: read when the panel opens, and by the welcome tour.
-    func refreshBuiltInBatteryShown() {
-        let shown = Self.readBuiltInBatteryShown()
-        if shown != isBuiltInBatteryShown { isBuiltInBatteryShown = shown }
+    /// After an update, What's New for every release since the last one seen, once. Someone new gets the welcome tour
+    /// instead, which covers it all, so the notes of the version they started on are marked seen.
+    /// So are the ones that came while it was turned off: turning it back on starts with the next update.
+    func showWhatsNewIfDue() {
+        guard let current = ReleaseVersion.running else { return }
+        let lastSeen = settings.whatsNewSeenVersion.flatMap(ReleaseVersion.init) ?? ReleaseNotes.lastVersionWithoutWhatsNew
+        // Marked before it's shown, so it never shows twice, even if the app quits with it open.
+        if lastSeen < current { settings.whatsNewSeenVersion = current.description }
+        guard settings.hasCompletedOnboarding, settings.showsWhatsNew else { return }
+        whatsNewWindow.show(ReleaseNotes.due(lastSeen: lastSeen, current: current))
+    }
+
+    /// What's New for the newest notes, whatever was seen: from Settings › Updates (and `--show-whats-new`, for working
+    /// on it).
+    func openWhatsNew() {
+        whatsNewWindow.show(Array(ReleaseNotes.all.prefix(1)))
     }
 
     func openSettings(_ pane: SettingsPane? = nil, tab: StatsTab? = nil) {
@@ -236,15 +223,57 @@ final class AppModel {
         SystemSettings.open(.controlCenter)
     }
 
-    /// Control Center's own setting for its battery (see ``ControlCenterBattery``). Reading it is one preferences
-    /// lookup, done when the panel opens rather than watched, as nothing needs it in between.
-    private static func readBuiltInBatteryShown() -> Bool? {
-        let domain = ControlCenterBattery.domain as CFString
-        // Control Center changes it from its own process, so drop what's cached first.
-        CFPreferencesSynchronize(domain, kCFPreferencesCurrentUser, kCFPreferencesCurrentHost)
-        let value = CFPreferencesCopyValue(ControlCenterBattery.key as CFString, domain, kCFPreferencesCurrentUser, kCFPreferencesCurrentHost)
-        return ControlCenterBattery.isShownInMenuBar(flags: value as? Int)
+    // MARK: - Settings actions
+
+    /// Saves the panel's keyboard shortcut and starts listening for it; `nil` removes it.
+    func setPanelShortcut(_ hotkey: Hotkey?) {
+        settings.panelShortcut = hotkey
+        registerPanelShortcut()
     }
+
+    /// Stops listening for the shortcut while a new one is being recorded, so pressing the old one records it rather than opening the panel.
+    func pausePanelShortcut() {
+        GlobalHotkey.shared.register(nil)
+    }
+
+    func registerPanelShortcut() {
+        // An isolated run would take the real app's shortcut away from it.
+        guard !LaunchOptions.isIsolated else { return }
+        isPanelShortcutTaken = !GlobalHotkey.shared.register(settings.panelShortcut)
+    }
+
+    /// Turns Low Power Mode on or off, through the helper once it's allowed, or else after macOS asks for a password.
+    func setLowPowerMode(_ on: Bool) {
+        lowPowerMode.set(on)
+    }
+
+    /// Never give this app a slice again (from its slice's menu, or Settings).
+    func exclude(_ app: AppUsage) {
+        guard let bundleIdentifier = app.bundleIdentifier else { return }
+        settings.exclude(bundleIdentifier: bundleIdentifier)
+        usage.excludedApps = Set(settings.excludedApps)
+    }
+
+    func removeExclusion(_ bundleIdentifier: String) {
+        settings.excludedApps.removeAll { $0 == bundleIdentifier }
+        usage.excludedApps = Set(settings.excludedApps)
+    }
+
+    /// Keeps the hourly history this long from now on.
+    func setHistoryRetention(_ retention: HistoryRetention) {
+        settings.historyRetention = retention
+        // Settings › History can't look further back than what's kept.
+        settings.historyPeriod = settings.historyPeriod.limited(to: retention)
+        history.setRetention(retention.interval)
+    }
+
+    /// Shows or hides iPhones and iPads with the accessories.
+    func setShowsDevices(_ shows: Bool) {
+        settings.showsDevices = shows
+        accessories.includesDevices = shows
+    }
+
+    // MARK: - Estimates
 
     /// Why charging is paused or slow, when the panel can tell. It needs the panel's measurements (the Mac's power
     /// draw and the battery's readings), so it's only known while the panel is open. On battery there's nothing to
@@ -262,6 +291,11 @@ final class AppModel {
 
     /// While charging, how long until the battery reaches its target, and when it gets to where charging slows down.
     var chargeEstimate: ChargeEstimate? { battery.estimate.charge }
+
+    /// The numbers behind the panel's estimates, for the current moment.
+    var estimates: Estimates {
+        Estimates(snapshot: battery.snapshot, systemWatts: usage.systemWatts)
+    }
 
     /// WatchMyBattery's own estimates for a reading from macOS: the forecast on battery, the time to the target while
     /// charging. They start from macOS's own time (`raw`'s), and replace it everywhere a time is shown unless Settings
@@ -319,10 +353,5 @@ final class AppModel {
                 self?.watchEstimateInputs()
             }
         }
-    }
-
-    /// The numbers behind the panel's estimates, for the current moment.
-    var estimates: Estimates {
-        Estimates(snapshot: battery.snapshot, systemWatts: usage.systemWatts)
     }
 }
