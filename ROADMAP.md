@@ -247,6 +247,7 @@ Looked over for macOS 27.3's new privacy settings. See the [changelog](CHANGELOG
 - [x] Every permission gone through: no Accessibility, Full Disk Access or System & App Protection Override
 - [x] Charge Before Meetings removed, and calendar access with it
 - [x] Open at Login takes you to System Settings when macOS is waiting for you to allow it
+- [x] Shared code in one place, and what nothing used any more removed
 
 ## Waiting on a Developer ID
 
