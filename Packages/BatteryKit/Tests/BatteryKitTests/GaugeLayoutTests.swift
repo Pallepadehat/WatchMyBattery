@@ -35,11 +35,6 @@ import Testing
         #expect(layout.fillWidth <= 150)
     }
 
-    @Test func offsetsFollowTheBase() {
-        let layout = GaugeLayout(width: 400, level: 1, shares: [0.1, 0.2], minimumSliceWidth: 10, minimumBaseWidth: 20)
-        #expect(layout.sliceOffsets == [280, 320])
-    }
-
     @Test func neverWiderThanTheBattery() {
         for level in stride(from: 0.0, through: 1.0, by: 0.05) {
             let layout = GaugeLayout(width: 288, level: level, shares: [0.4, 0.3, 0.2, 0.1, 0.05, 0.01])

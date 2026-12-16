@@ -140,7 +140,7 @@ struct NotificationsDeniedRow: View {
     var body: some View {
         if notifier.isDenied {
             LabeledContent {
-                Button("Open…") { notifier.openNotificationSettings() }
+                Button("Open…") { SystemSettings.openNotifications() }
             } label: {
                 Label("Notifications are turned off for WatchMyBattery.", systemImage: "exclamationmark.triangle.fill")
                     .labelStyle(InlineIconLabelStyle(color: .orange))

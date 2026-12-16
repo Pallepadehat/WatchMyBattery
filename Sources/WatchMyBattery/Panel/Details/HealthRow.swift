@@ -45,7 +45,7 @@ struct HealthRow: View {
         var parts: [String] = []
         if health.condition == .normal { parts.append(String(localized: "Normal")) }
         if let capacity = health.maximumCapacity {
-            parts.append(capacity.formatted(.percent.precision(.fractionLength(0))))
+            parts.append(PercentFormat.share(capacity))
         }
         if includingCycles, let cycles = health.cycleCount {
             parts.append(String(localized: "\(cycles) cycles"))

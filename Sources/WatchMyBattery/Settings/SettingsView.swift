@@ -1,4 +1,3 @@
-import BatteryKit
 import SwiftUI
 
 /// The panes of Settings, in the sidebar: Stats first, where everything WatchMyBattery has measured is, then the

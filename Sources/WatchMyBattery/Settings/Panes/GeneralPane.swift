@@ -2,7 +2,6 @@ import AppKit
 import BatteryKit
 import ServiceManagement
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// Settings › General: opening at login, the language, macOS's own battery settings, and the history.
 struct GeneralPane: View {
@@ -191,15 +190,8 @@ private struct HistoryKeepRows: View {
 
     private func export(_ format: HistoryExport.Format) {
         exportFailure = nil
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = HistoryExport.suggestedFileName(format)
-        panel.allowedContentTypes = [format == .json ? .json : .commaSeparatedText]
-        panel.canCreateDirectories = true
-        NSApp.activate()
-        guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
-            try model.history.export(format, sleeps: model.sleep.log).write(to: url, options: .atomic)
-            NSWorkspace.shared.activateFileViewerSelecting([url])
+            try HistoryExporter.export(format, from: model)
         } catch {
             exportFailure = error.localizedDescription
         }

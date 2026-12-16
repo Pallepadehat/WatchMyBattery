@@ -4,15 +4,11 @@ import Foundation
 
 /// How rules read, in Settings and their notifications.
 enum RuleText {
-    static func percent(_ level: Int) -> String {
-        (Double(level) / 100).formatted(.percent.precision(.fractionLength(0)))
-    }
-
     /// "When the battery drops to 20%".
     static func trigger(_ trigger: BatteryRule.Trigger) -> String {
         switch trigger {
-        case .dropsTo(let level): String(localized: "When the battery drops to \(percent(level))")
-        case .chargesTo(let level): String(localized: "When the battery charges to \(percent(level))")
+        case .dropsTo(let level): String(localized: "When the battery drops to \(PercentFormat.level(level))")
+        case .chargesTo(let level): String(localized: "When the battery charges to \(PercentFormat.level(level))")
         case .pluggedIn: String(localized: "When the charger is connected")
         case .unplugged: String(localized: "When the charger is disconnected")
         }
@@ -43,12 +39,12 @@ enum RuleText {
         case .lowPowerMode(true): String(localized: "Turn on Low Power Mode")
         case .lowPowerMode(false): String(localized: "Turn off Low Power Mode")
         case .quitApps(let apps) where apps.isEmpty: String(localized: "Quit apps")
-        case .quitApps(let apps): String(localized: "Quit \(apps.map(appName).formatted(.list(type: .and)))")
+        case .quitApps(let apps): String(localized: "Quit \(apps.map(InstalledApp.name(of:)).formatted(.list(type: .and)))")
         case .runShortcut(let name) where name.isEmpty: String(localized: "Run a shortcut")
         case .runShortcut(let name): String(localized: "Run “\(name)”")
         case .notify: String(localized: "Send a notification")
         case .chargeLimit(let level) where level >= 100: String(localized: "Turn off the charge limit")
-        case .chargeLimit(let level): String(localized: "Limit charging to \(percent(level))")
+        case .chargeLimit(let level): String(localized: "Limit charging to \(PercentFormat.level(level))")
         }
     }
 
@@ -65,16 +61,10 @@ enum RuleText {
     /// "Battery at 20%", "Charger connected": the notification a rule sends.
     static func notificationTitle(for trigger: BatteryRule.Trigger) -> String {
         switch trigger {
-        case .dropsTo(let level), .chargesTo(let level): String(localized: "Battery at \(percent(level))")
+        case .dropsTo(let level), .chargesTo(let level): String(localized: "Battery at \(PercentFormat.level(level))")
         case .pluggedIn: String(localized: "Charger connected")
         case .unplugged: String(localized: "Charger disconnected")
         }
-    }
-
-    /// An app's name from its bundle identifier, as Finder shows it; the identifier when it isn't installed.
-    static func appName(_ bundleIdentifier: String) -> String {
-        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier) else { return bundleIdentifier }
-        return FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")
     }
 }
 
@@ -99,11 +89,11 @@ enum WeeklySummaryText {
 
     /// "Used 150% of the battery, 20% more than the week before."
     static func used(_ summary: WeeklySummary) -> String {
-        let used = (Double(summary.totals.drained) / 100).formatted(.percent.precision(.fractionLength(0)))
+        let used = PercentFormat.level(summary.totals.drained)
         guard let change = summary.drainedChange, abs(change) >= 0.05 else {
             return String(localized: "Used \(used) of the battery.")
         }
-        let amount = abs(change).formatted(.percent.precision(.fractionLength(0)))
+        let amount = PercentFormat.share(abs(change))
         return change > 0
             ? String(localized: "Used \(used) of the battery, \(amount) more than the week before.")
             : String(localized: "Used \(used) of the battery, \(amount) less than the week before.")
@@ -115,14 +105,7 @@ enum WeeklySummaryText {
         if rise.ratio >= 1.95 {
             return String(localized: "\(rise.app.name) used \(Int(rise.ratio.rounded())) times as much as the week before.")
         }
-        let more = (rise.ratio - 1).formatted(.percent.precision(.fractionLength(0)))
+        let more = PercentFormat.share(rise.ratio - 1)
         return String(localized: "\(rise.app.name) used \(more) more than the week before.")
-    }
-
-    /// "+20%" or "−15%", for a change beside a number; `nil` when it's too small to mention.
-    static func change(_ value: Double?) -> String? {
-        guard let value, abs(value) >= 0.05 else { return nil }
-        let amount = abs(value).formatted(.percent.precision(.fractionLength(0)))
-        return value > 0 ? "+" + amount : "\u{2212}" + amount
     }
 }

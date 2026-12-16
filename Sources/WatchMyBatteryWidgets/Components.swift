@@ -27,10 +27,6 @@ enum WidgetColors {
 }
 
 enum WidgetText {
-    static func percent(_ level: Int) -> String {
-        (Double(level) / 100).formatted(.percent.precision(.fractionLength(0)))
-    }
-
     /// "4:35 left", "1:05 to full", "Charged", "Not Charging".
     static func status(_ battery: WidgetState.Battery) -> String {
         if battery.isPluggedIn {
@@ -38,7 +34,7 @@ enum WidgetText {
                 return battery.timeRemaining.map { String(localized: "\(TimeFormat.clock($0)) to full") } ?? String(localized: "Charging")
             }
             if battery.chargeTarget < 100, battery.percentage >= battery.chargeTarget - 2 {
-                return String(localized: "Held at \(percent(battery.chargeTarget))")
+                return String(localized: "Held at \(PercentFormat.level(battery.chargeTarget))")
             }
             return battery.percentage >= battery.chargeTarget ? String(localized: "Charged") : String(localized: "Not Charging")
         }
@@ -47,7 +43,7 @@ enum WidgetText {
 
     /// "20% around 16:40": when the battery should run low.
     static func reachesLow(at date: Date) -> String {
-        String(localized: "\(percent(WidgetColors.lowLevel)) around \(time(date))")
+        String(localized: "\(PercentFormat.level(WidgetColors.lowLevel)) around \(time(date))")
     }
 
     /// "16:40", or "Tue 08:10" past today.
@@ -89,7 +85,7 @@ struct LevelRing: View {
                                 .font(.system(size: 9, weight: .bold))
                                 .foregroundStyle(color)
                         }
-                        Text(WidgetText.percent(level))
+                        Text(PercentFormat.level(level))
                             .font(.system(size: symbol == nil ? 22 : 12, weight: .semibold, design: .rounded))
                             .monospacedDigit()
                             .lineLimit(1)
@@ -116,9 +112,9 @@ struct AppRow: View {
 
     /// "6%", "<1%".
     static func used(_ app: WidgetState.App) -> String {
-        guard let points = app.points else { return app.share.formatted(.percent.precision(.fractionLength(0))) }
-        guard points >= 0.5 else { return "<" + (0.01).formatted(.percent.precision(.fractionLength(0))) }
-        return (points / 100).formatted(.percent.precision(.fractionLength(0)))
+        guard let points = app.points else { return PercentFormat.share(app.share) }
+        guard points >= 0.5 else { return "<" + PercentFormat.share(0.01) }
+        return PercentFormat.share(points / 100)
     }
 
     var body: some View {
@@ -206,7 +202,7 @@ struct LevelHistoryChart: View {
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(.quaternary)
                 AxisValueLabel {
                     if let level = value.as(Int.self) {
-                        Text(WidgetText.percent(level)).font(.system(size: 8)).foregroundStyle(.secondary)
+                        Text(PercentFormat.level(level)).font(.system(size: 8)).foregroundStyle(.secondary)
                     }
                 }
             }

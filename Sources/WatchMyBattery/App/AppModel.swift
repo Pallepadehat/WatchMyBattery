@@ -289,9 +289,6 @@ final class AppModel {
     /// Shortcuts. Worked out whenever the battery, the history or the open apps change (see ``estimate(for:at:)``).
     var forecast: BatteryForecast? { battery.estimate.forecast }
 
-    /// While charging, how long until the battery reaches its target, and when it gets to where charging slows down.
-    var chargeEstimate: ChargeEstimate? { battery.estimate.charge }
-
     /// The numbers behind the panel's estimates, for the current moment.
     var estimates: Estimates {
         Estimates(snapshot: battery.snapshot, systemWatts: usage.systemWatts)

@@ -23,7 +23,6 @@ public struct DischargeDepth: Sendable, Equatable {
         public var parts: [Int] = []
 
         public var total: Int { parts.reduce(0, +) }
-        public var isComplete: Bool { total >= 100 }
     }
 
     static let bucketSize = 10

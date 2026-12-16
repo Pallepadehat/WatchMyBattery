@@ -61,7 +61,7 @@ struct AverageDayRow: View {
     }
 
     private var details: String {
-        let used = (average.used / 100).formatted(.percent.precision(.fractionLength(0)))
+        let used = PercentFormat.share(average.used / 100)
         return String(localized: "\(TimeFormat.clock(average.batteryTime)) on battery · \(used) used")
     }
 }
@@ -87,7 +87,7 @@ struct SinceUnpluggedRow: View {
         var parts = [TimeFormat.clock(stretch.duration)]
         if let perHour = stretch.perHour {
             // Whole percents: the battery only reports whole percents, so anything finer would be made up.
-            let rate = (max(perHour, 1) / 100).formatted(.percent.precision(.fractionLength(0)))
+            let rate = PercentFormat.share(max(perHour, 1) / 100)
             parts.append(String(localized: "\(rate) an hour"))
         }
         return parts.joined(separator: " · ")
@@ -118,7 +118,7 @@ struct ForecastRow: View {
     }
 
     private func details(includingEmpty: Bool) -> String {
-        let low = (Double(forecast.lowLevel) / 100).formatted(.percent.precision(.fractionLength(0)))
+        let low = PercentFormat.level(forecast.lowLevel)
         var parts: [String] = []
         if let reachesLow = forecast.reachesLow {
             parts.append(String(localized: "\(low) around \(Self.time(reachesLow))"))

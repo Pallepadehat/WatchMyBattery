@@ -1,6 +1,5 @@
 import AppKit
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// Settings › Panel: what the panel shows, and the apps it leaves out.
 struct PanelPane: View {
@@ -115,19 +114,11 @@ private struct HiddenAppsRow: View {
     }
 
     private func add() {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.application]
-        panel.allowsMultipleSelection = true
-        panel.directoryURL = URL(fileURLWithPath: "/Applications")
-        panel.prompt = String(localized: "Hide")
-        panel.message = String(localized: "Choose apps that should never get a slice of the battery.")
-        guard panel.runModal() == .OK else { return }
+        let chosen = InstalledApp.choose(
+            prompt: String(localized: "Hide"), message: String(localized: "Choose apps that should never get a slice of the battery."))
+        guard !chosen.isEmpty else { return }
         withAnimation(.snappy) {
-            for url in panel.urls {
-                if let bundleIdentifier = Bundle(url: url)?.bundleIdentifier {
-                    model.settings.exclude(bundleIdentifier: bundleIdentifier)
-                }
-            }
+            for bundleIdentifier in chosen { model.settings.exclude(bundleIdentifier: bundleIdentifier) }
             model.usage.excludedApps = Set(model.settings.excludedApps)
         }
     }
@@ -138,10 +129,9 @@ private struct HiddenAppItem: View {
     let remove: () -> Void
 
     var body: some View {
-        let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier)
         HStack(spacing: 8) {
-            if let url {
-                Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+            if let icon = InstalledApp.icon(of: bundleIdentifier) {
+                Image(nsImage: icon)
                     .resizable()
                     .frame(width: 20, height: 20)
             } else {
@@ -149,7 +139,7 @@ private struct HiddenAppItem: View {
                     .frame(width: 20, height: 20)
                     .foregroundStyle(.secondary)
             }
-            Text(url.map { FileManager.default.displayName(atPath: $0.path).replacingOccurrences(of: ".app", with: "") } ?? bundleIdentifier)
+            Text(InstalledApp.name(of: bundleIdentifier))
                 .lineLimit(1)
             Spacer()
             Button(action: remove) {

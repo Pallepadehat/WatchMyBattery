@@ -40,13 +40,6 @@ public struct StressReport: Sendable, Equatable {
             full += each * Double(hour.pluggedIn.holdingFull)
             heldBelowFull += each * Double(hour.pluggedIn.holding - hour.pluggedIn.holdingFull)
         }
-
-        mutating func merge(_ other: Period) {
-            full += other.full
-            warm += other.warm
-            heldBelowFull += other.heldBelowFull
-            covered += other.covered
-        }
     }
 
     /// How hard on the battery, from the time full and warm in a typical day.

@@ -33,12 +33,7 @@ final class SleepMonitor {
     }
 
     /// `~/Library/Application Support/WatchMyBattery/Sleep.json`, or in the folder of an isolated run.
-    nonisolated static var defaultFileURL: URL? {
-        let folder =
-            LaunchOptions.isolatedFolder
-            ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appending(path: "WatchMyBattery")
-        return folder?.appending(path: "Sleep.json")
-    }
+    nonisolated static var defaultFileURL: URL? { LaunchOptions.supportFolder?.appending(path: "Sleep.json") }
 
     func start(model: AppModel) {
         self.model = model

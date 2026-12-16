@@ -134,7 +134,7 @@ extension Accessory.Part {
 
     /// For VoiceOver and notifications: "Left 80%", or just "80%".
     var spokenDescription: String {
-        let level = level.formatted(.percent.precision(.fractionLength(0)))
+        let level = PercentFormat.share(level)
         let charging = isCharging ? String(localized: ", charging") : ""
         switch role {
         case .left: return String(localized: "Left \(level)") + charging

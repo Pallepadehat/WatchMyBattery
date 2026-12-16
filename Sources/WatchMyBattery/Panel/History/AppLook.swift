@@ -27,9 +27,7 @@ enum AppLook {
     /// The app's own icon; for a part of macOS, a program that isn't an app, or an app that's since gone, the same
     /// icon the panel gives it; `nil` when there's none to find.
     @MainActor private static func icon(for app: BatteryHistory.AppIdentity) -> NSImage? {
-        if let bundleIdentifier = app.bundleIdentifier, let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier) {
-            return NSWorkspace.shared.icon(forFile: url.path)
-        }
+        if let icon = app.bundleIdentifier.flatMap(InstalledApp.icon(of:)) { return icon }
         if let service = MacOSServices.all.first(where: { $0.name == app.name }) {
             return service.icon
         }

@@ -15,11 +15,13 @@ Asks for less. macOS 27.3 is stricter about apps that control others or read all
 ### Changed
 
 - 🔒 **Ready for macOS 27.3**: no Accessibility, no Full Disk Access and no System & App Protection Override, so its new prompts never show for WatchMyBattery. What macOS may ask you about, and when, is in the README under [Permissions](https://github.com/Pallepadehat/WatchMyBattery#permissions).
+- 🧹 A deep clean of the code: what was written several times is now in one place, and what nothing used any more is gone, some 40 old translations included.
 
 ### Fixed
 
 - **Open at Login** switched itself straight back off if you had turned WatchMyBattery off in System Settings › Login Items. It now opens that page, and turns on as soon as you allow it there.
 - The welcome tour and What's New notice when you allow notifications in System Settings, without being opened again.
+- **What's keeping the Mac awake** names Homebrew tools on Intel Macs, instead of taking them for a part of macOS.
 
 ## [0.7.0] - 2026-12-15
 

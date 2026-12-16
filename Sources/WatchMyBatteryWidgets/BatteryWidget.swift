@@ -67,7 +67,7 @@ struct SmallBattery: View {
     private var detail: String {
         if !battery.isPluggedIn, let low = entry.reachesLow { return WidgetText.reachesLow(at: low) }
         if battery.isLowPowerModeOn { return String(localized: "Low Power Mode") }
-        if let used = entry.state?.usedToday, used > 0 { return String(localized: "\(WidgetText.percent(used)) used today") }
+        if let used = entry.state?.usedToday, used > 0 { return String(localized: "\(PercentFormat.level(used)) used today") }
         return battery.isPluggedIn ? String(localized: "Plugged in") : String(localized: "On battery")
     }
 }
@@ -173,7 +173,7 @@ struct LargeBattery: View {
             lines.append(WidgetText.reachesLow(at: low))
         }
         if let used = entry.state?.usedToday, used > 0 {
-            lines.append(String(localized: "\(WidgetText.percent(used)) used today"))
+            lines.append(String(localized: "\(PercentFormat.level(used)) used today"))
         }
         return lines
     }

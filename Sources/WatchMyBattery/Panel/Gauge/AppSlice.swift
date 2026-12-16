@@ -4,8 +4,6 @@ import SwiftUI
 /// One app's slice: its colour, its icon, and the drag that quits it.
 struct AppSlice: View {
     let app: AppUsage
-    /// Its width, for whether a program's name fits in it.
-    let width: CGFloat
     let costDescription: String
     let isDragged: Bool
     let isKeyboardFocused: Bool

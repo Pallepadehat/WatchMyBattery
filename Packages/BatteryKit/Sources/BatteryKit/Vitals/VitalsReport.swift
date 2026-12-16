@@ -34,14 +34,6 @@ public struct ChargeTime: Sendable, Equatable {
         charging += each * Double(max(plugged.readings - plugged.holding, 0))
         limitReached += plugged.limitReached
     }
-
-    mutating func merge(_ other: ChargeTime) {
-        onBattery += other.onBattery
-        charging += other.charging
-        holding += other.holding
-        full += other.full
-        limitReached += other.limitReached
-    }
 }
 
 /// ``BatteryVitals`` over a stretch of time, for charts: each hour, day or week, and the whole.
@@ -69,7 +61,6 @@ public struct VitalsReport: Sendable, Equatable {
         }
 
         public var id: Date { start }
-        public var interval: DateInterval { DateInterval(start: start, end: max(start, end)) }
         public var isEmpty: Bool { stats.isEmpty }
 
         mutating func add(_ hour: BatteryVitals.Hour, filter: VitalsFilter) {

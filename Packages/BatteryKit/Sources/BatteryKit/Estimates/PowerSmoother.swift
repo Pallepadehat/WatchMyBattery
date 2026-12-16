@@ -33,14 +33,6 @@ public struct PowerSmoother<Key: Hashable & Sendable>: Sendable {
         }
         values = next
     }
-
-    public mutating func removeValue(forKey key: Key) {
-        values[key] = nil
-    }
-
-    public mutating func reset() {
-        values = [:]
-    }
 }
 
 /// Smooths a single reading, like the system's total power draw.

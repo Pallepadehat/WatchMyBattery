@@ -168,7 +168,7 @@ private struct DeviceRing: View {
                             .font(.system(size: diameter * 0.13, weight: .bold))
                             .foregroundStyle(color)
                     }
-                    Text(WidgetText.percent(device.level))
+                    Text(PercentFormat.level(device.level))
                         .font(.system(size: diameter * 0.19, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                         .lineLimit(1)
@@ -180,7 +180,7 @@ private struct DeviceRing: View {
         .padding(lineWidth / 2)
         .frame(width: diameter, height: diameter)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(device.name), \(WidgetText.percent(device.level))")
+        .accessibilityLabel("\(device.name), \(PercentFormat.level(device.level))")
     }
 }
 

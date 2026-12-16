@@ -1,4 +1,3 @@
-import BatteryKit
 import SwiftUI
 
 /// The welcome tour: what WatchMyBattery does, then a step for each set of choices, the menu bar, how it moves, the

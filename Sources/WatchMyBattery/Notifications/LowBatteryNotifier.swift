@@ -59,13 +59,6 @@ final class LowBatteryNotifier: NSObject, UNUserNotificationCenterDelegate {
         isDenied = status == .denied
     }
 
-    func openNotificationSettings() {
-        let id = Bundle.main.bundleIdentifier ?? ""
-        if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(id)") {
-            NSWorkspace.shared.open(url)
-        }
-    }
-
     // MARK: - Watching the battery
 
     private func observe() {
@@ -88,7 +81,7 @@ final class LowBatteryNotifier: NSObject, UNUserNotificationCenterDelegate {
         let app = await model.usage.hungriestApp()
 
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "Battery at \(snapshot.level.formatted(.percent.precision(.fractionLength(0))))")
+        content.title = String(localized: "Battery at \(PercentFormat.share(snapshot.level))")
         let timeLeft = snapshot.timeRemaining.map { String(localized: "About \(TimeFormat.clock($0)) left.") }
         var actions: [UNNotificationAction] = []
         if let app {
@@ -139,7 +132,7 @@ final class LowBatteryNotifier: NSObject, UNUserNotificationCenterDelegate {
     /// "Charged to 80%: unplug now to keep the battery healthy", or "Fully charged".
     private func notifyCharged(level: Int) async {
         let content = UNMutableNotificationContent()
-        let percent = (Double(level) / 100).formatted(.percent.precision(.fractionLength(0)))
+        let percent = PercentFormat.level(level)
         if level >= 100 {
             content.title = String(localized: "Fully charged")
             content.body = String(localized: "You can unplug your Mac.")
@@ -163,7 +156,7 @@ final class LowBatteryNotifier: NSObject, UNUserNotificationCenterDelegate {
     func notifySleepDrain(_ session: SleepSession, typical: Double?) async {
         guard let used = session.used else { return }
         let content = UNMutableNotificationContent()
-        let percent = (Double(used) / 100).formatted(.percent.precision(.fractionLength(0)))
+        let percent = PercentFormat.level(used)
         content.title = String(localized: "Your Mac used \(percent) while asleep")
         let hours = DurationText.spoken(session.duration)
         if let typical, let rate = session.perHour, rate > typical * 2 {
@@ -213,7 +206,7 @@ final class LowBatteryNotifier: NSObject, UNUserNotificationCenterDelegate {
     private func notify(_ accessory: Accessory) async {
         guard let level = accessory.lowestLevel else { return }
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "\(accessory.name) at \((Double(level) / 100).formatted(.percent.precision(.fractionLength(0))))")
+        content.title = String(localized: "\(accessory.name) at \(PercentFormat.level(level))")
         switch accessory.kind {
         case .earbuds:
             let earbuds = accessory.parts.filter(\.role.isEarbud).map(\.spokenDescription).joined(separator: ", ")

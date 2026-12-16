@@ -77,9 +77,6 @@ public struct BatterySnapshot: Sendable, Equatable {
     /// Charging (or holding its charge) short of full, on purpose.
     public var hasChargeLimit: Bool { isPluggedIn && chargeTarget < 100 }
 
-    /// How full it is, as a share of its target, 0–1.
-    public var progressToTarget: Double { min(Double(percentage) / Double(chargeTarget), 1) }
-
     /// Reached its target, so it holds there rather than charging on.
     public var isAtTarget: Bool { percentage >= chargeTarget }
 

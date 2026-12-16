@@ -2,7 +2,6 @@ import AppKit
 import BatteryKit
 import Charts
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// Stats › Health's list: the readings right now, then a row for each sign with its page behind it.
 struct VitalsOverview: View {
@@ -206,15 +205,8 @@ private struct VitalsExportRow: View {
 
     private func export() {
         failure = nil
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = HistoryExport.suggestedFileName(.vitalsCSV)
-        panel.allowedContentTypes = [.commaSeparatedText]
-        panel.canCreateDirectories = true
-        NSApp.activate()
-        guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
-            try model.history.export(.vitalsCSV, sleeps: model.sleep.log).write(to: url, options: .atomic)
-            NSWorkspace.shared.activateFileViewerSelecting([url])
+            try HistoryExporter.export(.vitalsCSV, from: model)
         } catch {
             failure = error.localizedDescription
         }
