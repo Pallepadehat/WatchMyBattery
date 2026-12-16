@@ -161,11 +161,16 @@ public enum ForecastModel {
         ) { hour, weekend in usual.band(hour: hour, weekend: weekend)?.low ?? usual.overall?.low ?? likelyPace }
 
         let horizonEnd = now.addingTimeInterval(BatteryForecast.horizon)
-        let within = { (date: Date?) in date.flatMap { $0 <= horizonEnd ? MeetingCheck.roundedDown($0) : nil } }
+        let within = { (date: Date?) in date.flatMap { $0 <= horizonEnd ? roundedDown($0) : nil } }
         return BatteryForecast(
             points: likely.points, reachesLow: within(likely.reachesLow), runsOut: within(likely.runsOut), lowLevel: lowLevel, basis: basis,
             timeLeft: .init(likely: likely.timeLeft(from: now), shortest: fast.timeLeft(from: now), longest: slow.timeLeft(from: now)),
             session: session)
+    }
+
+    /// To the five minutes before, so a time doesn't promise more than it knows.
+    private static func roundedDown(_ date: Date, to step: TimeInterval = 5 * 60) -> Date {
+        Date(timeIntervalSinceReferenceDate: (date.timeIntervalSinceReferenceDate / step).rounded(.down) * step)
     }
 
     // MARK: - Running the level down

@@ -56,10 +56,10 @@ struct PanelPane: View {
             Section {
                 Toggle(isOn: $settings.showsInsights) {
                     SettingLabel("Insights", symbol: "lightbulb.fill", color: .yellow) {
-                        Text("A line in the panel when the battery won't last through a meeting, the Mac uses more power than usual, or a new app uses a lot.")
+                        Text("A line in the panel when the Mac uses more power than usual, or a new app uses a lot.")
                     }
                 }
-                .disabled(!settings.recordsHistory && !settings.warnsBeforeMeetings)
+                .disabled(!settings.recordsHistory)
                 Toggle(isOn: $settings.showsForecast) {
                     SettingLabel("Forecast", symbol: "chart.line.downtrend.xyaxis", color: .teal) {
                         Text("On battery, the last 24 hours' chart goes on past now with where the level is headed, and when it should reach 20%.")

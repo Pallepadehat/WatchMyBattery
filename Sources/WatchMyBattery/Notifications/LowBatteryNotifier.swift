@@ -29,8 +29,6 @@ final class LowBatteryNotifier: NSObject, UNUserNotificationCenterDelegate {
     @ObservationIgnored private var categories: [String: UNNotificationCategory] = [:]
 
     private static let categoryID = "lowBattery"
-    private static let meetingCategoryID = "meeting"
-    private static let meetingID = "meeting"
     private static let quitActionID = "quit"
     private static let lowPowerModeActionID = "lowPowerMode"
     private static let accessoriesNotifiedKey = "accessoriesNotifiedLow"
@@ -291,28 +289,6 @@ final class LowBatteryNotifier: NSObject, UNUserNotificationCenterDelegate {
     }
 
     // MARK: - Insights
-
-    /// "Charge before your 14:00 meeting". One at a time: a later warning replaces the one before.
-    func notifyMeeting(_ warning: MeetingWarning, offersLowPowerMode: Bool) async {
-        let content = UNMutableNotificationContent()
-        content.title = InsightText.meetingTitle(warning)
-        content.body = InsightText.meetingDetail(warning)
-        if offersLowPowerMode {
-            register(
-                UNNotificationCategory(
-                    identifier: Self.meetingCategoryID,
-                    actions: [UNNotificationAction(identifier: Self.lowPowerModeActionID, title: String(localized: "Turn On Low Power Mode"))],
-                    intentIdentifiers: []))
-            content.categoryIdentifier = Self.meetingCategoryID
-        }
-        content.sound = .default
-        await send(UNNotificationRequest(identifier: Self.meetingID, content: content, trigger: nil), kind: "meeting")
-    }
-
-    /// Plugged in: the meeting warning has done its job, so it leaves Notification Center.
-    func removeMeetingNotification() {
-        center.removeDeliveredNotifications(withIdentifiers: [Self.meetingID])
-    }
 
     /// "Using more power than usual", with a button that quits the app behind it while it's running.
     func notifyUnusualDrain(_ drain: UnusualDrain, cause running: NSRunningApplication?) async {

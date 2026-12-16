@@ -212,7 +212,7 @@ struct NotificationsStep: View {
                     .font(.caption)
             }
         }
-        .task { await model.notifier.refreshAuthorization() }
+        .onAppearAndReturn { Task { await model.notifier.refreshAuthorization() } }
     }
 
     private static func percent(_ level: Int) -> String {
@@ -242,7 +242,7 @@ struct FinishingStep: View {
                 }
             }
         }
-        .onAppear {
+        .onAppearAndReturn {
             model.launchAtLogin.refresh()
             model.refreshBuiltInBatteryShown()
         }

@@ -34,7 +34,7 @@ struct WhatsNewView: View {
         .frame(width: Self.width)
         .overlay(alignment: .topLeading) { closeButton }
         .modifier(OnboardingWindowBackground(cornerRadius: 30))
-        .task { await model.notifier.refreshAuthorization() }
+        .onAppearAndReturn { Task { await model.notifier.refreshAuthorization() } }
     }
 
     private var header: some View {

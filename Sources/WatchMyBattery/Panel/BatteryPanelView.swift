@@ -313,11 +313,8 @@ struct BatteryPanelView: View {
         }
 
         if model.settings.showsInsights, InsightCards.hasAny(model.insights) {
-            InsightCards(
-                insights: model.insights, snapshot: snapshot,
-                turnOnLowPowerMode: model.lowPowerMode.isSupported ? { setLowPowerMode(true) } : nil
-            )
-            .modifier(PanelCardPlacement())
+            InsightCards(insights: model.insights)
+                .modifier(PanelCardPlacement())
         }
 
         if let refusal = model.usage.refusal {
