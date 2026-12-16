@@ -48,10 +48,9 @@ final class LowPowerMode {
     /// Checks once whether `pmset` knows about Low Power Mode on this Mac, and where the helper stands.
     func checkSupport() {
         refreshHelperState()
-        Task.detached {
-            let output = (try? Self.run("/usr/bin/pmset", ["-g"]))?.output ?? ""
-            let supported = output.contains("lowpowermode")
-            await MainActor.run { self.isSupported = supported }
+        Task {
+            let output = try? await CommandLineTool.run("/usr/bin/pmset", ["-g"])
+            isSupported = output?.text.contains("lowpowermode") == true
         }
     }
 
@@ -171,37 +170,22 @@ final class LowPowerMode {
             : String(localized: "WatchMyBattery wants to turn off Low Power Mode.")
         let script =
             "do shell script \"/usr/bin/pmset -a lowpowermode \(on ? 1 : 0)\" with prompt \(Self.appleScriptString(prompt)) with administrator privileges"
-        Task.detached {
+        Task {
             var failure: String?
             do {
-                let result = try Self.run("/usr/bin/osascript", ["-e", script])
+                let result = try await CommandLineTool.run("/usr/bin/osascript", ["-e", script])
                 // -128 is "User canceled", which needs no message.
-                if result.status != 0, !result.output.contains("-128") { failure = result.output }
+                if result.status != 0, !result.text.contains("-128") { failure = result.text }
             } catch {
                 failure = error.localizedDescription
             }
-            await MainActor.run {
-                if let failure { Logger.app.error("Couldn't change Low Power Mode: \(failure, privacy: .public)") }
-                self.isChanging = false
-            }
+            if let failure { Logger.app.error("Couldn't change Low Power Mode: \(failure, privacy: .public)") }
+            isChanging = false
         }
     }
 
-    private nonisolated static func run(_ path: String, _ arguments: [String]) throws -> (status: Int32, output: String) {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: path)
-        process.arguments = arguments
-        let pipe = Pipe()
-        process.standardOutput = pipe
-        process.standardError = pipe
-        try process.run()
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        return (process.terminationStatus, String(decoding: data, as: UTF8.self))
-    }
-
     /// `text` as an AppleScript string literal.
-    private nonisolated static func appleScriptString(_ text: String) -> String {
+    private static func appleScriptString(_ text: String) -> String {
         "\"" + text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
     }
 }

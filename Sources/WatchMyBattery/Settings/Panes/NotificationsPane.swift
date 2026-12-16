@@ -207,13 +207,13 @@ private struct ChargedNotificationRows: View {
         if settings.notifiesWhenCharged {
             Picker("Notify At", selection: $settings.chargedLevel) {
                 ForEach(AppSettings.chargedLevelChoices, id: \.self) { level in
-                    Text(ChargingPane.percent(level)).tag(level)
+                    Text(PercentFormat.level(level)).tag(level)
                 }
             }
             .indentedUnderSetting()
             // A charge limit below it stops the battery first: the notification comes at the limit instead.
             if let limit = model.battery.chargeLimit, limit < settings.chargedLevel {
-                Label("Your charge limit stops charging at \(ChargingPane.percent(limit)), so the notification comes then.", systemImage: "info.circle")
+                Label("Your charge limit stops charging at \(PercentFormat.level(limit)), so the notification comes then.", systemImage: "info.circle")
                     .labelStyle(InlineIconLabelStyle(color: .secondary))
                     .font(.caption)
                     .foregroundStyle(.secondary)

@@ -59,7 +59,7 @@ struct TimeRow: View {
     private var title: LocalizedStringKey {
         if let focusedApp, isPreviewingQuit { return "Without \(focusedApp.name)" }
         guard snapshot.chargeState == .charging else { return "Time left" }
-        return snapshot.hasChargeLimit ? "Until \(PanelFormat.percent(snapshot.chargeTarget))" : "Until full"
+        return snapshot.hasChargeLimit ? "Until \(PercentFormat.level(snapshot.chargeTarget))" : "Until full"
     }
 
     /// The range, while it isn't sure and nothing's being previewed.
@@ -78,7 +78,7 @@ struct TimeRow: View {
     private var detail: String? {
         guard estimate.replacesTime, snapshot.chargeState == .charging, let charge = estimate.charge else { return nil }
         if let slows = charge.slowsAt {
-            return String(localized: "\(PanelFormat.percent(slows.level)) in \(TimeFormat.compact(slows.time)) ·")
+            return String(localized: "\(PercentFormat.level(slows.level)) in \(TimeFormat.compact(slows.time)) ·")
         }
         guard charge.toTarget >= 15 * 60 else { return nil }
         return String(localized: "at \(Self.clockTime(after: charge.toTarget)) ·")
@@ -117,7 +117,7 @@ struct TimeRow: View {
         let opening: Text
         if let slows = charge.slowsAt {
             opening = Text(
-                "About \(TimeFormat.compact(slows.time)) to \(PanelFormat.percent(slows.level)), where charging slows down, then \(TimeFormat.compact(charge.toTarget - slows.time)) more. \(there)"
+                "About \(TimeFormat.compact(slows.time)) to \(PercentFormat.level(slows.level)), where charging slows down, then \(TimeFormat.compact(charge.toTarget - slows.time)) more. \(there)"
             )
         } else {
             opening = there
@@ -138,7 +138,7 @@ struct TimeRow: View {
         guard let time = snapshot.timeRemaining else { return Text("Calculating") }
         if let gained, isPreviewingQuit { return Text("\(Self.spoken(time)), \(Self.spoken(gained)) more") }
         if let slows = estimate.charge?.slowsAt, snapshot.chargeState == .charging, estimate.replacesTime {
-            return Text("\(Self.spoken(time)). \(PanelFormat.percent(slows.level)) in \(Self.spoken(slows.time))")
+            return Text("\(Self.spoken(time)). \(PercentFormat.level(slows.level)) in \(Self.spoken(slows.time))")
         }
         return Text(Self.spoken(time))
     }

@@ -151,7 +151,7 @@ struct ChargingStats: View {
                     symbol: "checkmark.shield.fill", color: .teal,
                     title: String(localized: "Spared \(HistoryText.duration(time.holding)) at full"),
                     detail: limit.isLimited
-                        ? String(localized: "Your \(ChargingPane.percent(limit.limit)) charge limit held the battery below full while it was plugged in.")
+                        ? String(localized: "Your \(PercentFormat.level(limit.limit)) charge limit held the battery below full while it was plugged in.")
                         : String(localized: "Optimized Battery Charging held the battery below full while it was plugged in.")))
         }
         if let held = time.heldPerArrival, held >= Notable.pluggedInAfter, time.limitReached >= 2 {
@@ -244,7 +244,7 @@ private struct ChargeLimitStatusRow: View {
                 if !limit.isSupported {
                     Text("Optimized Battery Charging is in System Settings › Battery.")
                 } else if limit.isLimited {
-                    Text("Charging stops at \(ChargingPane.percent(limit.limit)) while plugged in.")
+                    Text("Charging stops at \(PercentFormat.level(limit.limit)) while plugged in.")
                 } else {
                     Text("Off: it charges all the way.")
                 }

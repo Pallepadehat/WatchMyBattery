@@ -144,8 +144,6 @@ public struct LongevityLog: Codable, Sendable, Equatable {
         lastSample = nil
     }
 
-    public func day(at day: Date) -> Day? { days.last { $0.day == day } }
-
     private mutating func closeDischarge(at date: Date) {
         guard let current = open else { return }
         open = nil
@@ -183,14 +181,10 @@ public struct LongevityLog: Codable, Sendable, Equatable {
 
     /// Reads a log saved with ``save(to:)``; an empty one when there's none, or it can't be read.
     public static func load(from url: URL) -> LongevityLog {
-        guard let data = try? Data(contentsOf: url), let log = try? JSONDecoder().decode(LongevityLog.self, from: data) else {
-            return LongevityLog()
-        }
-        return log
+        JSONFile.load(from: url) ?? LongevityLog()
     }
 
     public func save(to url: URL) throws {
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(self).write(to: url, options: .atomic)
+        try JSONFile.save(self, to: url)
     }
 }

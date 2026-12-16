@@ -82,7 +82,7 @@
             let apps = sampleApps.enumerated().map { index, sample in
                 let icon = NSWorkspace.shared.icon(forFile: sample.path)
                 return AppUsage(
-                    id: pid_t(1000 + index), name: FileManager.default.displayName(atPath: sample.path).replacingOccurrences(of: ".app", with: ""),
+                    id: pid_t(1000 + index), name: InstalledApp.name(atPath: sample.path),
                     bundleIdentifier: nil, icon: icon, tint: IconTint.color(of: icon), watts: sample.watts)
             }
             for (name, snapshot) in panelStates {
@@ -315,7 +315,7 @@
 
             let identities = paths.map { path in
                 BatteryHistory.AppIdentity(
-                    name: FileManager.default.displayName(atPath: path).replacingOccurrences(of: ".app", with: ""),
+                    name: InstalledApp.name(atPath: path),
                     bundleIdentifier: Bundle(path: path)?.bundleIdentifier)
             }
             let watts = [3.1, 1.7, 0.9, 0.4, 0.2]

@@ -18,15 +18,6 @@ public struct GaugeLayout: Equatable, Sendable {
 
     public var fillWidth: CGFloat { baseWidth + sliceWidths.reduce(0, +) }
 
-    /// The left edge of each slice.
-    public var sliceOffsets: [CGFloat] {
-        var offset = baseWidth
-        return sliceWidths.map { width in
-            defer { offset += width }
-            return offset
-        }
-    }
-
     /// - Parameter labelWidth: room kept free for the time label, in the fill
     ///   or in the empty part after it; slices that would take it are left out.
     public init(

@@ -1,3 +1,4 @@
+import BatteryKit
 import SwiftUI
 
 /// One figure in a ``MetricRow``.
@@ -106,7 +107,7 @@ enum ChangeText {
     static func fraction(_ value: Double?, higherIsWorse: Bool?) -> Text? {
         guard let value else { return nil }
         guard abs(value) >= 0.05 else { return Text("Same").foregroundStyle(.secondary) }
-        let amount = abs(value).formatted(.percent.precision(.fractionLength(0)))
+        let amount = PercentFormat.share(abs(value))
         return arrow(value > 0, amount: amount, isWorse: higherIsWorse.map { $0 == (value > 0) })
     }
 

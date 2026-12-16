@@ -23,9 +23,6 @@ final class ChargingAnimator {
     private var motion = MenuBarMotion.breathing
     private var cycle = MenuBarMotion.breathing.cycle
 
-    /// The most frames a glint sweep has, for showing them all (the previews).
-    static let framesPerSweep = ChargingGlint.maximumFrames
-
     /// Starts playing `motion`. A running loop switches at once; anything else from its next cycle.
     func start(_ motion: MenuBarMotion) {
         let changed = motion != self.motion

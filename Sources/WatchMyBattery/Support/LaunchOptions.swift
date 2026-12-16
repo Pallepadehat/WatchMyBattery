@@ -11,6 +11,12 @@ nonisolated enum LaunchOptions {
     /// icon keeps its own position.
     static let isolatedFolder: URL? = value(after: "--isolated").map { URL(fileURLWithPath: $0, isDirectory: true) }
 
+    /// Where the app keeps its files: `~/Library/Application Support/WatchMyBattery`, or the folder of an isolated run.
+    static var supportFolder: URL? {
+        isolatedFolder
+            ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appending(path: "WatchMyBattery")
+    }
+
     static var isIsolated: Bool { isolatedFolder != nil }
 
     /// Settings for an isolated run, cleared at launch, so every run starts the same.

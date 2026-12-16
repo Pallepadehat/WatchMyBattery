@@ -15,7 +15,7 @@ struct GetBatteryLevelIntent: AppIntent {
     func perform() async throws -> some IntentResult & ReturnsValue<Int> & ProvidesDialog {
         let snapshot = PowerSourceReader.read()
         guard snapshot.hasBattery else { throw BatteryIntentError.noBattery }
-        let level = snapshot.level.formatted(.percent.precision(.fractionLength(0)))
+        let level = PercentFormat.share(snapshot.level)
         let dialog: IntentDialog =
             snapshot.isCharging
             ? "The battery is at \(level) and charging."

@@ -130,23 +130,23 @@ private struct OwningApp {
         let running = NSRunningApplication(processIdentifier: pid)
         if let running, running.activationPolicy == .regular {
             self.init(running)
-        } else if let bundleURL = path.flatMap(Self.outermostApp), !Self.isSystem(bundleURL.path),
+        } else if let bundleURL = path.flatMap(Self.outermostApp), !InstalledApp.isPartOfMacOS(bundleURL.path),
             let identifier = Bundle(url: bundleURL)?.bundleIdentifier
         {
             if let app = NSRunningApplication.runningApplications(withBundleIdentifier: identifier).first {
                 self.init(app)
             } else {
                 self.init(
-                    id: identifier, name: FileManager.default.displayName(atPath: bundleURL.path).replacingOccurrences(of: ".app", with: ""),
+                    id: identifier, name: InstalledApp.name(atPath: bundleURL.path),
                     icon: NSWorkspace.shared.icon(forFile: bundleURL.path), isApp: false, isRecognizable: true)
             }
-        } else if let running, let bundleURL = running.bundleURL, !Self.isSystem(bundleURL.path) {
+        } else if let running, let bundleURL = running.bundleURL, !InstalledApp.isPartOfMacOS(bundleURL.path) {
             self.init(running)
         } else if let known = Self.knownName(processName) {
             self.init(id: "process:" + processName, name: known, icon: nil, isApp: false, isRecognizable: true)
         } else {
             // A tool someone ran (from Homebrew, say) is worth showing; a part of macOS isn't.
-            let isOwnTool = path.map { !Self.isSystem($0) } ?? false
+            let isOwnTool = path.map { !InstalledApp.isPartOfMacOS($0) } ?? false
             self.init(id: "process:" + processName, name: processName, icon: nil, isApp: false, isRecognizable: isOwnTool)
         }
     }
@@ -177,11 +177,6 @@ private struct OwningApp {
     private static func outermostApp(_ path: String) -> URL? {
         guard let range = path.range(of: ".app/") else { return nil }
         return URL(filePath: String(path[..<range.lowerBound]) + ".app", directoryHint: .isDirectory)
-    }
-
-    /// Where macOS keeps its own programs.
-    private static func isSystem(_ path: String) -> Bool {
-        ["/System/", "/usr/", "/bin/", "/sbin/", "/Library/Apple/"].contains { path.hasPrefix($0) }
     }
 
     /// The parts of macOS people run into, named for what they do.

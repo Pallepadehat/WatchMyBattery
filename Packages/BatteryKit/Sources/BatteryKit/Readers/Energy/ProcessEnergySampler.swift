@@ -239,13 +239,9 @@ public actor ProcessEnergySampler {
 
     // MARK: - Breakdown
 
-    /// The processes an app was responsible for in the last sample, hungriest first: the app itself, and the
-    /// helpers, renderers and services it started. Nothing new is measured: it's the last sample, split up.
-    public func processes(of responsiblePID: pid_t) -> [ProcessEnergy] {
-        processes { $0 == responsiblePID }
-    }
-
-    /// The processes of all these owners together (a service with several, like Spotlight's indexers).
+    /// The processes these owners were responsible for in the last sample, hungriest first: an app itself, and the
+    /// helpers, renderers and services it started, or a service with several, like Spotlight's indexers. Nothing new is
+    /// measured: it's the last sample, split up.
     public func processes(ofAny owners: Set<pid_t>) -> [ProcessEnergy] {
         processes { owners.contains($0) }
     }

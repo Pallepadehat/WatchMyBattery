@@ -21,8 +21,8 @@ enum HistoryText {
 
     /// "6%", "171%", or "<1%" for a sliver: percentage points of the battery, however small, and past a whole battery.
     static func batteryPoints(_ points: Double) -> String {
-        guard points >= 0.5 else { return "<" + (0.01).formatted(.percent.precision(.fractionLength(0))) }
-        return (points / 100).formatted(.percent.precision(.fractionLength(0)))
+        guard points >= 0.5 else { return "<" + PercentFormat.share(0.01) }
+        return PercentFormat.share(points / 100)
     }
 
     /// An app's use for its row: "6% of battery", "171% of battery", or until there's a rate, "18% of apps".
@@ -40,13 +40,13 @@ enum HistoryText {
 
     /// "18%", or "<1%" for a sliver.
     static func share(_ fraction: Double) -> String {
-        guard fraction >= 0.005 else { return "<" + (0.01).formatted(.percent.precision(.fractionLength(0))) }
-        return fraction.formatted(.percent.precision(.fractionLength(0)))
+        guard fraction >= 0.005 else { return "<" + PercentFormat.share(0.01) }
+        return PercentFormat.share(fraction)
     }
 
     /// "34%": percentage points of the battery.
     static func points(_ points: Double) -> String {
-        (points / 100).formatted(.percent.precision(.fractionLength(0)))
+        PercentFormat.share(points / 100)
     }
 
     /// "14:00" or "2:00 PM", as the Mac shows times.
@@ -73,7 +73,7 @@ enum HistoryText {
 
     /// "Up 23%", "Down 15%" or "About the same": a change under a tenth either way is noise.
     static func change(_ change: Double) -> String {
-        let amount = abs(change).formatted(.percent.precision(.fractionLength(0)))
+        let amount = PercentFormat.share(abs(change))
         if change >= 0.1 { return String(localized: "Up \(amount)") }
         if change <= -0.1 { return String(localized: "Down \(amount)") }
         return String(localized: "About the same")

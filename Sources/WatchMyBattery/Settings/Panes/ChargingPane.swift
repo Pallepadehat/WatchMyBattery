@@ -18,7 +18,7 @@ struct ChargingPane: View {
                             Button("Restore Limit") { chargeLimit.cancelTopUp() }
                         } label: {
                             SettingLabel("Charging to 100% Once", symbol: "bolt.fill", color: .green) {
-                                Text("Your \(Self.percent(settings.chargeLimitAfterTopUp)) limit comes back when you unplug.")
+                                Text("Your \(PercentFormat.level(settings.chargeLimitAfterTopUp)) limit comes back when you unplug.")
                             }
                         }
                     } else if chargeLimit.isLimited {
@@ -82,10 +82,6 @@ struct ChargingPane: View {
             }
         }
         .onAppear { chargeLimit.refresh() }
-    }
-
-    static func percent(_ level: Int) -> String {
-        (Double(level) / 100).formatted(.percent.precision(.fractionLength(0)))
     }
 }
 
@@ -173,7 +169,7 @@ private struct ChargeLimitSlider: View {
                     if chargeLimit.isChanging {
                         ProgressView().controlSize(.small)
                     }
-                    Text(shown >= ChargeLimitClient.Levels.noLimit ? String(localized: "Off") : ChargingPane.percent(shown))
+                    Text(shown >= ChargeLimitClient.Levels.noLimit ? String(localized: "Off") : PercentFormat.level(shown))
                         .monospacedDigit()
                         .contentTransition(.numericText(value: Double(shown)))
                         .foregroundStyle(.secondary)
@@ -185,7 +181,7 @@ private struct ChargeLimitSlider: View {
             }
 
             HStack(spacing: 10) {
-                Text(ChargingPane.percent(lower))
+                Text(PercentFormat.level(lower))
                 Slider(value: binding, in: Double(lower)...Double(upper), step: Double(step)) {
                     Text("Charge Limit")
                 } onEditingChanged: { editing in
@@ -193,7 +189,7 @@ private struct ChargeLimitSlider: View {
                     if !editing { commit() }
                 }
                 .labelsHidden()
-                Text(ChargingPane.percent(upper))
+                Text(PercentFormat.level(upper))
             }
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -240,6 +236,6 @@ private struct ChargeLimitSlider: View {
         if shown >= ChargeLimitClient.Levels.noLimit {
             return String(localized: "Charges all the way. A limit keeps the battery from sitting full, which wears it fastest.")
         }
-        return String(localized: "Stops charging at \(ChargingPane.percent(shown)) while plugged in, so the battery lasts longer.")
+        return String(localized: "Stops charging at \(PercentFormat.level(shown)) while plugged in, so the battery lasts longer.")
     }
 }

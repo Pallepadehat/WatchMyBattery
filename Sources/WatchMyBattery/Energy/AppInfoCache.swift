@@ -65,7 +65,7 @@ struct AppInfoCache {
             Ownership.isCommand(pid) || Ownership.isStartedByAnother(pid) || !isPartOfMacOS(path)
         else { return nil }
         if let bundle = enclosingApp(of: path) {
-            let name = FileManager.default.displayName(atPath: bundle).replacingOccurrences(of: ".app", with: "")
+            let name = InstalledApp.name(atPath: bundle)
             let icon = NSWorkspace.shared.icon(forFile: bundle)
             return Info(
                 name: name, bundleIdentifier: nil, icon: icon, tint: IconTint.color(of: icon, for: "name:" + name), kind: .program)
@@ -90,11 +90,9 @@ struct AppInfoCache {
         return info.pbsi_uid
     }
 
-    /// Where macOS keeps its own programs. `/usr/local` is yours (Homebrew on Intel, and other installers).
+    /// Part of macOS, or kept where only macOS and Apple's developer tools put programs.
     private static func isPartOfMacOS(_ path: String) -> Bool {
-        if path.hasPrefix("/usr/local/") { return false }
-        return ["/System/", "/usr/", "/bin/", "/sbin/", "/Library/Apple/", "/private/var/", "/Library/Developer/"]
-            .contains { path.hasPrefix($0) }
+        InstalledApp.isPartOfMacOS(path) || ["/private/var/", "/Library/Developer/"].contains { path.hasPrefix($0) }
     }
 
     /// `/Applications/Docker.app/Contents/MacOS/com.docker.backend` → `/Applications/Docker.app`: the outermost app.

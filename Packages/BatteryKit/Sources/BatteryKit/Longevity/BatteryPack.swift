@@ -44,12 +44,7 @@ public struct BatteryPack: Sendable, Equatable {
     /// battery doesn't say.
     public var cellsInSeries: Int { cellVoltages.isEmpty ? 3 : cellVoltages.count }
 
-    /// Milliamp-hours as watt-hours, at the pack's nominal voltage.
-    public func wattHours(_ milliampHours: Int) -> Double {
-        Self.wattHours(milliampHours, cellsInSeries: cellsInSeries)
-    }
-
-    /// Milliamp-hours as watt-hours, for a pack of `cellsInSeries` cells.
+    /// Milliamp-hours as watt-hours, for a pack of `cellsInSeries` cells, at its nominal voltage.
     public static func wattHours(_ milliampHours: Int, cellsInSeries: Int) -> Double {
         Double(milliampHours) / 1000 * nominalCellVoltage * Double(cellsInSeries)
     }

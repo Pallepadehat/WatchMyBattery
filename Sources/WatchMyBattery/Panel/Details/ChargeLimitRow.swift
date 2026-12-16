@@ -18,7 +18,7 @@ struct ChargeLimitRow: View {
             Menu {
                 ForEach(chargeLimit.choices.reversed(), id: \.self) { level in
                     Toggle(isOn: Binding(get: { level == chargeLimit.limit && !chargeLimit.isToppingUp }, set: { _ in chargeLimit.set(level) })) {
-                        Text(level == ChargeLimitClient.Levels.noLimit ? String(localized: "None") : PanelFormat.percent(level))
+                        Text(level == ChargeLimitClient.Levels.noLimit ? String(localized: "None") : PercentFormat.level(level))
                     }
                 }
                 Divider()
@@ -52,7 +52,7 @@ struct ChargeLimitRow: View {
     }
 
     private var value: String {
-        if chargeLimit.isToppingUp { return String(localized: "\(PanelFormat.percent(100)) Once") }
-        return chargeLimit.isLimited ? PanelFormat.percent(chargeLimit.limit) : String(localized: "None")
+        if chargeLimit.isToppingUp { return String(localized: "\(PercentFormat.level(100)) Once") }
+        return chargeLimit.isLimited ? PercentFormat.level(chargeLimit.limit) : String(localized: "None")
     }
 }

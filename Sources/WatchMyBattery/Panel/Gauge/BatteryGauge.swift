@@ -196,7 +196,6 @@ struct BatteryGauge: View {
     private func appSlice(_ app: AppUsage, width: CGFloat, visible: [AppUsage]) -> some View {
         AppSlice(
             app: app,
-            width: width,
             costDescription: costDescription(forWatts: app.watts),
             isDragged: draggedApp == app.id,
             isKeyboardFocused: keyboardSlice == app.id,
@@ -289,7 +288,7 @@ struct BatteryGauge: View {
     }
 
     private var centerString: String {
-        let percentage = snapshot.level.formatted(.percent.precision(.fractionLength(0)))
+        let percentage = PercentFormat.share(snapshot.level)
         guard centerLabel == .timeRemaining else { return percentage }
         switch snapshot.chargeState {
         case .discharging, .charging:

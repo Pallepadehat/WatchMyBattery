@@ -10,7 +10,7 @@ enum InsightText {
     static func unusualDrainDetail(_ drain: UnusualDrain) -> String {
         let cause = drain.cause?.name
         if let percent = drain.percentMore {
-            let more = (Double(percent) / 100).formatted(.percent.precision(.fractionLength(0)))
+            let more = PercentFormat.level(percent)
             return cause.map { String(localized: "About \(more) more than at this time on most days, mostly because of \($0).") }
                 ?? String(localized: "About \(more) more than at this time on most days.")
         }

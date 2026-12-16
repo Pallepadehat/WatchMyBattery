@@ -99,7 +99,7 @@ private struct SleepHistoryRow: View {
         LabeledContent {
             if let used = session.used {
                 HStack(spacing: 10) {
-                    Text((Double(used) / 100).formatted(.percent.precision(.fractionLength(0))))
+                    Text(PercentFormat.level(used))
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                     if let rate = session.perHour {

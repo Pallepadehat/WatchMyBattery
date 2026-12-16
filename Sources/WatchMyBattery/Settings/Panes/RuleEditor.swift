@@ -1,7 +1,6 @@
 import AppKit
 import BatteryKit
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// A rule, open for changing: when it runs, and what it does.
 struct RuleEditor: View {
@@ -39,7 +38,7 @@ struct RuleEditor: View {
                     if let level = rule.trigger.level {
                         Picker("Level", selection: Binding(get: { level }, set: { rule.trigger = rule.trigger.with(level: $0) })) {
                             ForEach(BatteryRule.levelChoices, id: \.self) { level in
-                                Text(RuleText.percent(level)).tag(level)
+                                Text(PercentFormat.level(level)).tag(level)
                             }
                         }
                     }
@@ -157,7 +156,7 @@ private struct ActionRow: View {
                 case .chargeLimit(let level):
                     Picker("Charge Limit", selection: Binding(get: { level }, set: { action = .chargeLimit($0) })) {
                         ForEach(chargeChoices, id: \.self) { level in
-                            Text(level >= 100 ? String(localized: "Off") : RuleText.percent(level)).tag(level)
+                            Text(level >= 100 ? String(localized: "Off") : PercentFormat.level(level)).tag(level)
                         }
                     }
                 case .notify:
@@ -209,7 +208,7 @@ private struct QuitAppsEditor: View {
                     Image(nsImage: icon(for: bundleIdentifier))
                         .resizable()
                         .frame(width: 16, height: 16)
-                    Text(RuleText.appName(bundleIdentifier))
+                    Text(InstalledApp.name(of: bundleIdentifier))
                     Spacer()
                     Button {
                         apps.removeAll { $0 == bundleIdentifier }
@@ -217,7 +216,7 @@ private struct QuitAppsEditor: View {
                         Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Remove \(RuleText.appName(bundleIdentifier))")
+                    .accessibilityLabel("Remove \(InstalledApp.name(of: bundleIdentifier))")
                 }
                 .font(.callout)
             }
@@ -238,21 +237,11 @@ private struct QuitAppsEditor: View {
     }
 
     private func choose() {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.application]
-        panel.directoryURL = URL(fileURLWithPath: "/Applications")
-        panel.allowsMultipleSelection = true
-        guard panel.runModal() == .OK else { return }
-        for url in panel.urls {
-            if let bundleIdentifier = Bundle(url: url)?.bundleIdentifier { add(bundleIdentifier) }
-        }
+        InstalledApp.choose().forEach(add)
     }
 
     private func icon(for bundleIdentifier: String) -> NSImage {
-        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier) else {
-            return NSImage(systemSymbolName: "app.dashed", accessibilityDescription: nil) ?? NSImage()
-        }
-        return NSWorkspace.shared.icon(forFile: url.path)
+        InstalledApp.icon(of: bundleIdentifier) ?? NSImage(systemSymbolName: "app.dashed", accessibilityDescription: nil) ?? NSImage()
     }
 }
 

@@ -23,7 +23,7 @@ final class RuleRunner {
     @ObservationIgnored private var engine = RuleEngine()
     @ObservationIgnored private var knownRules: [BatteryRule] = []
 
-    nonisolated static let shortcutsTool = "/usr/bin/shortcuts"
+    private static let shortcutsTool = "/usr/bin/shortcuts"
 
     func start(model: AppModel) {
         self.model = model
@@ -70,7 +70,7 @@ final class RuleRunner {
                 done.append(
                     choice >= 100
                         ? String(localized: "Turned off the charge limit.")
-                        : String(localized: "Set the charge limit to \(RuleText.percent(choice))."))
+                        : String(localized: "Set the charge limit to \(PercentFormat.level(choice))."))
             case .runShortcut(let name):
                 runShortcut(name, for: rule.id)
                 done.append(String(localized: "Ran the shortcut “\(name)”."))
@@ -101,9 +101,15 @@ final class RuleRunner {
     /// Runs a shortcut with macOS's `shortcuts` tool, off the main thread, noting it if it fails.
     private func runShortcut(_ name: String, for id: UUID) {
         Task { [weak self] in
-            let result = await Self.runTool(["run", name])
-            guard result.status != 0 else { return }
-            Logger.app.error("The shortcut \(name, privacy: .private) failed: \(result.output, privacy: .public)")
+            let failure: String
+            do {
+                let result = try await CommandLineTool.run(Self.shortcutsTool, ["run", name])
+                guard result.status != 0 else { return }
+                failure = result.text
+            } catch {
+                failure = error.localizedDescription
+            }
+            Logger.app.error("The shortcut \(name, privacy: .private) failed: \(failure, privacy: .public)")
             self?.problems[id] = String(localized: "The shortcut “\(name)” didn't run. Check it's in the Shortcuts app with this name.")
         }
     }
@@ -113,36 +119,12 @@ final class RuleRunner {
         guard !isLoadingShortcuts else { return }
         isLoadingShortcuts = true
         Task { [weak self] in
-            let result = await Self.runTool(["list"])
+            let result = try? await CommandLineTool.run(Self.shortcutsTool, ["list"])
             guard let self else { return }
             isLoadingShortcuts = false
-            guard result.status == 0 else { return }
-            let names = result.output.split(separator: "\n").map { String($0).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            guard let result, result.status == 0 else { return }
+            let names = result.text.split(separator: "\n").map { String($0).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
             shortcuts = Array(Set(names)).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-        }
-    }
-
-    /// Runs `shortcuts` with these arguments and waits for it, without blocking the main thread.
-    nonisolated private static func runTool(_ arguments: [String]) async -> (status: Int32, output: String) {
-        await withCheckedContinuation { continuation in
-            // Read to the end before waiting, on a queue of its own: a full pipe would otherwise keep the tool from exiting.
-            DispatchQueue.global(qos: .utility).async {
-                let process = Process()
-                process.executableURL = URL(fileURLWithPath: shortcutsTool)
-                process.arguments = arguments
-                let pipe = Pipe()
-                process.standardOutput = pipe
-                process.standardError = pipe
-                do {
-                    try process.run()
-                } catch {
-                    continuation.resume(returning: (-1, error.localizedDescription))
-                    return
-                }
-                let data = pipe.fileHandleForReading.readDataToEndOfFile()
-                process.waitUntilExit()
-                continuation.resume(returning: (process.terminationStatus, String(decoding: data, as: UTF8.self)))
-            }
         }
     }
 }

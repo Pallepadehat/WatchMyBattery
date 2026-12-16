@@ -116,7 +116,7 @@ struct AppHistoryPage: View {
         guard let change = report.change else {
             return MetricItem(title: Text("Trend"), value: "–", help: Text("Not enough measured before to compare."))
         }
-        let amount = abs(change).formatted(.percent.precision(.fractionLength(0)))
+        let amount = PercentFormat.share(abs(change))
         let help = Text("\(HistoryText.change(change)) \(Text(period.before))")
         if change >= 0.1 { return MetricItem(title: Text("Trend"), value: amount, symbol: "arrow.up.right", color: .orange, help: help) }
         if change <= -0.1 { return MetricItem(title: Text("Trend"), value: amount, symbol: "arrow.down.right", color: .green, help: help) }
