@@ -11,7 +11,7 @@ import ObjectiveC
 ///
 /// The setting lives in PowerUI's `PowerUISmartChargeClient`, the same client System Settings and the Shortcuts
 /// action "Set Battery Charge Limit" use. It isn't in the public SDK, so it's looked up at runtime and every
-/// selector is checked first: on a Mac or macOS version without it, ``isAvailable`` is `false` and nothing breaks.
+/// selector is checked first: on a Mac or macOS version without it, ``levels()`` is `nil` and nothing breaks.
 ///
 /// Each call is a round trip to `PowerUIAgent` over XPC, so call it off the main thread.
 public final class ChargeLimitClient: @unchecked Sendable {
@@ -47,9 +47,6 @@ public final class ChargeLimitClient: @unchecked Sendable {
     public init(clientName: String = "WatchMyBattery") {
         client = Self.makeClient(named: clientName)
     }
-
-    /// This Mac and macOS version have a charge limit WatchMyBattery can set.
-    public var isAvailable: Bool { client != nil && !(levels()?.choices.isEmpty ?? true) }
 
     /// The levels the limit can be set to, or `nil` without a charge limit.
     public func levels() -> Levels? {

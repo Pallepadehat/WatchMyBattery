@@ -113,14 +113,10 @@ public struct SleepLog: Codable, Sendable, Equatable {
     // MARK: - On disk
 
     public static func load(from url: URL) -> SleepLog {
-        guard let data = try? Data(contentsOf: url), let log = try? JSONDecoder().decode(SleepLog.self, from: data) else {
-            return SleepLog()
-        }
-        return log
+        JSONFile.load(from: url) ?? SleepLog()
     }
 
     public func save(to url: URL) throws {
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(self).write(to: url, options: .atomic)
+        try JSONFile.save(self, to: url)
     }
 }

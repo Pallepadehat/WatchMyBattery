@@ -192,12 +192,12 @@ struct NotificationsStep: View {
             )
             .requestsNotifications(whenOn: settings.notifiesWhenLow, from: model.notifier)
             OnboardingToggle(
-                title: "Charged", detail: "At \(Self.percent(settings.chargedLevel)), so you can unplug.", symbol: "powerplug.fill",
+                title: "Charged", detail: "At \(PercentFormat.level(settings.chargedLevel)), so you can unplug.", symbol: "powerplug.fill",
                 isOn: $settings.notifiesWhenCharged
             )
             .requestsNotifications(whenOn: settings.notifiesWhenCharged, from: model.notifier)
             OnboardingToggle(
-                title: "Accessories Running Low", detail: "AirPods, a Magic Mouse or keyboard, at \(Self.percent(settings.accessoryLowBatteryLevel)).",
+                title: "Accessories Running Low", detail: "AirPods, a Magic Mouse or keyboard, at \(PercentFormat.level(settings.accessoryLowBatteryLevel)).",
                 symbol: "airpodspro", color: .cyan, isOn: $settings.notifiesWhenAccessoryLow
             )
             .requestsNotifications(whenOn: settings.notifiesWhenAccessoryLow, from: model.notifier)
@@ -213,10 +213,6 @@ struct NotificationsStep: View {
             }
         }
         .onAppearAndReturn { Task { await model.notifier.refreshAuthorization() } }
-    }
-
-    private static func percent(_ level: Int) -> String {
-        (Double(level) / 100).formatted(.percent.precision(.fractionLength(0)))
     }
 }
 

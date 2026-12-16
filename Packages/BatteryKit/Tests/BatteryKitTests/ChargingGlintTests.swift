@@ -214,7 +214,6 @@ import Testing
         let snapshot = PowerSourceReader.snapshot(from: charging, isLowPowerModeOn: false)
         #expect(snapshot.chargeTarget == 80)
         #expect(snapshot.hasChargeLimit)
-        #expect(abs(snapshot.progressToTarget - 62.0 / 80) < 1e-12)
         #expect(!snapshot.isAtTarget)
 
         var held = charging
@@ -223,7 +222,6 @@ import Testing
         let holding = PowerSourceReader.snapshot(from: held, isLowPowerModeOn: false)
         #expect(holding.chargeState == .notCharging)
         #expect(holding.isAtTarget)
-        #expect(holding.progressToTarget == 1)
     }
 
     @Test func withoutOptimizedChargingItChargesToFull() {

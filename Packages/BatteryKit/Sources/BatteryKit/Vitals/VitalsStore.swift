@@ -8,8 +8,6 @@ import SwiftData
 @MainActor
 public final class VitalsStore {
     public private(set) var vitals: BatteryVitals
-    /// Kept on disk, rather than in memory (by choice, or because the disk couldn't be used).
-    public let isOnDisk: Bool
 
     private let context: ModelContext
     private var hourRows: [Date: StoredVitalsHour] = [:]
@@ -30,7 +28,6 @@ public final class VitalsStore {
         let container = try ModelContainer(for: Self.schema, migrationPlan: VitalsMigrationPlan.self, configurations: configuration)
         context = ModelContext(container)
         context.autosaveEnabled = false
-        isOnDisk = url != nil
 
         let hours = try context.fetch(FetchDescriptor<StoredVitalsHour>())
         let days = try context.fetch(FetchDescriptor<StoredHealthDay>())

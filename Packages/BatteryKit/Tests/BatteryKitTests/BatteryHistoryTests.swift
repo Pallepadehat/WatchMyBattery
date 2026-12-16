@@ -62,17 +62,6 @@ struct BatteryHistoryTests {
         #expect(history.unplugged == nil)
     }
 
-    @Test func pluggedInPeriods() {
-        var history = BatteryHistory()
-        history.record(snapshot(50, pluggedIn: false), at: minutes(0))
-        history.record(snapshot(50, pluggedIn: true), at: minutes(30))
-        history.record(snapshot(80, pluggedIn: false), at: minutes(90))
-        history.record(snapshot(79, pluggedIn: true), at: minutes(120))
-
-        let periods = history.pluggedInPeriods(since: minutes(0), now: minutes(150))
-        #expect(periods == [DateInterval(start: minutes(30), end: minutes(90)), DateInterval(start: minutes(120), end: minutes(150))])
-    }
-
     @Test func levelsStartAtTheEdgeOfTheRange() {
         var history = BatteryHistory()
         history.record(snapshot(90, pluggedIn: false), at: minutes(0))

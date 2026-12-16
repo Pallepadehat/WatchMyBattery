@@ -27,12 +27,6 @@ struct BatteryIcon: Hashable {
     /// For previews, like the samples in Settings, which aren't drawn into a menu bar at all.
     var drawsForDarkBar: Bool?
 
-    init(snapshot: BatterySnapshot, settings: AppSettings) {
-        self.init(
-            snapshot: snapshot, style: settings.menuBarIconStyle, showsPercentageInside: settings.showsPercentageInside,
-            usesColor: settings.usesColor)
-    }
-
     init(
         snapshot: BatterySnapshot, style: MenuBarIconStyle = .battery, showsPercentageInside: Bool = false, usesColor: Bool,
         drawsForDarkBar: Bool? = nil
@@ -221,7 +215,7 @@ struct BatteryIcon: Hashable {
             case .notCharging: String(localized: "not charging")
             case .discharging: String(localized: "on battery")
             }
-        let level = (Double(percentage) / 100).formatted(.percent.precision(.fractionLength(0)))
+        let level = PercentFormat.level(percentage)
         return String(localized: "Battery \(level), \(state)")
     }
 }

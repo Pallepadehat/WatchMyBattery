@@ -273,22 +273,6 @@ public struct BatteryHistory: Codable, Sendable, Equatable {
         return buckets
     }
 
-    /// The stretches of time the Mac was plugged in, between `start` and `now`.
-    public func pluggedInPeriods(since start: Date, now: Date = Date()) -> [DateInterval] {
-        var periods: [DateInterval] = []
-        var began: Date?
-        for point in levels(since: start) {
-            if point.isPluggedIn, began == nil {
-                began = point.date
-            } else if !point.isPluggedIn, let start = began {
-                periods.append(DateInterval(start: start, end: point.date))
-                began = nil
-            }
-        }
-        if let began, now > began { periods.append(DateInterval(start: began, end: now)) }
-        return periods
-    }
-
     /// How long the Mac has been on battery since it was unplugged, and how fast it's draining.
     /// `nil` while plugged in, or when history doesn't know when it was unplugged.
     public func sinceUnplugged(_ snapshot: BatterySnapshot, now: Date = Date()) -> BatteryStretch? {

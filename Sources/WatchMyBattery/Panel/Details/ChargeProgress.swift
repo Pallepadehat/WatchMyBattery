@@ -38,12 +38,12 @@ struct ChargeProgressRow: View {
                     .foregroundStyle(usesColor ? ChargeTrack.green : .secondary)
                 } else {
                     HStack(spacing: 4) {
-                        Text(PanelFormat.percent(snapshot.percentage))
+                        Text(PercentFormat.level(snapshot.percentage))
                             .contentTransition(.numericText(value: Double(snapshot.percentage)))
                         Image(systemName: "arrow.right")
                             .font(.system(size: 9, weight: .bold))
                             .foregroundStyle(.tertiary)
-                        Text(PanelFormat.percent(snapshot.chargeTarget))
+                        Text(PercentFormat.level(snapshot.chargeTarget))
                             .fontWeight(.semibold)
                     }
                     .monospacedDigit()
@@ -60,23 +60,23 @@ struct ChargeProgressRow: View {
         .help(help)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
-        .accessibilityValue(Text("Now \(PanelFormat.percent(snapshot.percentage)), charging to \(PanelFormat.percent(snapshot.chargeTarget))"))
+        .accessibilityValue(Text("Now \(PercentFormat.level(snapshot.percentage)), charging to \(PercentFormat.level(snapshot.chargeTarget))"))
     }
 
     private var title: LocalizedStringKey {
         // The target is on the right and in the time row below, so the title doesn't repeat it while charging.
-        snapshot.isCharging ? "Charging" : "Holding at \(PanelFormat.percent(snapshot.chargeTarget))"
+        snapshot.isCharging ? "Charging" : "Holding at \(PercentFormat.level(snapshot.chargeTarget))"
     }
 
     private var help: Text {
         switch (snapshot.hasChargeLimit, snapshot.targetReason) {
         case (true, .chargeLimit?):
             Text(
-                "Your charge limit keeps the battery at \(PanelFormat.percent(snapshot.chargeTarget)), so it lasts longer. The Mac runs from the adapter once it's there."
+                "Your charge limit keeps the battery at \(PercentFormat.level(snapshot.chargeTarget)), so it lasts longer. The Mac runs from the adapter once it's there."
             )
         case (true, _):
             Text(
-                "Optimized Battery Charging keeps the battery at \(PanelFormat.percent(snapshot.chargeTarget)) for now, so it lasts longer, and finishes charging in time for when you usually unplug."
+                "Optimized Battery Charging keeps the battery at \(PercentFormat.level(snapshot.chargeTarget)) for now, so it lasts longer, and finishes charging in time for when you usually unplug."
             )
         case (false, _):
             Text("Charging to 100%.")

@@ -36,7 +36,7 @@ struct BatteryControl: ControlWidget {
         StaticControlConfiguration(kind: "Battery", provider: BatteryValue()) { battery in
             ControlWidgetButton(action: OpenPanelIntent()) {
                 Label {
-                    Text(battery.map { WidgetText.percent($0.percentage) } ?? "–")
+                    Text(battery.map { PercentFormat.level($0.percentage) } ?? "–")
                     if let battery { Text(WidgetText.status(battery)) }
                 } icon: {
                     Image(systemName: Self.symbol(battery))

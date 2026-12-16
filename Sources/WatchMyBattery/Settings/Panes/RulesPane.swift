@@ -175,7 +175,7 @@ private struct EmptyRules: View {
 
     private static func title(_ rule: BatteryRule) -> String {
         switch rule.trigger {
-        case .dropsTo(let level): String(localized: "Save Power at \(RuleText.percent(level))")
+        case .dropsTo(let level): String(localized: "Save Power at \(PercentFormat.level(level))")
         case .pluggedIn: String(localized: "Full Power When Charging")
         default: RuleText.trigger(rule.trigger)
         }

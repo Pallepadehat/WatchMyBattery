@@ -129,15 +129,13 @@ public struct ChargeCurve: Codable, Sendable, Equatable {
 extension ChargeCurve {
     /// Reads a curve saved with ``save(to:)``; a new one when there's none, or it can't be read.
     public static func load(from url: URL) -> ChargeCurve {
-        guard let data = try? Data(contentsOf: url), let curve = try? JSONDecoder().decode(ChargeCurve.self, from: data),
-            curve.learned.count == bandCount, curve.charges.count == bandCount
+        guard let curve = JSONFile.load(ChargeCurve.self, from: url), curve.learned.count == bandCount, curve.charges.count == bandCount
         else { return ChargeCurve() }
         return curve
     }
 
     public func save(to url: URL) throws {
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(self).write(to: url, options: .atomic)
+        try JSONFile.save(self, to: url)
     }
 }
 

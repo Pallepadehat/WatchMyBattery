@@ -117,24 +117,19 @@ final class HistoryRecorder {
     }
 
     /// `~/Library/Application Support/WatchMyBattery/History.store`, or in the folder of an isolated run.
-    nonisolated static var defaultStoreURL: URL? { supportFolder?.appending(path: "History.store") }
+    nonisolated static var defaultStoreURL: URL? { LaunchOptions.supportFolder?.appending(path: "History.store") }
 
     /// `Vitals.store`, next to the history.
-    nonisolated static var vitalsStoreURL: URL? { supportFolder?.appending(path: "Vitals.store") }
+    nonisolated static var vitalsStoreURL: URL? { LaunchOptions.supportFolder?.appending(path: "Vitals.store") }
 
     /// `ChargeCurve.json`, next to the history.
-    nonisolated static var chargeCurveURL: URL? { supportFolder?.appending(path: "ChargeCurve.json") }
+    nonisolated static var chargeCurveURL: URL? { LaunchOptions.supportFolder?.appending(path: "ChargeCurve.json") }
 
     /// `Longevity.json`, next to the history.
-    nonisolated static var longevityURL: URL? { supportFolder?.appending(path: "Longevity.json") }
+    nonisolated static var longevityURL: URL? { LaunchOptions.supportFolder?.appending(path: "Longevity.json") }
 
     /// Where the history was kept before 0.2.5, as a property list.
-    nonisolated static var legacyFileURL: URL? { supportFolder?.appending(path: "History.plist") }
-
-    nonisolated private static var supportFolder: URL? {
-        if let folder = LaunchOptions.isolatedFolder { return folder }
-        return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appending(path: "WatchMyBattery")
-    }
+    nonisolated static var legacyFileURL: URL? { LaunchOptions.supportFolder?.appending(path: "History.plist") }
 
     /// Brings the old property list into the store, once, then removes it. Only into a store on disk, and only once
     /// it's safely there: if the store already has a history (after going back to an older version and forward again,

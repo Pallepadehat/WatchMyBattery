@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- 🧹 A deep clean of the code: what was written several times is now in one place, and what nothing used any more is gone, some 40 old translations included.
+
+### Fixed
+
+- **What's keeping the Mac awake** names Homebrew tools on Intel Macs, instead of taking them for a part of macOS.
+
 ## [0.7.1] - 2026-12-16
 
 Asks for less. macOS 27.3 is stricter about apps that control others or read all your data, so every permission was gone through. WatchMyBattery needs none of those, and now it doesn't read your calendar either.

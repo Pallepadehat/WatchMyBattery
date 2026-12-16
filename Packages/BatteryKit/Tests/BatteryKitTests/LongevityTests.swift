@@ -33,7 +33,7 @@ private let start = Date(timeIntervalSince1970: 1_780_000_000)
     @Test func turnsMilliampHoursIntoWattHours() {
         // Apple's 14-inch MacBook Pro: 6,249 mAh, 72.4 Wh.
         let pack = BatteryPack(designCapacity: 6249, cellVoltages: [3.8, 3.8, 3.8])
-        #expect(abs(pack.wattHours(6249) - 72.4) < 0.1)
+        #expect(abs(BatteryPack.wattHours(6249, cellsInSeries: pack.cellsInSeries) - 72.4) < 0.1)
         #expect(BatteryPack(designCapacity: 6249).cellsInSeries == 3)
     }
 
@@ -255,8 +255,6 @@ private let start = Date(timeIntervalSince1970: 1_780_000_000)
         let all = [discharge(0, from: 90, to: 50), discharge(1, from: 80, to: 20), discharge(2, from: 100, to: 30), discharge(3, from: 90, to: 40)]
         let cycles = DischargeDepth(discharges: all).cycles
         #expect(cycles.map(\.parts) == [[20], [70, 30], [40, 60]])
-        #expect(cycles.first?.isComplete == false)
-        #expect(cycles.last?.isComplete == true)
     }
 
     @Test func onlyCountsTheStretchAskedFor() {

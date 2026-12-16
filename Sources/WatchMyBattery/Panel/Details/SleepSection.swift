@@ -66,7 +66,7 @@ struct SleepSection: View {
     static func summary(_ session: SleepSession) -> String {
         let duration = DurationText.short(session.duration)
         guard let used = session.used else { return String(localized: "\(duration) · plugged in") }
-        let percent = PanelFormat.percent(used)
+        let percent = PercentFormat.level(used)
         return String(localized: "\(duration) · \(percent) used")
     }
 
