@@ -355,15 +355,11 @@
         /// One of each insight.
         private static func previewInsights(_ insights: InsightsMonitor, history: BatteryHistory) {
             let now = Date()
-            let start = Date(timeIntervalSinceReferenceDate: (now.timeIntervalSinceReferenceDate / 1800).rounded(.up) * 1800 + 1800)
-            let meeting = MeetingCheck.warning(
-                snapshot: BatterySnapshot(percentage: 23, powerSource: .battery, chargeState: .discharging, timeRemaining: 70 * 60),
-                events: [UpcomingEvent(start: start, end: start.addingTimeInterval(3600))], now: now, lead: 2 * 3600)
             let apps = history.appEnergy(since: now.addingTimeInterval(-BatteryHistory.retention))
             let music = BatteryHistory.AppIdentity(name: "Music", bundleIdentifier: "com.apple.Music")
             let newApp = BatteryHistory.AppEnergy(app: music, joules: 9000, batteryTime: 1000)
             insights.preview(
-                meeting: meeting, unusualDrain: UnusualDrain(currentWatts: 13.2, usualWatts: 10, cause: apps.first?.app), newApps: [newApp])
+                unusualDrain: UnusualDrain(currentWatts: 13.2, usualWatts: 10, cause: apps.first?.app), newApps: [newApp])
         }
     }
 #endif

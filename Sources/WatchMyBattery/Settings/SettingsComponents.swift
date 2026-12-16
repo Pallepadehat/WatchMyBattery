@@ -191,6 +191,13 @@ extension View {
         padding(.leading, 34)
     }
 
+    /// Runs `refresh` when the view appears, and whenever you come back to the app: from System Settings, say, where
+    /// what macOS allows may have changed.
+    func onAppearAndReturn(perform refresh: @escaping () -> Void) -> some View {
+        onAppear(perform: refresh)
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refresh() }
+    }
+
     /// Asks for permission to send notifications when a switch for one is turned on.
     func requestsNotifications(whenOn isOn: Bool, from notifier: LowBatteryNotifier) -> some View {
         onChange(of: isOn) { _, on in

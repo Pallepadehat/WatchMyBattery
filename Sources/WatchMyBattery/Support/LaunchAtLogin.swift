@@ -8,6 +8,8 @@ import ServiceManagement
 final class LaunchAtLogin {
     private(set) var isEnabled = SMAppService.mainApp.status == .enabled
 
+    /// Once it's been turned off in System Settings, macOS keeps the login item waiting until you allow it there
+    /// again, so this opens the page with the switch rather than quietly staying off.
     func setEnabled(_ enabled: Bool) {
         do {
             if enabled {
@@ -18,7 +20,8 @@ final class LaunchAtLogin {
         } catch {
             Logger.app.error("Couldn't change the login item: \(error.localizedDescription, privacy: .public)")
         }
-        isEnabled = SMAppService.mainApp.status == .enabled
+        refresh()
+        if enabled, SMAppService.mainApp.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
     }
 
     /// The user may have changed it in System Settings since.

@@ -5,7 +5,7 @@ A map of WatchMyBattery for anyone reading or changing the code: how the pieces 
 ## The big picture
 
 ```text
-                 macOS (IOKit, the kernel's energy counters, pmset, Bluetooth, Calendar)
+                 macOS (IOKit, the kernel's energy counters, pmset, Bluetooth)
                                           │
                      ┌────────────────────┴────────────────────┐
                      │  Packages/BatteryKit                    │  plain Swift: reading and working things out,
@@ -41,7 +41,7 @@ Everything is in `Sources/WatchMyBattery`. The Xcode project uses synchronized f
 | `Battery` | The Mac's own battery: `BatteryMonitor` (level, state, health, readings and the charger), `ChargeLimit`, `LowPowerMode` (which switches it through the helper), `PowerDrawMonitor` for the menu bar's watts, and `ChargingChime`. `BatteryMonitor` keeps macOS's reading (`rawSnapshot`) and the estimates worked out from it (`estimate`: the forecast on battery, the time to full while charging, from `AppModel.estimate(for:)`), and its `snapshot` carries WatchMyBattery's own time left, so everything that shows a time agrees. |
 | `Energy` | The apps using power: `AppUsageMonitor` measures them while the panel is open, quits the one you drag out, and notices when it doesn't quit. `IconTint` picks each app's colour from its icon. |
 | `History` | `HistoryRecorder`: the battery level and the apps' energy over time, stored on disk, for the charts, "Used the most battery" and Settings › Stats; and the battery's vitals (temperature, voltage, power, health, and whether it was charging, held at its limit or full; `BatteryVitals`, kept in `VitalsStore`), read every five minutes, for Stats › Health and Stats › Charging. `LongevityRecorder` keeps the battery's longevity log (its capacity, cells and resistance a day at a time, and every discharge), for Stats › Health's longevity pages, and sends the heads-up when the cells drift apart. |
-| `Insights` | `InsightsMonitor` and the words it uses (`InsightText`): more drain than usual, a new app, and charging before a meeting (`CalendarWatcher`). `WeeklySummaryScheduler` sends Monday's summary of the week before. |
+| `Insights` | `InsightsMonitor` and the words it uses (`InsightText`): more drain than usual, and a new app. `WeeklySummaryScheduler` sends Monday's summary of the week before. |
 | `Rules` | `RuleRunner`, which runs Settings › Rules when `RuleEngine` (in BatteryKit) says one is due: Low Power Mode, quitting apps, the charge limit, a shortcut (through `/usr/bin/shortcuts`), a notification. `RuleText` is how rules and the weekly summary read. |
 | `Widgets` | `WidgetPublisher`: writes `WidgetState` for the widgets when something they show changes, asks WidgetKit to redraw, and does what the widgets ask (Low Power Mode). |
 | `Sleep` | `SleepMonitor`: how much each sleep used, and what's keeping the Mac awake. |

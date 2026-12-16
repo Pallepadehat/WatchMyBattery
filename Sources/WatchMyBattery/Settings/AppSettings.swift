@@ -106,7 +106,7 @@ final class AppSettings {
         didSet { defaults.set(historyRange.rawValue, forKey: Key.historyRange) }
     }
 
-    /// Insights ("More than usual", a new app, a meeting) show in the panel.
+    /// Insights ("More than usual", a new app) show in the panel.
     var showsInsights: Bool {
         didSet { defaults.set(showsInsights, forKey: Key.showsInsights) }
     }
@@ -188,16 +188,6 @@ final class AppSettings {
     /// Send a notification when an app uses a lot of power for a while.
     var notifiesAboutRunawayApps: Bool {
         didSet { defaults.set(notifiesAboutRunawayApps, forKey: Key.notifiesAboutRunawayApps) }
-    }
-
-    /// Warn when the battery won't last through the next meeting on the calendar.
-    var warnsBeforeMeetings: Bool {
-        didSet { defaults.set(warnsBeforeMeetings, forKey: Key.warnsBeforeMeetings) }
-    }
-
-    /// How many minutes before a meeting to warn, one of ``MeetingCheck/leadChoices``.
-    var meetingWarningLead: Int {
-        didSet { defaults.set(meetingWarningLead, forKey: Key.meetingWarningLead) }
     }
 
     /// Send a notification when the Mac uses clearly more power than usual for the time of day.
@@ -388,9 +378,6 @@ final class AppSettings {
         lowBatteryLevels = ((defaults.array(forKey: Key.lowBatteryLevels) as? [Int]) ?? Fallback.lowBatteryLevels)
             .filter(Self.lowBatteryChoices.contains).sorted(by: >)
         notifiesAboutRunawayApps = defaults.bool(forKey: Key.notifiesAboutRunawayApps)
-        warnsBeforeMeetings = defaults.bool(forKey: Key.warnsBeforeMeetings)
-        let lead = defaults.integer(forKey: Key.meetingWarningLead)
-        meetingWarningLead = MeetingCheck.leadChoices.contains(lead) ? lead : MeetingCheck.defaultLead
         notifiesAboutUnusualDrain = defaults.bool(forKey: Key.notifiesAboutUnusualDrain)
         notifiesAboutNewApps = defaults.bool(forKey: Key.notifiesAboutNewApps)
         notifiesWeeklySummary = defaults.bool(forKey: Key.notifiesWeeklySummary)
@@ -442,8 +429,6 @@ final class AppSettings {
             Key.notifiesAboutRunawayApps: false,
             Key.historyRange: HistoryRange.day.rawValue,
             Key.showsInsights: true,
-            Key.warnsBeforeMeetings: false,
-            Key.meetingWarningLead: MeetingCheck.defaultLead,
             Key.notifiesAboutUnusualDrain: false,
             Key.notifiesAboutNewApps: false,
             Key.showsAccessories: true,
@@ -476,9 +461,11 @@ final class AppSettings {
         ])
     }
 
-    /// Count This Mac is gone (0.6.1): forget what it kept.
+    /// Count This Mac (gone in 0.6.1) and Charge Before Meetings (gone in 0.7.1): forget what they kept.
     private static func forgetRetiredSettings(in defaults: UserDefaults) {
-        for key in ["sharesUsageStats", "usageStatsID", "usageStatsSentAt"] { defaults.removeObject(forKey: key) }
+        for key in ["sharesUsageStats", "usageStatsID", "usageStatsSentAt", "warnsBeforeMeetings", "meetingWarningLead"] {
+            defaults.removeObject(forKey: key)
+        }
     }
 
     // MARK: - Menu bar text and hidden apps
@@ -520,8 +507,6 @@ final class AppSettings {
         static let notifiesAboutRunawayApps = "notifiesAboutRunawayApps"
         static let historyRange = "historyRange"
         static let showsInsights = "showsInsights"
-        static let warnsBeforeMeetings = "warnsBeforeMeetings"
-        static let meetingWarningLead = "meetingWarningLead"
         static let notifiesAboutUnusualDrain = "notifiesAboutUnusualDrain"
         static let notifiesAboutNewApps = "notifiesAboutNewApps"
         static let showsAccessories = "showsAccessories"
