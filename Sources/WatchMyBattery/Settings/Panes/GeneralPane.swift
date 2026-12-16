@@ -17,6 +17,7 @@ struct GeneralPane: View {
                         Text("Start WatchMyBattery when you log in.")
                     }
                 }
+                .onAppearAndReturn { model.launchAtLogin.refresh() }
                 Picker(selection: $language) {
                     ForEach(AppLanguage.allCases) { language in
                         Text(language.title).tag(language)
@@ -116,10 +117,7 @@ private struct LowPowerModeHelperRow: View {
                 Text("Lets the panel switch Low Power Mode right away. macOS asks you to allow it once, in Login Items.")
             }
         }
-        .onAppear { lowPowerMode.refreshHelperState() }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            lowPowerMode.refreshHelperState()
-        }
+        .onAppearAndReturn { lowPowerMode.refreshHelperState() }
     }
 }
 

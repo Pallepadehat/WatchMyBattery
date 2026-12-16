@@ -240,6 +240,14 @@ How the battery ages, and what you can do about it, in Settings › Stats › He
 - [x] How deep the battery goes: a histogram of discharge depths, and the partial cycles that make up each charge cycle ([#104](https://github.com/Pallepadehat/WatchMyBattery/issues/104))
 - [x] What's New after an update, with a switch to turn it off
 
+## 0.7.1: asks for less
+
+Looked over for macOS 27.3's new privacy settings. See the [changelog](CHANGELOG.md).
+
+- [x] Every permission gone through: no Accessibility, Full Disk Access or System & App Protection Override
+- [x] Charge Before Meetings removed, and calendar access with it
+- [x] Open at Login takes you to System Settings when macOS is waiting for you to allow it
+
 ## Waiting on a Developer ID
 
 - [ ] Sign with Developer ID and notarize releases, so new users don't have to click "Open Anyway" ([#8](https://github.com/Pallepadehat/WatchMyBattery/issues/8)). This needs a paid Apple Developer Program membership; until then, releases aren't notarized and `install.sh` handles the first launch.

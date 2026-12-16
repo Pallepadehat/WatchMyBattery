@@ -291,16 +291,6 @@
         }
       }
     },
-    "%@ before" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ før"
-          }
-        }
-      }
-    },
     "%@ connected" : {
       "localizations" : {
         "da" : {
@@ -1231,12 +1221,12 @@
         }
       }
     },
-    "A line in the panel when the battery won't last through a meeting, the Mac uses more power than usual, or a new app uses a lot." : {
+    "A line in the panel when the Mac uses more power than usual, or a new app uses a lot." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En linje i panelet, når batteriet ikke holder et møde igennem, Mac'en bruger mere strøm end normalt, eller en ny app bruger meget."
+            "value" : "En linje i panelet, når Mac'en bruger mere strøm end normalt, eller en ny app bruger meget."
           }
         }
       }
@@ -2731,16 +2721,6 @@
         }
       }
     },
-    "Calendar Access" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adgang til kalendere"
-          }
-        }
-      }
-    },
     "Calm Liquid" : {
       "localizations" : {
         "da" : {
@@ -2891,26 +2871,6 @@
         }
       }
     },
-    "Charge Before Meetings" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oplad før møder"
-          }
-        }
-      }
-    },
-    "Charge before your %@ meeting" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oplad før dit møde kl. %@"
-          }
-        }
-      }
-    },
     "Charge Cycles" : {
       "localizations" : {
         "da" : {
@@ -2947,16 +2907,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opladningsgrænse"
-          }
-        }
-      }
-    },
-    "Charge now to get through your meeting" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oplad nu for at komme igennem dit møde"
           }
         }
       }
@@ -6612,16 +6562,6 @@
         }
       }
     },
-    "Notifications are turned off, so it only shows in the panel." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notifikationer er slået fra, så den vises kun i panelet."
-          }
-        }
-      }
-    },
     "Notify" : {
       "localizations" : {
         "da" : {
@@ -7787,16 +7727,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Målinger"
-          }
-        }
-      }
-    },
-    "Reads only when your meetings start and end. macOS asks you to allow it once." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Læser kun, hvornår dine møder starter og slutter. macOS beder dig tillade det én gang."
           }
         }
       }
@@ -9204,26 +9134,6 @@
         }
       }
     },
-    "The battery should last until about %@, and the meeting runs until %@." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Batteriet bør holde til ca. kl. %1$@, og mødet varer til kl. %2$@."
-          }
-        }
-      }
-    },
-    "The battery should last until about %@." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Batteriet bør holde til ca. kl. %@."
-          }
-        }
-      }
-    },
     "The battery should reach 20%% around %@." : {
       "localizations" : {
         "da" : {
@@ -10093,16 +10003,6 @@
         }
       }
     },
-    "Turned off in System Settings › Privacy & Security › Calendars." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slået fra i Systemindstillinger › Anonymitet og sikkerhed › Kalendere."
-          }
-        }
-      }
-    },
     "Turned off Low Power Mode." : {
       "localizations" : {
         "da" : {
@@ -10762,16 +10662,6 @@
         }
       }
     },
-    "Warn" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Advar"
-          }
-        }
-      }
-    },
     "WatchMyBattery" : {
       "localizations" : {
         "da" : {
@@ -11198,16 +11088,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Når batteriet falder til %@"
-          }
-        }
-      }
-    },
-    "When the battery won't last through your next meeting. Uses the Calendar app, and only reads when events start and end." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Når batteriet ikke holder dit næste møde igennem. Bruger appen Kalender og læser kun, hvornår begivenheder starter og slutter."
           }
         }
       }

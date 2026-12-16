@@ -3,68 +3,6 @@ import Testing
 
 @testable import BatteryKit
 
-struct MeetingCheckTests {
-    private let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
-
-    private func minutes(_ count: Double) -> Date { now.addingTimeInterval(count * 60) }
-    private func onBattery(minutesLeft: Double?) -> BatterySnapshot {
-        BatterySnapshot(percentage: 30, powerSource: .battery, chargeState: .discharging, timeRemaining: minutesLeft.map { $0 * 60 })
-    }
-
-    @Test func warnsWhenItRunsOutBeforeTheMeeting() throws {
-        let meeting = UpcomingEvent(start: minutes(20), end: minutes(80))
-        let warning = try #require(MeetingCheck.warning(snapshot: onBattery(minutesLeft: 12), events: [meeting], now: now, lead: 30 * 60))
-        #expect(warning.event == meeting)
-        #expect(warning.timing == .beforeStart)
-        #expect(warning.runsOutAt <= minutes(12))
-        #expect(warning.runsOutAt > minutes(6))
-    }
-
-    @Test func warnsWhenItRunsOutDuringTheMeeting() {
-        let meeting = UpcomingEvent(start: minutes(20), end: minutes(80))
-        let warning = MeetingCheck.warning(snapshot: onBattery(minutesLeft: 50), events: [meeting], now: now, lead: 30 * 60)
-        #expect(warning?.timing == .duringMeeting)
-    }
-
-    @Test func staysQuietWhenTheBatteryLasts() {
-        let meeting = UpcomingEvent(start: minutes(20), end: minutes(80))
-        #expect(MeetingCheck.warning(snapshot: onBattery(minutesLeft: 120), events: [meeting], now: now, lead: 30 * 60) == nil)
-    }
-
-    @Test func aMarginKeepsAWarningFromFlickering() {
-        let meeting = UpcomingEvent(start: minutes(20), end: minutes(80))
-        // Lasts just past the end: no warning, unless one is already showing.
-        let snapshot = onBattery(minutesLeft: 84)
-        #expect(MeetingCheck.warning(snapshot: snapshot, events: [meeting], now: now, lead: 30 * 60) == nil)
-        #expect(MeetingCheck.warning(snapshot: snapshot, events: [meeting], now: now, lead: 30 * 60, margin: 10 * 60) != nil)
-    }
-
-    @Test func waitsUntilTheMeetingIsWithinTheLeadTime() {
-        let meeting = UpcomingEvent(start: minutes(90), end: minutes(120))
-        let snapshot = onBattery(minutesLeft: 60)
-        #expect(MeetingCheck.warning(snapshot: snapshot, events: [meeting], now: now, lead: 30 * 60) == nil)
-        #expect(MeetingCheck.warning(snapshot: snapshot, events: [meeting], now: now, lead: 2 * 3600) != nil)
-        #expect(MeetingCheck.nextCheck(events: [meeting], now: now, lead: 30 * 60) == minutes(60))
-    }
-
-    @Test func coversAMeetingUnderWay() {
-        let meeting = UpcomingEvent(start: minutes(-10), end: minutes(50))
-        let warning = MeetingCheck.warning(snapshot: onBattery(minutesLeft: 30), events: [meeting], now: now, lead: 15 * 60)
-        #expect(warning?.hasStarted(now: now) == true)
-        // One that's over is ignored.
-        #expect(
-            MeetingCheck.warning(snapshot: onBattery(minutesLeft: 5), events: [UpcomingEvent(start: minutes(-60), end: minutes(-1))], now: now, lead: 15 * 60)
-                == nil)
-    }
-
-    @Test func saysNothingOnTheAdapterOrWithoutAnEstimate() {
-        let meeting = UpcomingEvent(start: minutes(10), end: minutes(70))
-        let pluggedIn = BatterySnapshot(percentage: 30, powerSource: .powerAdapter, chargeState: .charging, timeRemaining: 600)
-        #expect(MeetingCheck.warning(snapshot: pluggedIn, events: [meeting], now: now, lead: 30 * 60) == nil)
-        #expect(MeetingCheck.warning(snapshot: onBattery(minutesLeft: nil), events: [meeting], now: now, lead: 30 * 60) == nil)
-    }
-}
-
 struct UsualDrainTests {
     private var calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)

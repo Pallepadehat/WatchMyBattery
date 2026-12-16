@@ -2,27 +2,12 @@ import AppKit
 import BatteryKit
 import SwiftUI
 
-/// The insights that apply right now, one card each: a meeting the battery
-/// won't last through, more power than usual, a new app using a lot.
+/// The insights that apply right now, one card each: more power than usual, a new app using a lot.
 struct InsightCards: View {
     let insights: InsightsMonitor
-    let snapshot: BatterySnapshot
-    /// Low Power Mode can be turned on from here; `nil` where it isn't supported.
-    let turnOnLowPowerMode: (() -> Void)?
 
     var body: some View {
         VStack(spacing: 8) {
-            if let meeting = insights.meeting {
-                InsightCard(
-                    title: InsightText.meetingTitle(meeting), detail: InsightText.meetingDetail(meeting),
-                    action: snapshot.isLowPowerModeOn ? nil : turnOnLowPowerMode.map { (String(localized: "Turn On Low Power Mode"), $0) },
-                    dismiss: { withAnimation(.snappy) { insights.dismissMeeting() } }
-                ) {
-                    symbol("calendar.badge.clock", .orange)
-                }
-                .transition(Self.transition)
-            }
-
             if let drain = insights.unusualDrain, !insights.isUnusualDrainDismissed {
                 InsightCard(
                     title: InsightText.unusualDrainTitle, detail: InsightText.unusualDrainDetail(drain),
@@ -47,13 +32,12 @@ struct InsightCards: View {
                 .transition(Self.transition)
             }
         }
-        .animation(.snappy(duration: 0.3), value: insights.meeting)
         .animation(.snappy(duration: 0.3), value: insights.unusualDrain)
         .animation(.snappy(duration: 0.3), value: insights.newApps.map(\.id))
     }
 
     static func hasAny(_ insights: InsightsMonitor) -> Bool {
-        insights.meeting != nil || (insights.unusualDrain != nil && !insights.isUnusualDrainDismissed) || !insights.newApps.isEmpty
+        (insights.unusualDrain != nil && !insights.isUnusualDrainDismissed) || !insights.newApps.isEmpty
     }
 
     private static let transition = AnyTransition.opacity.combined(with: .move(edge: .top))

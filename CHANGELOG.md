@@ -4,6 +4,23 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-16
+
+Asks for less. macOS 27.3 is stricter about apps that control others or read all your data, so every permission was gone through. WatchMyBattery needs none of those, and now it doesn't read your calendar either.
+
+### Removed
+
+- 📅 **Charge Before Meetings**, and calendar access with it. If you had allowed it, WatchMyBattery no longer uses it, and its settings are forgotten.
+
+### Changed
+
+- 🔒 **Ready for macOS 27.3**: no Accessibility, no Full Disk Access and no System & App Protection Override, so its new prompts never show for WatchMyBattery. What macOS may ask you about, and when, is in the README under [Permissions](https://github.com/Pallepadehat/WatchMyBattery#permissions).
+
+### Fixed
+
+- **Open at Login** switched itself straight back off if you had turned WatchMyBattery off in System Settings › Login Items. It now opens that page, and turns on as soon as you allow it there.
+- The welcome tour and What's New notice when you allow notifications in System Settings, without being opened again.
+
 ## [0.7.0] - 2026-12-15
 
 How your battery is ageing, and what wears it, kept a day at a time, and a card with what's new after an update.
@@ -468,7 +485,8 @@ The first release.
 - Automatic updates with Sparkle, from EdDSA-signed releases.
 - One-command install, and build, packaging and release scripts.
 
-[Unreleased]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.0...v0.6.1
