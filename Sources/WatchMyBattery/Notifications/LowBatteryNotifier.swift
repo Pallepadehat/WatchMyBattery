@@ -36,6 +36,7 @@ final class LowBatteryNotifier: NSObject, UNUserNotificationCenterDelegate {
     nonisolated private static let opensKey = "opens"
     nonisolated private static let opensHistory = "history"
     nonisolated private static let opensHealth = "health"
+    nonisolated private static let opensSleep = "sleep"
 
     func start(model: AppModel) {
         self.model = model
@@ -159,15 +160,33 @@ final class LowBatteryNotifier: NSObject, UNUserNotificationCenterDelegate {
         let percent = PercentFormat.level(used)
         content.title = String(localized: "Your Mac used \(percent) while asleep")
         let hours = DurationText.spoken(session.duration)
-        if let typical, let rate = session.perHour, rate > typical * 2 {
+        if let wakes = session.wakes, let main = WakeTimeline.totals(of: [wakes]).first, wakes.count >= 5 {
+            // Known from macOS's power log: what woke it, rather than what usually does.
+            content.body = String(localized: "In \(hours). It woke \(wakes.count) times, mostly for this: \(main.reason.title). See Stats › Sleep.")
+        } else if let typical, let rate = session.perHour, rate > typical * 2 {
             let ratio = Int((rate / max(typical, 0.1)).rounded())
             content.body = String(
                 localized: "In \(hours), about \(ratio) times faster than usual. Something may be waking it: open the panel to see what's keeping it awake.")
         } else {
             content.body = String(localized: "In \(hours). A Mac asleep should use about 1% an hour. Open the panel to see what's keeping it awake.")
         }
+        content.userInfo = [Self.opensKey: Self.opensSleep]
         content.sound = .default
         await send(UNNotificationRequest(identifier: "sleepDrain", content: content, trigger: nil), kind: "sleep drain")
+    }
+
+    /// "Zoom has kept your Mac awake for 4 hours", with a button that quits it when it's an app.
+    func notifyKeptAwake(by name: String, bundleIdentifier: String, seconds: TimeInterval) async {
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "\(name) has kept your Mac awake for \(DurationText.spoken(seconds))")
+        content.body = String(localized: "On battery, your Mac can't go to sleep by itself until it stops. See Stats › Sleep.")
+        if let running = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier).first {
+            addQuitButton(for: BatteryHistory.AppIdentity(name: name, bundleIdentifier: bundleIdentifier), pid: running.processIdentifier, to: content)
+        }
+        content.userInfo[Self.opensKey] = Self.opensSleep
+        content.sound = .default
+        // One per app: the next time it happens replaces this one.
+        await send(UNNotificationRequest(identifier: "keptAwake-\(bundleIdentifier)", content: content, trigger: nil), kind: "kept awake")
     }
 
     // MARK: - Accessories
@@ -357,6 +376,8 @@ final class LowBatteryNotifier: NSObject, UNUserNotificationCenterDelegate {
                 model?.openHistory()
             } else if action == UNNotificationDefaultActionIdentifier, opens == Self.opensHealth {
                 model?.openSettings(.stats, tab: .health)
+            } else if action == UNNotificationDefaultActionIdentifier, opens == Self.opensSleep {
+                model?.openSettings(.stats, tab: .sleep)
             } else if action == UNNotificationDefaultActionIdentifier {
                 model?.showPanel()
             }

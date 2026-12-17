@@ -27,6 +27,7 @@ struct NotificationsPane: View {
             Section {
                 ChargedNotificationRows(model: model)
                 SleepDrainNotificationRows(model: model)
+                KeptAwakeNotificationRows(model: model)
                 CellBalanceNotificationRows(model: model)
             } header: {
                 Text("Battery")
@@ -237,6 +238,33 @@ private struct SleepDrainNotificationRows: View {
         }
         .requestsNotifications(whenOn: settings.notifiesAboutSleepDrain, from: model.notifier)
         if settings.notifiesAboutSleepDrain {
+            NotificationsDeniedRow(notifier: model.notifier)
+        }
+    }
+}
+
+/// The notification when an app has kept the Mac awake for hours: on or off, and after how long.
+private struct KeptAwakeNotificationRows: View {
+    let model: AppModel
+
+    var body: some View {
+        @Bindable var settings = model.settings
+        Toggle(isOn: $settings.notifiesWhenKeptAwake) {
+            SettingLabel("Kept Awake for Hours", symbol: "cup.and.saucer.fill", color: .brown) {
+                Text("When an app you're not using has kept the Mac awake on battery for hours. Once each time it does.")
+            }
+        }
+        .disabled(!settings.recordsHistory)
+        .requestsNotifications(whenOn: settings.notifiesWhenKeptAwake, from: model.notifier)
+        if !settings.recordsHistory {
+            NeedsHistoryNote()
+        } else if settings.notifiesWhenKeptAwake {
+            Picker("Notify After", selection: $settings.keptAwakeHours) {
+                ForEach(AppSettings.keptAwakeHoursChoices, id: \.self) { hours in
+                    Text(DurationText.spoken(Double(hours) * 3600)).tag(hours)
+                }
+            }
+            .indentedUnderSetting()
             NotificationsDeniedRow(notifier: model.notifier)
         }
     }

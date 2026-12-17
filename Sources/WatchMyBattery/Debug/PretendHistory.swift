@@ -237,6 +237,59 @@
             return log
         }
 
+        /// A week of hidden drain: helpers of every kind, a chatty app, a few that kept the Mac awake, and the drain at rest.
+        static func makeHiddenDrain(now: Date = Date()) -> HiddenDrainLog {
+            typealias Program = HiddenDrainLog.Program
+            func helper(_ name: String, _ kind: HelperOrigin.Kind, by app: String?, _ identifier: String?, joules: Double, wakeups: Int?) -> Program {
+                Program(
+                    name: name, path: "/Library/Application Support/\(name)/\(name)",
+                    origin: HelperOrigin(kind: kind, appName: app, appBundleIdentifier: identifier, label: "com.example.\(name)"), joules: joules,
+                    seconds: 4 * 3600, wakeups: wakeups)
+            }
+            func app(_ name: String, _ identifier: String, watts: Double, perSecond: Double) -> Program {
+                let seconds = 4.0 * 3600
+                return Program(name: name, bundleIdentifier: identifier, joules: watts * seconds, seconds: seconds, wakeups: Int(perSecond * seconds))
+            }
+            var log = HiddenDrainLog()
+            for day in 0..<7 {
+                let date = now.addingTimeInterval(-Double(day) * 24 * 3600)
+                log.record(
+                    [
+                        helper("SyncAgent", .launchAgent, by: "Notes", "com.apple.Notes", joules: 1900, wakeups: 210_000),
+                        helper("Updater", .launchAgent, by: "Safari", "com.apple.Safari", joules: 800, wakeups: 9_000),
+                        helper("vmnetd", .launchDaemon, by: "Terminal", "com.apple.Terminal", joules: 420, wakeups: nil),
+                        helper("Menu Helper", .appHelper, by: "Music", "com.apple.Music", joules: 260, wakeups: 31_000),
+                        helper("local-server", .launchAgent, by: nil, nil, joules: 90, wakeups: 14_400),
+                        app("Messages", "com.apple.MobileSMS", watts: 0.06, perSecond: 41), app("Safari", "com.apple.Safari", watts: 1.4, perSecond: 88),
+                        app("Mail", "com.apple.mail", watts: 0.2, perSecond: 6.2), app("Notes", "com.apple.Notes", watts: 0.04, perSecond: 1.8),
+                    ], at: date)
+                log.record(
+                    awake: [
+                        .init(key: "com.apple.Music", name: "Music", seconds: 5400), .init(key: "com.apple.FaceTime", name: "FaceTime", seconds: 2700),
+                        .init(key: "process:caffeinate", name: "caffeinate", seconds: 900),
+                    ], at: date)
+                log.record(RestUse(seconds: 4.2 * 3600, points: 48), in: .inUse, at: date)
+                log.record(RestUse(seconds: 0.8 * 3600, points: 2.3), in: .displayOff, at: date)
+                log.record(RestUse(seconds: 9 * 3600, points: 5.1), in: .lidClosed, at: date)
+            }
+            return log
+        }
+
+        /// A night's wakes: the network all along, upkeep now and then, a mouse once, and the lid in the morning.
+        static func makeWakes(from start: Date, hours: Double, used: Int) -> WakeTimeline {
+            func run(_ reason: WakeReason, _ from: Double, _ to: Double, count: Int, awake: TimeInterval, used: Int = 0) -> WakeTimeline.Run {
+                WakeTimeline.Run(
+                    reason: reason, start: start.addingTimeInterval(from * hours * 3600), end: start.addingTimeInterval(to * hours * 3600), count: count,
+                    awake: awake, used: used)
+            }
+            return WakeTimeline(
+                runs: [
+                    run(.network, 0.02, 0.3, count: 64, awake: 64 * 6, used: used / 2), run(.scheduled, 0.12, 0.12, count: 1, awake: 45),
+                    run(.bluetooth, 0.34, 0.36, count: 9, awake: 70, used: used / 6), run(.network, 0.5, 0.85, count: 38, awake: 38 * 6, used: used / 4),
+                    run(.scheduled, 0.61, 0.62, count: 2, awake: 130),
+                ], endedBy: .lid)
+        }
+
         private struct SplitMix {
             var state: UInt64
             init(seed: UInt64) { state = seed }

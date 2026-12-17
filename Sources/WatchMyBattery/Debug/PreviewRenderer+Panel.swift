@@ -256,7 +256,9 @@
             for (day, used) in [(3, 6), (2, 5), (1, 21)] {
                 let end = morning.addingTimeInterval(-Double(day - 1) * 24 * 3600)
                 log.record(
-                    SleepSession(start: end.addingTimeInterval(-8.2 * 3600), end: end, startLevel: 92, endLevel: 92 - used, wasPluggedIn: false),
+                    SleepSession(
+                        start: end.addingTimeInterval(-8.2 * 3600), end: end, startLevel: 92, endLevel: 92 - used, wasPluggedIn: false,
+                        wakes: PretendHistory.makeWakes(from: end.addingTimeInterval(-8.2 * 3600), hours: 8.2, used: used)),
                     now: now)
             }
             sleep.preview(

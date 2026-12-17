@@ -24,6 +24,7 @@
                         health: BatteryHealth(condition: .normal, maximumCapacity: 0.94, cycleCount: 296),
                         readings: BatteryReadings(temperature: 34.2, voltage: 12.71, current: 2.35))
                     previewSleep(model.sleep, now: Date())
+                    model.history.hiddenDrain.preview(PretendHistory.makeHiddenDrain())
                     model.settingsPane = .stats
                     guard let tab else {
                         // The panes that 0.5.1 changed, in the whole window with its sidebar.
@@ -37,6 +38,13 @@
                     model.statsTab = tab
                     let view = StatsPane(model: model).formStyle(.grouped).frame(width: 545, height: 980).environment(\.colorScheme, scheme)
                     saveInWindow(view, scheme: scheme, scrolledBy: 0, to: folder.appending(path: "stats-\(tab.rawValue)-\(suffix).png"))
+                    if tab == .sleep {
+                        // 0.8.0: further down, and the last sleep's own page.
+                        saveInWindow(view, scheme: scheme, scrolledBy: 620, to: folder.appending(path: "stats-sleep-more-\(suffix).png"))
+                        let page = SleepStats(model: model, opened: model.sleep.log.last?.id)
+                            .formStyle(.grouped).frame(width: 545, height: 620).environment(\.colorScheme, scheme)
+                        saveInWindow(page, scheme: scheme, scrolledBy: 0, to: folder.appending(path: "stats-sleep-page-\(suffix).png"))
+                    }
                     guard tab == .usage else { continue }
                     // 0.6.0: the apps, ranked by what they used with Display & System under them, and by what they
                     // draw while running.

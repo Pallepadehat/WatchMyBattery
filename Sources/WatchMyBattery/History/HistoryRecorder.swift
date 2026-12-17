@@ -48,6 +48,9 @@ final class HistoryRecorder {
     /// The battery's capacity, cells and resistance day by day, and its discharges, for the longevity pages.
     let longevity: LongevityRecorder
 
+    /// What uses the battery unseen: helpers, wakeups, what keeps the Mac awake, and the drain at rest.
+    let hiddenDrain: HiddenDrainRecorder
+
     /// Called after every energy sample, for the insights to take another look.
     @ObservationIgnored var didRecordSample: () -> Void = {}
 
@@ -97,12 +100,14 @@ final class HistoryRecorder {
         }
         vitals = vitalsStore.vitals
         longevity = LongevityRecorder(url: storeURL == nil ? nil : Self.longevityURL, levels: store.history.levels)
+        hiddenDrain = HiddenDrainRecorder(url: storeURL == nil ? nil : Self.hiddenDrainURL)
         #if DEBUG
             if LaunchOptions.pretendsHistory {
                 (history, profile) = PretendHistory.make()
                 vitals = PretendHistory.makeVitals()
                 chargeCurve = PretendHistory.makeChargeCurve()
                 longevity.preview(PretendHistory.makeLongevity())
+                hiddenDrain.preview(PretendHistory.makeHiddenDrain())
             }
         #endif
         updateDerived()
@@ -127,6 +132,9 @@ final class HistoryRecorder {
 
     /// `Longevity.json`, next to the history.
     nonisolated static var longevityURL: URL? { LaunchOptions.supportFolder?.appending(path: "Longevity.json") }
+
+    /// `HiddenDrain.json`, next to the history.
+    nonisolated static var hiddenDrainURL: URL? { LaunchOptions.supportFolder?.appending(path: "HiddenDrain.json") }
 
     /// Where the history was kept before 0.2.5, as a property list.
     nonisolated static var legacyFileURL: URL? { LaunchOptions.supportFolder?.appending(path: "History.plist") }
@@ -161,6 +169,7 @@ final class HistoryRecorder {
             model.settings.cellBalanceNotifiedAt = Date()
             Task { await model.notifier.notifyCellBalance(gap: gap) }
         }
+        hiddenDrain.start(model: model)
         observe()
     }
 
@@ -169,6 +178,7 @@ final class HistoryRecorder {
         save(force: true)
         saveVitals()
         longevity.flush()
+        hiddenDrain.flush()
     }
 
     /// Forgets the whole history, on disk too.
@@ -176,6 +186,7 @@ final class HistoryRecorder {
         store.removeAll()
         vitalsStore.removeAll()
         longevity.clear()
+        hiddenDrain.clear()
         chargeCurve = ChargeCurve()
         saveChargeCurve()
         detector.reset()
@@ -238,11 +249,13 @@ final class HistoryRecorder {
         guard isOn else {
             stopSampling(takingFinalSample: false)
             stopReadingVitals()
+            hiddenDrain.pause()
             return
         }
         if snapshot.hasBattery { startReadingVitals() } else { stopReadingVitals() }
         store.record(snapshot)
         longevity.track(snapshot)
+        hiddenDrain.powerChanged(snapshot)
         publish()
         // A charge just ended (it's full, held at its limit, or unplugged): learn how it slowed down as it filled.
         if wasCharging, !snapshot.isCharging { learnFromCharge() }
@@ -263,7 +276,9 @@ final class HistoryRecorder {
                 try? await Task.sleep(for: Self.interval, tolerance: Self.leeway)
                 guard !Task.isCancelled else { break }
                 let (joules, seconds) = await sampler.sampleEnergy()
+                let owners = await sampler.owners()
                 self?.record(joules, seconds: seconds)
+                self?.hiddenDrain.record(owners, seconds: seconds)
             }
         }
     }
@@ -276,8 +291,11 @@ final class HistoryRecorder {
         detector.reset()
         Task { [weak self, sampler] in
             let (joules, seconds) = await sampler.sampleEnergy()
+            let owners = await sampler.owners()
             await sampler.reset()
-            if takingFinalSample, seconds >= 30 { self?.record(joules, seconds: seconds, checksRunaways: false) }
+            guard takingFinalSample, seconds >= 30 else { return }
+            self?.record(joules, seconds: seconds, checksRunaways: false)
+            self?.hiddenDrain.record(owners, seconds: seconds)
         }
     }
 
@@ -372,6 +390,7 @@ final class HistoryRecorder {
         wasHolding = isHolding
         vitalsStore.record(reading)
         longevity.record(readings, snapshot: snapshot)
+        hiddenDrain.look(snapshot)
         publish()
         saveVitals()
         readHealthIfNeeded()

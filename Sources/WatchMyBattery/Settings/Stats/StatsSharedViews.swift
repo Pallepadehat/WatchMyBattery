@@ -87,3 +87,61 @@ struct StatsBackButton: View {
         .help(help)
     }
 }
+
+/// A section's footer, in the size the tabs use.
+struct StatsFootnote: View {
+    let text: LocalizedStringKey
+
+    init(_ text: LocalizedStringKey) {
+        self.text = text
+    }
+
+    var body: some View {
+        Text(text)
+            .font(.callout)
+            .foregroundStyle(.secondary)
+    }
+}
+
+/// A program's icon, its name over a bar, and a figure: a row of a ranking that doesn't open anything.
+struct IconBarRow<Value: View>: View {
+    let icon: NSImage
+    let tint: Color
+    let name: String
+    var caption: String?
+    /// Marks the caption as something to look at.
+    var isWarning = false
+    let fraction: Double
+    @ViewBuilder let value: Value
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(nsImage: icon)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: 22, height: 22)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(name)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Spacer(minLength: 8)
+                    value
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .layoutPriority(1)
+                }
+                ShareBar(fraction: fraction, tint: tint)
+                if let caption {
+                    Text(caption)
+                        .font(.caption)
+                        .foregroundStyle(isWarning ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
