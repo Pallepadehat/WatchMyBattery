@@ -73,8 +73,11 @@ private struct StatsTabBar: View {
     @Namespace private var namespace
 
     var body: some View {
-        HStack(spacing: 2) {
+        // Each tab is as wide as its name, with the room left over shared between them: equal widths left
+        // "Background" touching the edges of its card.
+        HStack(spacing: 0) {
             ForEach(StatsTab.allCases) { tab in
+                if tab != StatsTab.allCases.first { Spacer(minLength: 0) }
                 StatsTabButton(tab: tab, isSelected: tab == selection, namespace: namespace) {
                     withAnimation(.snappy(duration: 0.3)) { selection = tab }
                 }
@@ -110,7 +113,8 @@ private struct StatsTabButton: View {
                     .font(.system(size: 12, weight: isSelected ? .semibold : .regular))
                     .foregroundStyle(isSelected ? .primary : .secondary)
             }
-            .frame(maxWidth: .infinity)
+            .fixedSize()
+            .padding(.horizontal, 11)
             .padding(.vertical, 7)
             .background {
                 if isSelected {
