@@ -104,7 +104,7 @@ struct RestRankRow: View {
 }
 
 /// A thin bar for an app's share, on a faint track so a short one still reads as part of something.
-private struct ShareBar: View {
+struct ShareBar: View {
     let fraction: Double
     let tint: Color
 

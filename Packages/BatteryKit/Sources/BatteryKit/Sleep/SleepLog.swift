@@ -10,13 +10,16 @@ public struct SleepSession: Codable, Sendable, Equatable, Identifiable {
     public var endLevel: Int
     /// On the adapter at either end: what it used then can't be told from the level.
     public var wasPluggedIn: Bool
+    /// What woke it along the way; `nil` until macOS's power log has been read, or when it no longer has it.
+    public var wakes: WakeTimeline?
 
-    public init(start: Date, end: Date, startLevel: Int, endLevel: Int, wasPluggedIn: Bool) {
+    public init(start: Date, end: Date, startLevel: Int, endLevel: Int, wasPluggedIn: Bool, wakes: WakeTimeline? = nil) {
         self.start = start
         self.end = end
         self.startLevel = min(max(startLevel, 0), 100)
         self.endLevel = min(max(endLevel, 0), 100)
         self.wasPluggedIn = wasPluggedIn
+        self.wakes = wakes
     }
 
     public var id: Date { start }
@@ -57,8 +60,8 @@ public enum SleepDrain: Sendable, Equatable, Comparable {
 /// The last few weeks of sleeps, newest last, kept as a small file.
 ///
 /// WatchMyBattery hears from macOS as the Mac goes to sleep and as it wakes (and reads the battery at both
-/// moments), so recording a sleep costs nothing and needs no polling. `pmset -g log` has the same story in more
-/// detail, but reading it takes seconds of CPU time, too much to do on every wake.
+/// moments), so recording a sleep costs nothing and needs no polling. What woke it in between comes from macOS's power
+/// log, read once the sleep is over (see ``PowerLogReader``).
 public struct SleepLog: Codable, Sendable, Equatable {
     public private(set) var sessions: [SleepSession] = []
 
@@ -86,6 +89,12 @@ public struct SleepLog: Codable, Sendable, Equatable {
         let index = sessions.firstIndex { $0.start > session.start } ?? sessions.endIndex
         sessions.insert(session, at: index)
         return true
+    }
+
+    /// Adds what woke the Mac during a sleep already in the log.
+    public mutating func setWakes(_ wakes: WakeTimeline, forSleepAt start: Date) {
+        guard let index = sessions.firstIndex(where: { $0.start == start }) else { return }
+        sessions[index].wakes = wakes
     }
 
     public mutating func removeAll() {

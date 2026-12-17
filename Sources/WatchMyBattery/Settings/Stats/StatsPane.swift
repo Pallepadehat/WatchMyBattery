@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Settings › Stats' tabs: everything WatchMyBattery has measured, in one place.
 enum StatsTab: String, CaseIterable, Identifiable {
-    case usage, charging, health, sleep
+    case usage, charging, health, sleep, background
 
     var id: Self { self }
 
@@ -12,6 +12,7 @@ enum StatsTab: String, CaseIterable, Identifiable {
         case .charging: "Charging"
         case .health: "Health"
         case .sleep: "Sleep"
+        case .background: "Background"
         }
     }
 
@@ -21,6 +22,7 @@ enum StatsTab: String, CaseIterable, Identifiable {
         case .charging: "bolt.fill"
         case .health: "heart.fill"
         case .sleep: "moon.zzz.fill"
+        case .background: "gearshape.2.fill"
         }
     }
 
@@ -30,12 +32,13 @@ enum StatsTab: String, CaseIterable, Identifiable {
         case .charging: .green
         case .health: .pink
         case .sleep: .purple
+        case .background: .teal
         }
     }
 }
 
-/// Settings › Stats: the battery's use and the apps behind it, its time on the charger, its health, and its sleeps,
-/// a tab each, so it's all in one place rather than a pane apiece.
+/// Settings › Stats: the battery's use and the apps behind it, its time on the charger, its health, its sleeps,
+/// and what uses it in the background, a tab each, so it's all in one place rather than a pane apiece.
 struct StatsPane: View {
     let model: AppModel
 
@@ -52,6 +55,7 @@ struct StatsPane: View {
                 case .charging: ChargingStats(model: model)
                 case .health: VitalsPane(model: model)
                 case .sleep: SleepStats(model: model)
+                case .background: BackgroundStats(model: model)
                 }
             }
             .frame(maxHeight: .infinity)
@@ -63,14 +67,17 @@ struct StatsPane: View {
     }
 }
 
-/// The four tabs as tiles, each with its own colour, the chosen one lifted onto a card that slides between them.
+/// The tabs as tiles, each with its own colour, the chosen one lifted onto a card that slides between them.
 private struct StatsTabBar: View {
     @Binding var selection: StatsTab
     @Namespace private var namespace
 
     var body: some View {
-        HStack(spacing: 4) {
+        // Each tab is as wide as its name, with the room left over shared between them: equal widths left
+        // "Background" touching the edges of its card.
+        HStack(spacing: 0) {
             ForEach(StatsTab.allCases) { tab in
+                if tab != StatsTab.allCases.first { Spacer(minLength: 0) }
                 StatsTabButton(tab: tab, isSelected: tab == selection, namespace: namespace) {
                     withAnimation(.snappy(duration: 0.3)) { selection = tab }
                 }
@@ -94,18 +101,20 @@ private struct StatsTabButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 7) {
+            HStack(spacing: 6) {
                 Image(systemName: tab.symbol)
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(.white)
-                    .frame(width: 22, height: 22)
+                    .frame(width: 20, height: 20)
                     .background(tab.color.gradient, in: .rect(cornerRadius: 6, style: .continuous))
                     .opacity(isSelected || isHovered ? 1 : 0.75)
                 Text(tab.title)
-                    .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
+                    .lineLimit(1)
+                    .font(.system(size: 12, weight: isSelected ? .semibold : .regular))
                     .foregroundStyle(isSelected ? .primary : .secondary)
             }
-            .frame(maxWidth: .infinity)
+            .fixedSize()
+            .padding(.horizontal, 11)
             .padding(.vertical, 7)
             .background {
                 if isSelected {

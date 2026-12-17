@@ -107,7 +107,13 @@
 **Sleep, explained**
 - How much battery the last sleep used, in the panel, and every recent sleep in Settings, with how fast it drained. About 1% an hour is normal.
 - **What's keeping your Mac awake** right now: the app, with its icon and what it's doing (playing audio, say).
-- An optional notification when a sleep drained much more than it should.
+- **What woke it**: the network, Bluetooth, macOS's own upkeep, the charger or you, for each sleep, with how long it stayed awake and what the battery lost.
+- **How fast it drains** with the lid closed and with the display off, beside normal use.
+- Optional notifications when a sleep drained much more than it should, and when an app you're not using has kept the Mac awake for hours.
+
+**What runs in the background** ⚙️
+- **Helpers and launch agents**, ranked by the battery they used, with the app that installed each one.
+- **Processor wakeups**: how often each app wakes the processor, and which ones never let it rest while doing next to nothing.
 
 **Battery health, and a heads-up when it runs low**
 - Condition, maximum capacity and cycle count, quietly, under the time.
@@ -203,6 +209,8 @@ The numbers in the panel are **estimates**. They're good at answering "what's ea
 **Battery health.** While the history is on, the battery's temperature, voltage and current, the Mac's power draw and what the charger gives are read every five minutes, plugged in or not: a few registry reads, the same ones the panel shows. Each reading goes straight into its hour's summary (the lowest, highest and average of each), so a year is 8,760 small rows however often it reads. On battery and plugged in are summed up apart, so either can be shown alone. "Time warm" counts each hour's share of readings at 38 °C or above. Comparing puts the same length of time just before next to it, hour by hour, day by day or week by week. Maximum capacity and cycle count come from `system_profiler`, once a day, and are kept for good. They're stored in `Vitals.store`, next to the history, and kept as long as it.
 
 **Insights.** *More than usual* compares the Mac's average power draw over the last 45 minutes with the same time of day (give or take an hour) on earlier days, and only once at least five days have readings then. It speaks up at 20% and 1 W more, rounds to the nearest 10%, and names an app only if it accounts for at least half of the difference. *A new app* needs a week of history: an app first seen in the last three days that's among the three hungriest of the last 24 hours, with at least a fifth of their energy.
+
+**Sleep and hidden drain.** What woke the Mac comes from macOS's power log (`/var/log/powermanagement`), read once after each sleep with `syslog`, which takes under a tenth of a second where `pmset -g log` takes several. Wakeups are the kernel's own count (`ri_interrupt_wkups`), from the same five-minute sample on battery as each app's energy. A helper's app is the one its launch agent names, the one it lives inside, or the only one by the same maker; when none of those say, neither does WatchMyBattery. The drain at rest comes from the milliamp-hours the battery's controller counts, read as the display, the lid or the charger changes.
 
 **Accessories.** AirPods, Beats and other headphones are listed in IOPowerSources too, as accessories: each earbud and the case as a battery of its own, which is where `pmset -g accps` and the system's Bluetooth menu read them. That list comes from `IOPSCopyPowerSourcesByType`, which IOKit exports but doesn't declare in its headers, so WatchMyBattery looks it up when it runs: if a future macOS removed it, accessories would simply not show up. The Magic Mouse, Keyboard and Trackpad keep their level in the IORegistry, as `BatteryPercent`, and are found by that property, the way `ioreg -r -k BatteryPercent` finds them, so a macOS update that moves them elsewhere in the registry doesn't lose them. The search runs only when one comes or goes; in between, the devices it found are read directly. Neither needs Bluetooth permission. When both earbuds are within 5% of each other and charging alike, they're shown as one, at the lower level, like on iPhone. A low battery notification goes by the lower earbud, never the case.
 

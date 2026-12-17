@@ -115,16 +115,6 @@
         }
       }
     },
-    "%@ – %@ · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ – %2$@ · %3$@"
-          }
-        }
-      }
-    },
     "%@ · %@ in" : {
       "localizations" : {
         "da" : {
@@ -722,6 +712,26 @@
         }
       }
     },
+    "%@ a second" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ i sekundet"
+          }
+        }
+      }
+    },
+    "%@ has kept your Mac awake for %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ har holdt din Mac vågen i %2$@"
+          }
+        }
+      }
+    },
     "%@: %@ a day full or warm" : {
       "localizations" : {
         "da" : {
@@ -790,6 +800,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@%%/t"
+          }
+        }
+      }
+    },
+    "%@× slower" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@× langsommere"
           }
         }
       }
@@ -920,6 +940,16 @@
         }
       }
     },
+    "%lld wakes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld opvågninger"
+          }
+        }
+      }
+    },
     "%lldD" : {
       "localizations" : {
         "da" : {
@@ -946,6 +976,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 måned"
+          }
+        }
+      }
+    },
+    "1 wake" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 opvågning"
           }
         }
       }
@@ -1140,6 +1180,16 @@
         }
       }
     },
+    "A heads-up when an app you're not using has kept your Mac awake on battery for hours." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En besked, når en app, du ikke bruger, har holdt din Mac vågen på batteri i timevis."
+          }
+        }
+      }
+    },
     "A heads-up when the battery's cells drift apart at rest, an early sign of a weak cell." : {
       "localizations" : {
         "da" : {
@@ -1170,12 +1220,32 @@
         }
       }
     },
+    "A Mac asleep wakes for a few seconds at a time with its screen dark. Wakes for the same reason close together are one row. The percentage is what the battery lost from each wake until the next." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Mac i dvale vågner nogle få sekunder ad gangen med mørk skærm. Opvågninger af samme grund tæt på hinanden er samlet i én række. Procenttallet er det, batteriet mistede fra hver opvågning til den næste."
+          }
+        }
+      }
+    },
     "A MacBook's battery is a few cells in a row, and they share every charge and discharge, so at rest they should read within a few hundredths of a volt of each other. One drifting away from the others is an early sign of a weak cell. Only readings at rest count: under load, every battery's cells spread a little." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "En MacBooks batteri er nogle få celler i række, og de deler hver opladning og afladning, så i hvile bør de ligge inden for få hundrededele af en volt af hinanden. En celle, der glider væk fra de andre, er et tidligt tegn på en svag celle. Kun målinger i hvile tæller: under belastning spreder alle batteriers celler sig lidt."
+          }
+        }
+      }
+    },
+    "A mouse, keyboard, headphones or phone nearby." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En mus, et tastatur, hovedtelefoner eller en telefon i nærheden."
           }
         }
       }
@@ -1606,6 +1676,16 @@
         }
       }
     },
+    "After a while on battery, this shows the helpers that run by themselves, and what keeps waking the processor." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efter et stykke tid på batteri vises her de hjælpeprogrammer, der kører af sig selv, og hvad der bliver ved med at vække processoren."
+          }
+        }
+      }
+    },
     "AirDrop & Handoff" : {
       "localizations" : {
         "da" : {
@@ -1776,6 +1856,16 @@
         }
       }
     },
+    "App helper" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hjælpeprogram til app"
+          }
+        }
+      }
+    },
     "Apple Account" : {
       "localizations" : {
         "da" : {
@@ -1902,6 +1992,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spørg før afslutning"
+          }
+        }
+      }
+    },
+    "Asleep" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dvale"
           }
         }
       }
@@ -2062,6 +2162,26 @@
         }
       }
     },
+    "Awake" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vågen"
+          }
+        }
+      }
+    },
+    "awake %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vågen %@"
+          }
+        }
+      }
+    },
     "Awake and running on the battery." : {
       "localizations" : {
         "da" : {
@@ -2078,6 +2198,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tilbage"
+          }
+        }
+      }
+    },
+    "Back to all sleeps (⌘[)" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilbage til alle dvaler (⌘[)"
           }
         }
       }
@@ -2108,6 +2238,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tilbage til de sidste 10 dage"
+          }
+        }
+      }
+    },
+    "Background" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baggrund"
+          }
+        }
+      }
+    },
+    "Background program" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baggrundsprogram"
           }
         }
       }
@@ -3394,6 +3544,16 @@
         }
       }
     },
+    "Counted while your Mac was awake, on battery or not. Turn on Kept Awake for Hours in Notifications for a heads-up." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Talt, mens din Mac var vågen, på batteri eller ej. Slå Holdt vågen i timevis til under Notifikationer for at få besked."
+          }
+        }
+      }
+    },
     "Cut" : {
       "localizations" : {
         "da" : {
@@ -3594,6 +3754,16 @@
         }
       }
     },
+    "Display Off" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skærm slukket"
+          }
+        }
+      }
+    },
     "Displays Settings…" : {
       "localizations" : {
         "da" : {
@@ -3700,6 +3870,16 @@
         }
       }
     },
+    "Drain" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forbrug"
+          }
+        }
+      }
+    },
     "Drawing your wallpaper and screen saver. Moving ones, like the aerials, use more." : {
       "localizations" : {
         "da" : {
@@ -3732,6 +3912,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tegner alt på skærmen. Flere vinduer, animationer og skærme giver den mere at lave."
+          }
+        }
+      }
+    },
+    "Drew %@ on average, over %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brugte %1$@ i gennemsnit over %2$@."
           }
         }
       }
@@ -4076,6 +4266,16 @@
         }
       }
     },
+    "for %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "i %@"
+          }
+        }
+      }
+    },
     "For %lld minutes now." : {
       "localizations" : {
         "da" : {
@@ -4198,6 +4398,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fra oplader"
+          }
+        }
+      }
+    },
+    "From macOS's own power log, over the sleeps above. Open one for its wakes, one by one." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra macOS' egen strømlog, for dvalerne ovenfor. Åbn en af dem for at se dens opvågninger."
           }
         }
       }
@@ -4482,6 +4692,26 @@
         }
       }
     },
+    "Helpers and Launch Agents" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hjælpeprogrammer og startagenter"
+          }
+        }
+      }
+    },
+    "Helpers and Wakeups" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hjælpeprogrammer og vækninger"
+          }
+        }
+      }
+    },
     "Hidden" : {
       "localizations" : {
         "da" : {
@@ -4752,6 +4982,16 @@
         }
       }
     },
+    "How Fast It Drains" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor hurtigt det aflades"
+          }
+        }
+      }
+    },
     "How It Moves" : {
       "localizations" : {
         "da" : {
@@ -4908,6 +5148,16 @@
         }
       }
     },
+    "In %@. It woke %lld times, mostly for this: %@. See Stats › Sleep." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På %1$@. Den vågnede %2$lld gange, mest på grund af: %3$@. Se Statistik › Dvale."
+          }
+        }
+      }
+    },
     "in %lld sleeps" : {
       "localizations" : {
         "da" : {
@@ -4924,6 +5174,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I menulinjen og i panelet."
+          }
+        }
+      }
+    },
+    "In Use" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I brug"
           }
         }
       }
@@ -4994,6 +5254,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Installer opdateringer automatisk"
+          }
+        }
+      }
+    },
+    "Installed by %@ · %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installeret af %1$@ · %2$@"
           }
         }
       }
@@ -5084,6 +5354,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Det kræver en måned med daglige målinger af tilstanden at sige."
+          }
+        }
+      }
+    },
+    "It was connected or disconnected." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den blev tilsluttet eller frakoblet."
+          }
+        }
+      }
+    },
+    "It woke %lld times, mostly for this: %@." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den vågnede %1$lld gange, mest på grund af: %2$@."
           }
         }
       }
@@ -5238,12 +5528,42 @@
         }
       }
     },
+    "Kept Awake for Hours" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holdt vågen i timevis"
+          }
+        }
+      }
+    },
+    "Kept It Awake, Last 7 Days" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holdt den vågen, seneste 7 dage"
+          }
+        }
+      }
+    },
     "Keyboard Shortcut" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tastaturgenvej"
+          }
+        }
+      }
+    },
+    "Keyboard, trackpad or power button" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastatur, pegefelt eller afbryderknap"
           }
         }
       }
@@ -5369,6 +5689,26 @@
         }
       }
     },
+    "Launch agent" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startagent"
+          }
+        }
+      }
+    },
+    "Launch daemon" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startdæmon"
+          }
+        }
+      }
+    },
     "Left" : {
       "localizations" : {
         "da" : {
@@ -5415,6 +5755,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lige med hinanden i hvile"
+          }
+        }
+      }
+    },
+    "Lid Closed" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Låg lukket"
+          }
+        }
+      }
+    },
+    "Lid opened" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Låget blev åbnet"
           }
         }
       }
@@ -5475,6 +5835,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Logning og rapporter om nedbrud og hængninger."
+          }
+        }
+      }
+    },
+    "Login Items" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login-emner"
           }
         }
       }
@@ -5649,6 +6019,26 @@
         }
       }
     },
+    "macOS checking mail, backing up and tidying, known as Power Nap." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS, der tjekker mail, sikkerhedskopierer og rydder op, også kaldet Power Nap."
+          }
+        }
+      }
+    },
+    "macOS didn't say anything more about it." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS siger ikke mere om det."
+          }
+        }
+      }
+    },
     "macOS holds the limit itself, so it stays on when WatchMyBattery isn't running. It's the same setting as in System Settings › Battery." : {
       "localizations" : {
         "da" : {
@@ -5685,6 +6075,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS lader batteriet falde lidt, før det fylder op igen, så det ikke holdes på %@ hele tiden."
+          }
+        }
+      }
+    },
+    "macOS no longer has its log from this sleep. It keeps about a week." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS har ikke længere sin log fra denne dvale. Den gemmer omkring en uge."
           }
         }
       }
@@ -5949,6 +6349,16 @@
         }
       }
     },
+    "Network" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netværk"
+          }
+        }
+      }
+    },
     "Never shown in the battery, so they can't be quit by accident." : {
       "localizations" : {
         "da" : {
@@ -6035,6 +6445,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen afladninger i denne periode endnu."
+          }
+        }
+      }
+    },
+    "No helpers used your battery." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen hjælpeprogrammer brugte dit batteri."
           }
         }
       }
@@ -6149,6 +6569,16 @@
         }
       }
     },
+    "Not enough yet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke nok endnu"
+          }
+        }
+      }
+    },
     "Not in sight" : {
       "localizations" : {
         "da" : {
@@ -6209,6 +6639,16 @@
         }
       }
     },
+    "Nothing Measured Yet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet målt endnu"
+          }
+        }
+      }
+    },
     "Nothing on battery last week." : {
       "localizations" : {
         "da" : {
@@ -6225,6 +6665,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intet brugt endnu."
+          }
+        }
+      }
+    },
+    "Nothing woke your Mac. It slept right through." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet vækkede din Mac. Den sov hele vejen igennem."
           }
         }
       }
@@ -6259,12 +6709,32 @@
         }
       }
     },
+    "Notifications, and other devices asking for your Mac. Less of it with Wake for Network Access off." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifikationer og andre enheder, der kontakter din Mac. Det sker mindre, når Vågn ved netværksadgang er slået fra."
+          }
+        }
+      }
+    },
     "Notify" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Giv besked"
+          }
+        }
+      }
+    },
+    "Notify After" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giv besked efter"
           }
         }
       }
@@ -6435,12 +6905,32 @@
         }
       }
     },
+    "On battery, over the last 7 days. With the lid closed and an external display on, your Mac is in use." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På batteri, de seneste 7 dage. Med låget lukket og en ekstern skærm tændt er din Mac i brug."
+          }
+        }
+      }
+    },
     "On battery, the last 24 hours' chart goes on past now with where the level is headed, and when it should reach 20%." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "På batteri fortsætter diagrammet over de seneste 24 timer forbi nu med, hvor niveauet er på vej hen, og hvornår det ventes at nå 20 %."
+          }
+        }
+      }
+    },
+    "On battery, your Mac can't go to sleep by itself until it stops. See Stats › Sleep." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På batteri kan din Mac ikke selv gå i dvale, før den stopper. Se Statistik › Dvale."
           }
         }
       }
@@ -7165,6 +7655,26 @@
         }
       }
     },
+    "Processor Wakeups" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vækninger af processoren"
+          }
+        }
+      }
+    },
+    "Programs that run by themselves, on battery over the last 7 days. What an app starts for itself while it's open counts as the app." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmer, der kører af sig selv, på batteri de seneste 7 dage. Det, en app selv starter, mens den er åben, tæller med i appen."
+          }
+        }
+      }
+    },
     "Pull a slice out of the panel and it's gone, like an icon from the Dock." : {
       "localizations" : {
         "da" : {
@@ -7736,6 +8246,16 @@
         }
       }
     },
+    "Scheduled upkeep" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planlagt vedligeholdelse"
+          }
+        }
+      }
+    },
     "Score" : {
       "localizations" : {
         "da" : {
@@ -8006,6 +8526,16 @@
         }
       }
     },
+    "Show All %lld" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vis alle %lld"
+          }
+        }
+      }
+    },
     "Show All %lld Apps" : {
       "localizations" : {
         "da" : {
@@ -8032,6 +8562,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vis færre"
+          }
+        }
+      }
+    },
+    "Show in Finder" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vis i Finder"
           }
         }
       }
@@ -8112,6 +8652,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vis nyheder efter opdatering"
+          }
+        }
+      }
+    },
+    "Shows after half an hour on battery." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vises efter en halv time på batteri."
+          }
+        }
+      }
+    },
+    "Shows what woke your Mac." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viser, hvad der vækkede din Mac."
           }
         }
       }
@@ -8292,6 +8852,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Softwareopdatering"
+          }
+        }
+      }
+    },
+    "Someone used the Mac." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nogen brugte Mac'en."
+          }
+        }
+      }
+    },
+    "Something else" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noget andet"
           }
         }
       }
@@ -8998,6 +9578,16 @@
         }
       }
     },
+    "The lid was opened." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Låget blev åbnet."
+          }
+        }
+      }
+    },
     "The liquid at rest, tilting very slowly. Moves all the time." : {
       "localizations" : {
         "da" : {
@@ -9120,6 +9710,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stikket slår et blødt dobbeltslag med få sekunders mellemrum."
+          }
+        }
+      }
+    },
+    "The processor saves power by resting between tasks. A program that wakes it often keeps it from that, even when it does next to nothing. On average while running, on battery over the last 7 days." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Processoren sparer strøm ved at hvile mellem opgaver. Et program, der ofte vækker den, forhindrer det, selv når det næsten intet laver. I gennemsnit, mens programmet kører, på batteri de seneste 7 dage."
+          }
+        }
+      }
+    },
+    "The reason for each wake while it slept, how long it stayed up and what the battery lost." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grunden til hver opvågning i dvale, hvor længe den var vågen, og hvad batteriet mistede."
           }
         }
       }
@@ -9570,6 +10180,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slå opladningsgrænsen fra"
+          }
+        }
+      }
+    },
+    "Turn off the ones you don't need in System Settings › General › Login Items." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå dem, du ikke har brug for, fra i Systemindstillinger › Generelt › Login-emner."
           }
         }
       }
@@ -10176,6 +10796,26 @@
         }
       }
     },
+    "Wakes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opvågninger"
+          }
+        }
+      }
+    },
+    "Wakes it all the time while doing little" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vækker den hele tiden uden at lave ret meget"
+          }
+        }
+      }
+    },
     "Wallpaper & Screen Saver" : {
       "localizations" : {
         "da" : {
@@ -10386,6 +11026,16 @@
         }
       }
     },
+    "What ended it: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det, der afsluttede den: %@"
+          }
+        }
+      }
+    },
     "What it draws, on average, in the hours it runs on battery: to compare it fairly with apps that run more or less often." : {
       "localizations" : {
         "da" : {
@@ -10456,6 +11106,16 @@
         }
       }
     },
+    "What the helpers running by themselves cost, which app installed them, and what never lets the processor rest." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad de hjælpeprogrammer, der kører af sig selv, koster, hvilken app der installerede dem, og hvad der aldrig lader processoren hvile."
+          }
+        }
+      }
+    },
     "What the last sleep used, and what's keeping the Mac awake." : {
       "localizations" : {
         "da" : {
@@ -10516,6 +11176,36 @@
         }
       }
     },
+    "What uses your battery while you're not looking: asleep, with the lid closed, and in the background." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad der bruger dit batteri, når du ikke kigger: i dvale, med låget lukket og i baggrunden."
+          }
+        }
+      }
+    },
+    "What Woke It" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad der vækkede den"
+          }
+        }
+      }
+    },
+    "What Woke Your Mac" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad der vækkede din Mac"
+          }
+        }
+      }
+    },
     "What's going into the battery, or coming out of it." : {
       "localizations" : {
         "da" : {
@@ -10572,6 +11262,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Når en app, der ikke har brugt meget batteri de seneste to uger, nu er blandt de mest strømslugende."
+          }
+        }
+      }
+    },
+    "When an app you're not using has kept the Mac awake on battery for hours. Once each time it does." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når en app, du ikke bruger, har holdt Mac'en vågen på batteri i timevis. Én gang, hver gang det sker."
           }
         }
       }

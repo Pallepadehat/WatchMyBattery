@@ -84,7 +84,8 @@ struct SleepSection: View {
             case .normal: String(localized: "A normal sleep.")
             case .unknown: String(localized: "Plugged in, or too short to say how fast it used the battery.")
             }
-        return [String(localized: "Woke \(ended)."), rate, verdict].compactMap(\.self).joined(separator: " ")
+        let wakes = session.wakes.flatMap { WakeText.sentence($0) }
+        return [String(localized: "Woke \(ended)."), rate, verdict, wakes].compactMap(\.self).joined(separator: " ")
     }
 }
 
@@ -177,8 +178,16 @@ struct AwakeHolderRow: View {
 
     var body: some View {
         LabeledContent {
-            Text(holder.effect == .keepsDisplayOn ? "Keeps the display on" : "Keeps the Mac awake")
-                .foregroundStyle(.secondary)
+            VStack(alignment: .trailing, spacing: 1) {
+                Text(holder.effect == .keepsDisplayOn ? "Keeps the display on" : "Keeps the Mac awake")
+                    .foregroundStyle(.secondary)
+                if let since = holder.since, Date().timeIntervalSince(since) >= 60 {
+                    Text("for \(DurationText.short(Date().timeIntervalSince(since)))")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                        .monospacedDigit()
+                }
+            }
         } label: {
             HStack(spacing: 8) {
                 HolderIcon(holder: holder, size: 20)
