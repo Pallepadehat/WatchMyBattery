@@ -50,6 +50,19 @@ struct EnergySamplingTests {
         #expect(seconds == 0)
     }
 
+    /// Sleeping and waking a thread wakes the processor, which has to be counted, for whoever this process belongs to.
+    @Test(.enabled(if: countsEnergy && !isVirtual)) func countsWakeups() async throws {
+        let sampler = ProcessEnergySampler(estimatesUnreadable: false)
+        _ = await sampler.sampleEnergy()
+        for _ in 0..<200 { usleep(1000) }
+        let (joules, _) = await sampler.sampleEnergy()
+        let owners = await sampler.owners()
+        let own = try #require(owners.first { $0.pid == Ownership.owner(of: getpid()) })
+        #expect(try #require(own.wakeups) >= 50)
+        // The same energy as the sample itself, only grouped.
+        #expect(abs(owners.reduce(0) { $0 + $1.joules } - joules.values.reduce(0, +)) < 0.001)
+    }
+
     @Test(.enabled(if: countsEnergy)) func creditsWorkToTheResponsibleApp() async throws {
         let sampler = ProcessEnergySampler()
         _ = await sampler.sampleEnergy()

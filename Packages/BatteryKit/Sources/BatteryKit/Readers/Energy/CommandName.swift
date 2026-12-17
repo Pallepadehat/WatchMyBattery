@@ -60,7 +60,7 @@ public enum CommandName {
 
     /// The process's command line, from `KERN_PROCARGS2`: the argument count, the executable's path, then the
     /// arguments, each ending in a zero byte. Readable for your own processes.
-    static func arguments(of pid: pid_t) -> [String]? {
+    public static func arguments(of pid: pid_t) -> [String]? {
         var mib: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
         var size = 0
         guard sysctl(&mib, 3, nil, &size, nil, 0) == 0, size > MemoryLayout<Int32>.size else { return nil }
