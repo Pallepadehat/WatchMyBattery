@@ -234,6 +234,17 @@ final class AppSettings {
         didSet { defaults.set(notifiesAboutSleepDrain, forKey: Key.notifiesAboutSleepDrain) }
     }
 
+    /// Send a notification when an app has kept the Mac awake on battery for ``keptAwakeHours``.
+    var notifiesWhenKeptAwake: Bool {
+        didSet { defaults.set(notifiesWhenKeptAwake, forKey: Key.notifiesWhenKeptAwake) }
+    }
+
+    var keptAwakeHours: Int {
+        didSet { defaults.set(keptAwakeHours, forKey: Key.keptAwakeHours) }
+    }
+
+    static let keptAwakeHoursChoices = [2, 4, 8]
+
     /// Send a notification when an accessory's battery runs low.
     var notifiesWhenAccessoryLow: Bool {
         didSet { defaults.set(notifiesWhenAccessoryLow, forKey: Key.notifiesWhenAccessoryLow) }
@@ -388,6 +399,8 @@ final class AppSettings {
         let charged = defaults.integer(forKey: Key.chargedLevel)
         chargedLevel = Self.chargedLevelChoices.contains(charged) ? charged : Fallback.chargedLevel
         notifiesAboutSleepDrain = defaults.bool(forKey: Key.notifiesAboutSleepDrain)
+        notifiesWhenKeptAwake = defaults.bool(forKey: Key.notifiesWhenKeptAwake)
+        keptAwakeHours = defaults.integer(forKey: Key.keptAwakeHours)
         notifiesWhenAccessoryLow = defaults.bool(forKey: Key.notifiesWhenAccessoryLow)
         let accessoryLevel = defaults.integer(forKey: Key.accessoryLowBatteryLevel)
         accessoryLowBatteryLevel = Self.accessoryLowBatteryChoices.contains(accessoryLevel) ? accessoryLevel : Fallback.accessoryLowBatteryLevel
@@ -450,6 +463,8 @@ final class AppSettings {
             Key.chimeSound: ChimeSound.watchMyBattery.rawValue,
             Key.showsSleep: true,
             Key.notifiesAboutSleepDrain: false,
+            Key.notifiesWhenKeptAwake: false,
+            Key.keptAwakeHours: 4,
             Key.historyRetention: HistoryRetention.twoWeeks.rawValue,
             Key.historyPeriod: HistoryPeriod.twoWeeks.rawValue,
             Key.showsDevices: true,
@@ -531,6 +546,8 @@ final class AppSettings {
         static let chimeSound = "chimeSound"
         static let showsSleep = "showsSleep"
         static let notifiesAboutSleepDrain = "notifiesAboutSleepDrain"
+        static let notifiesWhenKeptAwake = "notifiesWhenKeptAwake"
+        static let keptAwakeHours = "keptAwakeHours"
         static let historyRetention = "historyRetention"
         static let historyPeriod = "historyPeriod"
         static let showsDevices = "showsDevices"

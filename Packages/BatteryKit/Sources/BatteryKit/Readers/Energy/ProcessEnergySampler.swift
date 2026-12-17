@@ -1,6 +1,20 @@
 import Darwin
 import Foundation
 
+/// What one owner (see ``Ownership``) used over a sample.
+public struct OwnerUse: Sendable, Equatable {
+    public var pid: pid_t
+    public var joules = 0.0
+    /// How often it woke the processor from idle; `nil` for a process of another user's, whose count can't be read.
+    public var wakeups: Int?
+
+    public init(pid: pid_t, joules: Double = 0, wakeups: Int? = nil) {
+        self.pid = pid
+        self.joules = joules
+        self.wakeups = wakeups
+    }
+}
+
 /// Measures how much power each app is using, in watts.
 ///
 /// The kernel keeps a running total of the energy every process has used
@@ -26,14 +40,17 @@ public actor ProcessEnergySampler {
         var energy: UInt64
         /// CPU time, in Mach time units (ticks of 41.67 ns on Apple silicon, nanoseconds on Intel).
         var cpuTime: UInt64
+        /// How often it has woken the processor from idle.
+        var wakeups: UInt64
         /// When the process started, which tells it apart from a later one given the same ID.
         var started: UInt64
         /// Who its energy counts toward (see ``Ownership``): its app, or the command it's part of.
         var responsiblePID: pid_t
     }
 
-    /// One process's part of the last sample: who it counts toward, its watts, and whether they're an estimate.
-    private typealias ProcessShare = (responsible: pid_t, watts: Double, isEstimated: Bool)
+    /// One process's part of the last sample: who it counts toward, its watts, whether they're an estimate, and how often
+    /// it woke the processor (`nil` when that can't be read).
+    private typealias ProcessShare = (responsible: pid_t, watts: Double, isEstimated: Bool, wakeups: UInt64?)
 
     // MARK: - Properties
 
@@ -47,6 +64,8 @@ public actor ProcessEnergySampler {
     private var pidBuffer: [pid_t] = []
     /// Each process's watts in the last sample, with the app responsible for it: what a slice's breakdown shows.
     private var lastProcesses: [pid_t: ProcessShare] = [:]
+    /// How long the last sample covered.
+    private var lastSeconds = 0.0
     /// The GPU's share of each process. Its readings are taken with the CPU's, so both cover the same span.
     private let gpu = GPUEnergySampler()
 
@@ -122,7 +141,7 @@ public actor ProcessEnergySampler {
             // what was found last time only holds for the same process: the same ID and the same start.
             let before = previous[pid].flatMap { $0.started == usage.started ? $0 : nil }
             let responsible = before?.responsiblePID ?? Ownership.owner(of: pid)
-            current[pid] = Reading(energy: usage.energy, cpuTime: usage.cpuTime, started: usage.started, responsiblePID: responsible)
+            current[pid] = Reading(energy: usage.energy, cpuTime: usage.cpuTime, wakeups: usage.wakeups, started: usage.started, responsiblePID: responsible)
         }
         unreadable = stillUnreadable
         let gpuJoules = gpu.sample()
@@ -148,11 +167,12 @@ public actor ProcessEnergySampler {
             guard let before = previous[pid], before.started == reading.started, reading.energy >= before.energy else { continue }
             if reading.cpuTime > before.cpuTime { measuredCPUSeconds += Double(reading.cpuTime - before.cpuTime) * Self.ticksToSeconds }
             let used = reading.energy - before.energy
+            let wakeups = reading.wakeups >= before.wakeups ? reading.wakeups - before.wakeups : 0
             guard used > 0 else { continue }
             let processJoules = Double(used) / 1_000_000_000
             measuredJoules += processJoules
             joules[reading.responsiblePID, default: 0] += processJoules
-            processes[pid] = (reading.responsiblePID, processJoules / seconds, false)
+            processes[pid] = (reading.responsiblePID, processJoules / seconds, false, wakeups)
         }
         calibration.add(joules: measuredJoules, cpuSeconds: measuredCPUSeconds)
         if estimatesUnreadable {
@@ -164,9 +184,11 @@ public actor ProcessEnergySampler {
         for (pid, used) in gpuJoules {
             let responsible = current[pid]?.responsiblePID ?? Ownership.owner(of: pid)
             joules[responsible, default: 0] += used
-            processes[pid] = (responsible, (processes[pid]?.watts ?? 0) + used / seconds, processes[pid]?.isEstimated ?? false)
+            let known = processes[pid]
+            processes[pid] = (responsible, (known?.watts ?? 0) + used / seconds, known?.isEstimated ?? false, known?.wakeups)
         }
         lastProcesses = processes
+        lastSeconds = seconds
         return (joules, seconds)
     }
 
@@ -176,6 +198,7 @@ public actor ProcessEnergySampler {
         previousTime = nil
         unreadable = [:]
         lastProcesses = [:]
+        lastSeconds = 0
         gpu.reset()
         cpuTimes = [:]
         cpuTimesTakenAt = nil
@@ -212,7 +235,7 @@ public actor ProcessEnergySampler {
             let owner = unreadableOwners[pid] ?? Ownership.owner(of: pid)
             unreadableOwners[pid] = owner
             joules[owner, default: 0] += used * scale
-            processes[pid] = (owner, used * scale / seconds, true)
+            processes[pid] = (owner, used * scale / seconds, true, nil)
         }
         unreadableOwners = unreadableOwners.filter { pids.contains($0.key) }
     }
@@ -261,6 +284,19 @@ public actor ProcessEnergySampler {
             .sorted { $0.watts != $1.watts ? $0.watts > $1.watts : $0.pid < $1.pid }
     }
 
+    /// The last sample by owner (an app with its helpers, or a program of its own): the joules it used and how often it
+    /// woke the processor. Nothing new is measured.
+    public func owners() -> [OwnerUse] {
+        var owners: [pid_t: OwnerUse] = [:]
+        for process in lastProcesses.values {
+            var use = owners[process.responsible] ?? OwnerUse(pid: process.responsible)
+            use.joules += process.watts * lastSeconds
+            if let wakeups = process.wakeups { use.wakeups = (use.wakeups ?? 0) + Int(clamping: wakeups) }
+            owners[process.responsible] = use
+        }
+        return Array(owners.values)
+    }
+
     // MARK: - System calls
 
     /// Fills `pids` with every process's ID, growing it when there are more than fit, and returns how many there are.
@@ -284,7 +320,7 @@ public actor ProcessEnergySampler {
 
     /// The process's lifetime energy use in nanojoules, and when it started, or
     /// `nil` when we may not read them (processes of other users, for example).
-    private static func usage(of pid: pid_t) -> (energy: UInt64, cpuTime: UInt64, started: UInt64)? {
+    private static func usage(of pid: pid_t) -> (energy: UInt64, cpuTime: UInt64, wakeups: UInt64, started: UInt64)? {
         var info = rusage_info_v6()
         let result = withUnsafeMutablePointer(to: &info) { pointer in
             pointer.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) {
@@ -292,7 +328,8 @@ public actor ProcessEnergySampler {
             }
         }
         guard result == 0 else { return nil }
-        return (info.ri_energy_nj, info.ri_user_time &+ info.ri_system_time, info.ri_proc_start_abstime)
+        // `ri_pkg_idle_wkups` (the wake-ups that also brought the whole chip out of idle) are counted in these too.
+        return (info.ri_energy_nj, info.ri_user_time &+ info.ri_system_time, info.ri_interrupt_wkups, info.ri_proc_start_abstime)
     }
 }
 

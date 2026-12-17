@@ -4,6 +4,23 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-17
+
+What happens while you're not looking: what wakes your Mac, what runs in the background, and what keeps it awake.
+
+### Added
+
+- 🌙 **What woke your Mac** ([#105](https://github.com/Pallepadehat/WatchMyBattery/issues/105)), in Settings › Stats › Sleep: the network, Bluetooth, macOS's scheduled upkeep, the charger or someone at the keyboard, with how long it stayed awake and what the battery lost. Open a sleep for its wakes in order. It comes from macOS's own power log, so sleeps from the last week are filled in too.
+- 🔋 **How fast it drains** ([#109](https://github.com/Pallepadehat/WatchMyBattery/issues/109)) with the lid closed and with the display off, beside normal use.
+- ⚙️ **Settings › Stats › Background**, a new tab:
+  - **Helpers and launch agents** ([#107](https://github.com/Pallepadehat/WatchMyBattery/issues/107)), ranked by the battery they used, with the app that installed each one where that can be told.
+  - **Processor wakeups** ([#106](https://github.com/Pallepadehat/WatchMyBattery/issues/106)): how often each app wakes the processor, and the ones that do it all the time while doing little.
+- ☕ **Kept awake for hours** ([#108](https://github.com/Pallepadehat/WatchMyBattery/issues/108)): how long each app kept your Mac awake over the last week. Turn on **Kept Awake for Hours** in Settings › Notifications for a heads-up when an app you're not using has done so on battery for 2, 4 or 8 hours.
+
+### Changed
+
+- The notification after a heavy sleep says what woke your Mac, and opens the sleeps.
+
 ## [0.7.1] - 2026-12-16
 
 Asks for less. macOS 27.3 is stricter about apps that control others or read all your data, so every permission was gone through. WatchMyBattery needs none of those, and now it doesn't read your calendar either.
@@ -487,7 +504,8 @@ The first release.
 - Automatic updates with Sparkle, from EdDSA-signed releases.
 - One-command install, and build, packaging and release scripts.
 
-[Unreleased]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.1...v0.6.2

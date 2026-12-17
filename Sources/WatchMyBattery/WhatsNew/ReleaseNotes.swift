@@ -39,6 +39,23 @@ extension ReleaseNotes {
     /// it describes. Keep each one short: three or four features, the ones people would otherwise miss.
     static let all: [ReleaseNotes] = [
         ReleaseNotes(
+            version: ReleaseVersion(0, 8, 0),
+            headline: "What uses your battery while you're not looking: asleep, with the lid closed, and in the background.",
+            features: [
+                Feature(
+                    symbol: "moon.zzz.fill", color: .purple, title: "What Woke Your Mac",
+                    detail: "The reason for each wake while it slept, how long it stayed up and what the battery lost.",
+                    action: .openSettings(.stats, tab: .sleep)),
+                Feature(
+                    symbol: "gearshape.2.fill", color: .teal, title: "Helpers and Wakeups",
+                    detail: "What the helpers running by themselves cost, which app installed them, and what never lets the processor rest.",
+                    action: .openSettings(.stats, tab: .background)),
+                Feature(
+                    symbol: "cup.and.saucer.fill", color: .brown, title: "Kept Awake for Hours",
+                    detail: "A heads-up when an app you're not using has kept your Mac awake on battery for hours.",
+                    action: .notificationToggle(\.notifiesWhenKeptAwake)),
+            ]),
+        ReleaseNotes(
             version: ReleaseVersion(0, 7, 0),
             headline: "How your battery is ageing, and what you can do about it, in Stats › Health.",
             features: [
@@ -58,7 +75,7 @@ extension ReleaseNotes {
                     symbol: "calendar", color: .orange, title: "Weekly Summary",
                     detail: "A note on Monday morning with how the battery did the week before.",
                     action: .notificationToggle(\.notifiesWeeklySummary)),
-            ])
+            ]),
     ]
 
     /// The release before What's New existed. Someone updating from it (or older) has no version on record yet, so
