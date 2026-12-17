@@ -249,6 +249,16 @@ Looked over for macOS 27.3's new privacy settings. See the [changelog](CHANGELOG
 - [x] Open at Login takes you to System Settings when macOS is waiting for you to allow it
 - [x] Shared code in one place, and what nothing used any more removed
 
+## 0.8.0: sleep and hidden drain
+
+What happens while you're not looking, in Settings › Stats › Sleep and Background. See the [changelog](CHANGELOG.md).
+
+- [x] What woke my Mac: the reason for each wake during sleep, beside how much the battery lost ([#105](https://github.com/Pallepadehat/WatchMyBattery/issues/105))
+- [x] Wakeups per second: how often each app wakes the processor, and the ones that do while doing little ([#106](https://github.com/Pallepadehat/WatchMyBattery/issues/106))
+- [x] Background helpers and launch agents, ranked by the battery they cost, with the app that installed each ([#107](https://github.com/Pallepadehat/WatchMyBattery/issues/107))
+- [x] How long each app kept the Mac awake, and an optional notification when one has for hours ([#108](https://github.com/Pallepadehat/WatchMyBattery/issues/108))
+- [x] How fast the battery drains with the lid closed or the display off, compared with normal use ([#109](https://github.com/Pallepadehat/WatchMyBattery/issues/109))
+
 ## Waiting on a Developer ID
 
 - [ ] Sign with Developer ID and notarize releases, so new users don't have to click "Open Anyway" ([#8](https://github.com/Pallepadehat/WatchMyBattery/issues/8)). This needs a paid Apple Developer Program membership; until then, releases aren't notarized and `install.sh` handles the first launch.
