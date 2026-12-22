@@ -262,6 +262,7 @@ What happens while you're not looking, in Settings › Stats › Sleep and Backg
 ## 0.8.1: the panel, your way
 
 - [x] Edit the panel: drag its parts into order, hide the ones you don't need, or start from Minimal
+- [x] A lighter app: a menu bar animation that costs almost nothing, and a panel with a third less work and far less memory
 
 ## Waiting on a Developer ID
 
