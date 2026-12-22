@@ -47,27 +47,26 @@ extension UsageProfile {
             var macSeconds = 0.0
             var days = 0
             var lastDay = -1
+
+            /// Changed in place, so each app costs one lookup an hour rather than two.
+            mutating func add(_ hour: Hour, joules: Double, day: Int) {
+                running += hour.sampledSeconds
+                self.joules += joules
+                macJoules += hour.systemJoules
+                macSeconds += hour.measuredSeconds
+                if lastDay != day {
+                    lastDay = day
+                    days += 1
+                }
+            }
         }
         var totals: [String: Totals] = [:]
         var day = -1
-        var dayEnd = Date.distantPast
+        var days = DayCursor(calendar: calendar)
         for hour in hours(since: start) where hour.start >= start && hour.sampledSeconds > 0 {
-            if hour.start >= dayEnd {
-                day += 1
-                let dayStart = calendar.startOfDay(for: hour.start)
-                dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart.addingTimeInterval(24 * 3600)
-            }
+            if days.move(to: hour.start) { day += 1 }
             for (key, joules) in hour.appJoules where joules > 0 {
-                var entry = totals[key] ?? Totals()
-                entry.running += hour.sampledSeconds
-                entry.joules += joules
-                entry.macJoules += hour.systemJoules
-                entry.macSeconds += hour.measuredSeconds
-                if entry.lastDay != day {
-                    entry.lastDay = day
-                    entry.days += 1
-                }
-                totals[key] = entry
+                totals[key, default: Totals()].add(hour, joules: joules, day: day)
             }
         }
         var draws: [String: AppDraw] = [:]

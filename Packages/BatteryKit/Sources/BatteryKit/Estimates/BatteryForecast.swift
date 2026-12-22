@@ -310,23 +310,26 @@ public enum ForecastModel {
             var seconds = 0.0
             /// One rate per day that had enough battery time in this hour.
             var dayRates: [Double] = []
+
+            mutating func add(_ hour: UsageProfile.Hour, rate: Double?) {
+                drained += hour.drained
+                seconds += hour.batterySeconds
+                // Hours are one a day for each hour of the day, so each one with enough in it is one more day.
+                if let rate { dayRates.append(rate) }
+            }
         }
         // Keyed by hour of the day, and 0 for weekdays, 1 for weekends, 2 for all days.
         var pools: [Int: Pool] = [:]
         var all = Pool()
+        var day = DayCursor(calendar: calendar)
+        var isWeekend = false
         for hour in profile.hours(since: since) where hour.start < today && hour.batterySeconds > 0 {
             let hourOfDay = calendar.component(.hour, from: hour.start)
-            let kind = calendar.isDateInWeekend(hour.start) ? 1 : 0
+            if day.move(to: hour.start) { isWeekend = calendar.isDateInWeekend(hour.start) }
             let rate = hour.batterySeconds >= BatteryForecast.minimumHourSeconds ? Double(hour.drained) / (hour.batterySeconds / 3600) : nil
-            for key in [hourOfDay * 3 + kind, hourOfDay * 3 + 2] {
-                pools[key, default: Pool()].drained += hour.drained
-                pools[key, default: Pool()].seconds += hour.batterySeconds
-                // Hours are one a day for each hour of the day, so each one with enough in it is one more day.
-                if let rate { pools[key, default: Pool()].dayRates.append(rate) }
-            }
-            all.drained += hour.drained
-            all.seconds += hour.batterySeconds
-            if let rate { all.dayRates.append(rate) }
+            pools[hourOfDay * 3 + (isWeekend ? 1 : 0), default: Pool()].add(hour, rate: rate)
+            pools[hourOfDay * 3 + 2, default: Pool()].add(hour, rate: rate)
+            all.add(hour, rate: rate)
         }
 
         func band(_ pool: Pool, daysNeeded: Int) -> Band? {
