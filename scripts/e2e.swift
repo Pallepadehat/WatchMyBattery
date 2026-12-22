@@ -11,7 +11,7 @@
 //
 // Every run is isolated (`--isolated <folder>`): its own settings, a history store in a temporary folder, no
 // updater, no keyboard shortcut, so it runs safely next to the copy you use. A second battery shows up in the menu
-// bar while it runs. Don't click it: that would close the panel the panel scenario measures.
+// bar while it runs. Leave it alone, as using it adds to the numbers.
 //
 // It exits with 1 when the app fails a check, or (unless --report-only) goes over a budget, or over the baseline by
 // more than its tolerance on the Mac that recorded the baseline.
@@ -444,7 +444,10 @@ if let jsonPath = options.jsonPath {
         .write(to: URL(fileURLWithPath: jsonPath))
 }
 if options.updateBaseline {
-    let updated = Baseline(machine: machine, recorded: Date().formatted(.iso8601.year().month().day()), results: results)
+    // Scenarios that weren't measured (left out with `--only`, or failed) keep the numbers they had on this Mac.
+    let kept = baseline?.machine == machine ? baseline?.results ?? [:] : [:]
+    let updated = Baseline(
+        machine: machine, recorded: Date().formatted(.iso8601.year().month().day()), results: kept.merging(results) { _, new in new })
     if let data = try? encoder.encode(updated), (try? (data + Data("\n".utf8)).write(to: baselineURL)) != nil {
         print("\nRecorded the baseline in \(baselineURL.path)")
     } else {

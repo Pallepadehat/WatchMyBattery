@@ -48,7 +48,6 @@ final class BatteryPanelController: NSObject, NSWindowDelegate {
         }
         statusItem.button?.highlight(true)
 
-        guard !LaunchOptions.keepsPanelOpen else { return }
         // Clicks in other apps (and on the desktop) close it, the way a menu would.
         outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             MainActor.assumeIsolated { self?.close() }
@@ -56,7 +55,7 @@ final class BatteryPanelController: NSObject, NSWindowDelegate {
     }
 
     func close() {
-        guard let panel, isShown else { return }
+        guard let panel, isShown, !LaunchOptions.keepsPanelOpen else { return }
         DragToQuitController.shared.cancel()
         if let outsideClickMonitor { NSEvent.removeMonitor(outsideClickMonitor) }
         outsideClickMonitor = nil
@@ -79,7 +78,7 @@ final class BatteryPanelController: NSObject, NSWindowDelegate {
     /// Clicking our own menu bar icon or another app's window takes key status away.
     func windowDidResignKey(_ notification: Notification) {
         // A drag out of the panel keeps it open until the drop is done.
-        guard !DragToQuitController.shared.isDragging, !LaunchOptions.keepsPanelOpen else { return }
+        guard !DragToQuitController.shared.isDragging else { return }
         close()
     }
 
