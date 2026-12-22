@@ -65,7 +65,11 @@ final class BatteryPanelController: NSObject, NSWindowDelegate {
             context.duration = 0.1
             panel.animator().alphaValue = 0
         } completionHandler: {
-            MainActor.assumeIsolated { panel.orderOut(nil) }
+            MainActor.assumeIsolated {
+                panel.orderOut(nil)
+                // Once it's out of sight, so the panel doesn't switch back while it fades.
+                self.model.isEditingPanel = false
+            }
         }
     }
 

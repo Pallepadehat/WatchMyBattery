@@ -259,6 +259,10 @@ What happens while you're not looking, in Settings › Stats › Sleep and Backg
 - [x] How long each app kept the Mac awake, and an optional notification when one has for hours ([#108](https://github.com/Pallepadehat/WatchMyBattery/issues/108))
 - [x] How fast the battery drains with the lid closed or the display off, compared with normal use ([#109](https://github.com/Pallepadehat/WatchMyBattery/issues/109))
 
+## 0.8.1: the panel, your way
+
+- [x] Edit the panel: drag its parts into order, hide the ones you don't need, or start from Minimal
+
 ## Waiting on a Developer ID
 
 - [ ] Sign with Developer ID and notarize releases, so new users don't have to click "Open Anyway" ([#8](https://github.com/Pallepadehat/WatchMyBattery/issues/8)). This needs a paid Apple Developer Program membership; until then, releases aren't notarized and `install.sh` handles the first launch.

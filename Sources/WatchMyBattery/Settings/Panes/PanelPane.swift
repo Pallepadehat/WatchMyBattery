@@ -1,4 +1,5 @@
 import AppKit
+import BatteryKit
 import SwiftUI
 
 /// Settings › Panel: what the panel shows, and the apps it leaves out.
@@ -8,6 +9,16 @@ struct PanelPane: View {
     var body: some View {
         @Bindable var settings = model.settings
         Form {
+            Section {
+                LabeledContent {
+                    Button("Edit…") { model.editPanel() }
+                        .disabled(!model.battery.snapshot.hasBattery)
+                } label: {
+                    SettingLabel("Edit Panel", symbol: "slider.horizontal.3", color: .blue) {
+                        Text("Drag its parts into the order you like, and hide the ones you don't need.")
+                    }
+                }
+            }
             Section {
                 Picker(selection: $settings.centerLabel) {
                     ForEach(CenterLabel.allCases) { label in

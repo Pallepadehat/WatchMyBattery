@@ -70,14 +70,18 @@ struct BatteryPanelView: View {
         .animation(.snappy(duration: 0.3), value: model.battery.health)
         .animation(.snappy(duration: 0.3), value: SleepSection.applies(to: model.sleep))
         .animation(.snappy(duration: 0.3), value: model.updater.availableVersion)
+        .animation(.snappy(duration: 0.3), value: isEditing)
     }
+
+    /// Being rearranged. A Mac without a battery has too little in its panel for that.
+    private var isEditing: Bool { model.isEditingPanel && snapshot.hasBattery }
 
     // MARK: - Header and footer
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Battery")
+                Text(isEditing ? "Edit Panel" : "Battery")
                     .font(.system(size: 13, weight: .bold))
                 if LaunchOptions.isIsolated {
                     // An end-to-end check's copy, next to the real app: say so, so nobody mistakes its blank settings.
@@ -99,7 +103,7 @@ struct BatteryPanelView: View {
             }
             // Like the system's Battery menu, the state goes with the power source ("Fully Charged"), so the rows
             // below only hold values. Low Power Mode has its own switch, so the header doesn't repeat it.
-            Text(powerSourceDescription)
+            Text(isEditing ? "Drag to rearrange. Switch off what you don't need." : powerSourceDescription)
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
         }
@@ -125,40 +129,81 @@ struct BatteryPanelView: View {
                 .padding(.horizontal, Self.inset)
                 .padding(.bottom, 5)
 
-            VStack(spacing: 0) {
-                MenuRow("Battery Settings…") {
-                    close()
-                    model.openBatterySettings()
-                }
-                MenuRow("WatchMyBattery Settings…") {
-                    close()
-                    model.openSettings()
-                }
+            if isEditing {
+                editorButtons
+            } else {
+                menuItems
             }
-            .padding(.horizontal, 5)
-            .padding(.bottom, 5)
         }
+    }
+
+    private var menuItems: some View {
+        VStack(spacing: 0) {
+            if snapshot.hasBattery {
+                MenuRow("Edit Panel…") { model.isEditingPanel = true }
+            }
+            MenuRow("Battery Settings…") {
+                close()
+                model.openBatterySettings()
+            }
+            MenuRow("WatchMyBattery Settings…") {
+                close()
+                model.openSettings()
+            }
+        }
+        .padding(.horizontal, 5)
+        .padding(.bottom, 5)
+    }
+
+    private var editorButtons: some View {
+        HStack {
+            Button("Reset") {
+                withAnimation(.snappy(duration: 0.3)) { model.settings.panelLayout = .standard }
+            }
+            .disabled(model.settings.panelLayout == .standard)
+            .help("Shows everything again, in the original order.")
+            Spacer()
+            Button("Done") { model.isEditingPanel = false }
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
+        }
+        .padding(.horizontal, Self.inset)
+        .padding(.top, 5)
+        .padding(.bottom, 12)
     }
 
     // MARK: - The scrolling content
 
-    /// The gauge, the details and the sections: the part that scrolls when the screen is short.
-    private var scrollingContent: some View {
+    /// The gauge, the details and the sections, or the editor: the part that scrolls when the screen is short.
+    @ViewBuilder private var scrollingContent: some View {
+        if isEditing {
+            PanelEditor(settings: model.settings, available: availableItems)
+                // The rows have a margin of their own, for the highlight of the one being dragged.
+                .padding(.horizontal, Self.cardInset)
+                .padding(.top, 12)
+                .transition(.opacity)
+        } else {
+            panelContent
+                .transition(.opacity)
+        }
+    }
+
+    private var panelContent: some View {
         VStack(alignment: .leading, spacing: 0) {
             if snapshot.hasBattery {
-                gauge
-                inspectorCards
-                details
-                notices
-                accessoriesSection
-                sleepSection
-                historySection
+                ForEach(PanelLayout.blocks(of: shownItems)) { block in
+                    if block.hasDivider { sectionDivider }
+                    blockContent(block)
+                }
             } else {
                 Text("This Mac doesn't have a battery.")
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, Self.inset)
                     .padding(.vertical, 12)
-                accessoriesSection
+                if model.settings.showsAccessories, hasContent(.accessories) {
+                    sectionDivider
+                    accessoriesSection
+                }
             }
 
             if let version = model.updater.availableVersion {
@@ -182,6 +227,57 @@ struct BatteryPanelView: View {
                 )
                 .modifier(PanelCardPlacement())
             }
+        }
+        // The readings rows show them, and a plugged-in Mac needs them to tell why charging is paused.
+        .modifier(
+            BatteryReadingsRefresh(
+                battery: model.battery, isActive: model.isPanelOpen && (model.settings.showsBatteryReadings || snapshot.isPluggedIn)))
+    }
+
+    /// What this Mac and the settings allow for, whether or not there's something to show right now: what the editor
+    /// lists.
+    private var availableItems: Set<PanelItem> {
+        var items = Set(PanelItem.allCases)
+        if !model.chargeLimit.isSupported { items.remove(.chargeLimit) }
+        if !model.lowPowerMode.isSupported { items.remove(.lowPowerMode) }
+        if !model.settings.recordsHistory { items.subtract([.insights, .history]) }
+        return items
+    }
+
+    /// What the panel shows right now, in order. The cards' place is kept with the insights hidden, for the notices
+    /// that need an answer (a low battery, an app that didn't quit).
+    private var shownItems: [PanelItem] {
+        let layout = model.settings.panelLayout
+        return layout.order.filter { (layout.shows($0) || $0 == .insights) && hasContent($0) }
+    }
+
+    /// There's something to show for an item right now. One without is left out before the panel is laid out, so it
+    /// leaves no gap or line behind.
+    private func hasContent(_ item: PanelItem) -> Bool {
+        switch item {
+        case .battery, .temperature, .voltage: true
+        case .timeLeft: ChargeProgressRow.applies(to: snapshot) || TimeRow.applies(to: snapshot)
+        case .charger: model.battery.adapter != nil
+        case .health: model.battery.health.map { !$0.isEmpty } ?? false
+        case .chargeLimit: model.chargeLimit.isSupported
+        case .lowPowerMode: model.lowPowerMode.isSupported
+        case .insights: hasNotices
+        case .accessories: !model.accessories.accessories.isEmpty
+        case .sleep: SleepSection.applies(to: model.sleep)
+        case .history: model.settings.recordsHistory
+        }
+    }
+
+    @ViewBuilder private func blockContent(_ block: PanelLayout.Block) -> some View {
+        switch block.items.first {
+        case .battery:
+            gauge
+            inspectorCards
+        case .insights: notices
+        case .accessories: accessoriesSection
+        case .sleep: sleepSection
+        case .history: historySection
+        default: details(block.items, top: block.hasDivider ? 8 : 6)
         }
     }
 
@@ -249,8 +345,20 @@ struct BatteryPanelView: View {
     }
 
     /// The details, one rhythm for all of them: a label on the left, its value on the right.
-    private var details: some View {
+    private func details(_ items: [PanelItem], top: CGFloat) -> some View {
         VStack(spacing: Self.rowSpacing) {
+            ForEach(items) { item in
+                detailRow(item)
+                    .transition(.opacity)
+            }
+        }
+        .padding(.horizontal, Self.inset)
+        .padding(.top, top)
+    }
+
+    @ViewBuilder private func detailRow(_ item: PanelItem) -> some View {
+        switch item {
+        case .timeLeft:
             if ChargeProgressRow.applies(to: snapshot) {
                 ChargeProgressRow(
                     snapshot: snapshot, usesColor: model.settings.usesColor,
@@ -264,37 +372,37 @@ struct BatteryPanelView: View {
                 TimeRow(snapshot: snapshot, estimate: model.battery.estimate, estimates: model.estimates, focusedApp: focusedApp)
                     .frame(minHeight: Self.rowHeight)
             }
+        case .charger:
             if let adapter = model.battery.adapter {
                 ChargerRow(adapter: adapter, chargerWatts: model.usage.chargerWatts, note: chargingNote)
                     .frame(minHeight: Self.rowHeight)
-                    .transition(.opacity)
             }
-            if let health = model.battery.health, !health.isEmpty {
+        case .health:
+            if let health = model.battery.health {
                 HealthRow(health: health)
                     .frame(minHeight: Self.rowHeight)
-                    .transition(.opacity)
             }
-            if model.settings.showsChargeLimit, model.chargeLimit.isSupported {
-                ChargeLimitRow(chargeLimit: model.chargeLimit)
-                    .frame(minHeight: Self.rowHeight)
-                    .transition(.opacity)
-            }
-            if model.settings.showsBatteryReadings {
-                BatteryReadingsRows(battery: model.battery, usesColor: model.settings.usesColor, rowHeight: Self.rowHeight)
-            }
-            if model.lowPowerMode.isSupported {
-                LowPowerModeRow(isOn: snapshot.isLowPowerModeOn, isChanging: model.lowPowerMode.isChanging) { on in
-                    setLowPowerMode(on)
-                }
+        case .chargeLimit:
+            ChargeLimitRow(chargeLimit: model.chargeLimit)
                 .frame(minHeight: Self.rowHeight)
+        case .temperature:
+            BatteryReadingsRow(reading: .temperature, battery: model.battery, usesColor: model.settings.usesColor, rowHeight: Self.rowHeight)
+        case .voltage:
+            BatteryReadingsRow(reading: .electrical, battery: model.battery, usesColor: model.settings.usesColor, rowHeight: Self.rowHeight)
+        case .lowPowerMode:
+            LowPowerModeRow(isOn: snapshot.isLowPowerModeOn, isChanging: model.lowPowerMode.isChanging) { on in
+                setLowPowerMode(on)
             }
+            .frame(minHeight: Self.rowHeight)
+        case .battery, .insights, .accessories, .sleep, .history:
+            EmptyView()
         }
-        .padding(.horizontal, Self.inset)
-        .padding(.top, 6)
-        // The readings rows show them, and a plugged-in Mac needs them to tell why charging is paused.
-        .modifier(
-            BatteryReadingsRefresh(
-                battery: model.battery, isActive: model.isPanelOpen && (model.settings.showsBatteryReadings || snapshot.isPluggedIn)))
+    }
+
+    private var showsInsightCards: Bool { model.settings.showsInsights && InsightCards.hasAny(model.insights) }
+
+    private var hasNotices: Bool {
+        chargingNote != nil || model.lowPowerMode.suggests(for: snapshot) || showsInsightCards || model.usage.refusal != nil
     }
 
     /// What there's something to say about: why charging is slow, a low battery, insights, an app that didn't quit.
@@ -312,7 +420,7 @@ struct BatteryPanelView: View {
             .modifier(PanelCardPlacement())
         }
 
-        if model.settings.showsInsights, InsightCards.hasAny(model.insights) {
+        if showsInsightCards {
             InsightCards(insights: model.insights)
                 .modifier(PanelCardPlacement())
         }
@@ -333,44 +441,34 @@ struct BatteryPanelView: View {
         }
     }
 
-    /// Connected accessories with a battery, when there are any.
-    @ViewBuilder private var accessoriesSection: some View {
-        let accessories = model.accessories.accessories
-        if model.settings.showsAccessories, !accessories.isEmpty {
-            sectionDivider
-            AccessoriesSection(accessories: accessories, monitor: model.accessories)
-                .padding(.horizontal, Self.inset)
-                .padding(.top, 8)
-                .transition(.opacity)
-        }
-    }
-
-    @ViewBuilder private var sleepSection: some View {
-        if model.settings.showsSleep, SleepSection.applies(to: model.sleep) {
-            sectionDivider
-            SleepSection(sleep: model.sleep, usesColor: model.settings.usesColor, rowHeight: Self.rowHeight)
-                .padding(.horizontal, Self.inset)
-                .padding(.top, 8)
-                .transition(.opacity)
-        }
-    }
-
-    @ViewBuilder private var historySection: some View {
-        if model.settings.recordsHistory {
-            @Bindable var settings = model.settings
-            sectionDivider
-            HistorySection(
-                recorder: model.history, snapshot: snapshot, usesColor: model.settings.usesColor, isVisible: model.isPanelOpen,
-                isExpanded: $settings.showsHistory, range: $settings.historyRange,
-                forecast: settings.showsForecast ? model.forecast : nil,
-                openHistory: { key in
-                    close()
-                    model.openHistory(app: key)
-                }
-            )
+    /// Connected accessories with a battery.
+    private var accessoriesSection: some View {
+        AccessoriesSection(accessories: model.accessories.accessories, monitor: model.accessories)
             .padding(.horizontal, Self.inset)
             .padding(.top, 8)
-        }
+            .transition(.opacity)
+    }
+
+    private var sleepSection: some View {
+        SleepSection(sleep: model.sleep, usesColor: model.settings.usesColor, rowHeight: Self.rowHeight)
+            .padding(.horizontal, Self.inset)
+            .padding(.top, 8)
+            .transition(.opacity)
+    }
+
+    private var historySection: some View {
+        @Bindable var settings = model.settings
+        return HistorySection(
+            recorder: model.history, snapshot: snapshot, usesColor: model.settings.usesColor, isVisible: model.isPanelOpen,
+            isExpanded: $settings.showsHistory, range: $settings.historyRange,
+            forecast: settings.showsForecast ? model.forecast : nil,
+            openHistory: { key in
+                close()
+                model.openHistory(app: key)
+            }
+        )
+        .padding(.horizontal, Self.inset)
+        .padding(.top, 8)
     }
 
     /// The line above each section.
