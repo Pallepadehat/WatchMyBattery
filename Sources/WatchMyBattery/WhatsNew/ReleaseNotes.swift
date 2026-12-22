@@ -39,6 +39,15 @@ extension ReleaseNotes {
     /// it describes. Keep each one short: three or four features, the ones people would otherwise miss.
     static let all: [ReleaseNotes] = [
         ReleaseNotes(
+            version: ReleaseVersion(0, 8, 1),
+            headline: "The panel, your way: as little or as much as you like, in the order you like.",
+            features: [
+                Feature(
+                    symbol: "slider.horizontal.3", color: .blue, title: "Edit Panel",
+                    detail: "Drag its parts into place, hide what you don't need, or start from Minimal. It's at the bottom of the panel, too.",
+                    action: .openSettings(.panel))
+            ]),
+        ReleaseNotes(
             version: ReleaseVersion(0, 8, 0),
             headline: "What uses your battery while you're not looking: asleep, with the lid closed, and in the background.",
             features: [

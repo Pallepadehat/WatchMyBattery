@@ -123,10 +123,10 @@ struct ChargingNoteCard: View {
         case .pausedWhileHot(let temperature):
             String(
                 localized:
-                    "It's \(BatteryReadingsRows.format(temperature: temperature)). macOS holds charging back while the battery is this warm, and carries on by itself once it cools."
+                    "It's \(BatteryReadingsRow.format(temperature: temperature)). macOS holds charging back while the battery is this warm, and carries on by itself once it cools."
             )
         case .slowedByHeat(let temperature):
-            String(localized: "It's \(BatteryReadingsRows.format(temperature: temperature)), so macOS charges more gently until it cools down.")
+            String(localized: "It's \(BatteryReadingsRow.format(temperature: temperature)), so macOS charges more gently until it cools down.")
         case .adapterTooWeak(let adapterWatts, let systemWatts):
             String(
                 localized:

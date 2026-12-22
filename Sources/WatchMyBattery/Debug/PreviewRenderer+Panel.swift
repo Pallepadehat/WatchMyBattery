@@ -55,6 +55,10 @@
                     percentage: 62, powerSource: .powerAdapter, chargeState: .charging, timeRemaining: 40 * 60, chargeTarget: 85,
                     targetReason: .chargeLimit)
             ),
+            // 0.8.1: being edited, pared down to the minimum, and rearranged with sections above rows.
+            ("editing", BatterySnapshot(percentage: 64, powerSource: .battery, chargeState: .discharging, timeRemaining: 4 * 3600 + 50 * 60)),
+            ("minimal", BatterySnapshot(percentage: 64, powerSource: .battery, chargeState: .discharging, timeRemaining: 4 * 3600 + 50 * 60)),
+            ("rearranged", BatterySnapshot(percentage: 64, powerSource: .battery, chargeState: .discharging, timeRemaining: 4 * 3600 + 50 * 60)),
         ]
 
         /// The charger in each 0.4.0 state, what the Mac draws, and what comes in from the charger.
@@ -95,7 +99,11 @@
                         .environment(\.colorScheme, scheme)
                     let url = folder.appending(path: "panel-\(name)-\(suffix(scheme)).png")
                     // ImageRenderer can't draw a scroll view, so the capped panel is drawn in a window instead.
-                    if model.panelMaxHeight.isFinite { saveInWindow(view, scheme: scheme, scrolledBy: 120, to: url) } else { save(view, to: url) }
+                    if model.panelMaxHeight.isFinite {
+                        saveInWindow(view, scheme: scheme, scrolledBy: name == "short" ? 120 : 0, to: url)
+                    } else {
+                        save(view, to: url)
+                    }
                 }
             }
         }
@@ -145,9 +153,32 @@
             if name == "short" { model.panelMaxHeight = 560 }
             if name == "short" || name == "care" || name == "limit" { previewSleep(model.sleep, now: Date()) }
             previewProcesses(name, in: model.usage, apps: apps)
+            previewLayout(name, in: model)
             // The estimates, from the history just set up.
             model.battery.reestimate()
             return model
+        }
+
+        /// The arrangements of 0.8.1's panel states.
+        private static func previewLayout(_ name: String, in model: AppModel) {
+            switch name {
+            case "editing":
+                // Drawn in a window, as ImageRenderer can't draw the switches.
+                model.panelMaxHeight = 800
+                model.isEditingPanel = true
+                model.settings.panelLayout.setShows(.voltage, false)
+                model.settings.panelLayout.setShows(.sleep, false)
+            case "minimal":
+                model.settings.panelLayout.apply(.minimal)
+            case "rearranged":
+                model.accessories.preview(AccessoryMonitor.samples)
+                previewSleep(model.sleep, now: Date())
+                model.settings.panelLayout = PanelLayout(
+                    order: [.sleep, .health, .temperature, .battery, .timeLeft, .accessories, .lowPowerMode, .history],
+                    hidden: [.voltage, .chargeLimit])
+            default:
+                break
+            }
         }
 
         /// The accessories each panel state shows.
