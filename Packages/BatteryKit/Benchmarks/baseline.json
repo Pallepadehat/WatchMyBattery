@@ -1,31 +1,46 @@
 {
   "machine" : "Mac15,6, Apple M3 Pro",
-  "recorded" : "2026-11-11",
+  "recorded" : "2026-12-22",
   "results" : {
+    "chargeTime.estimate" : {
+      "iterations" : 12127,
+      "medianNanoseconds" : 2307.588439020368,
+      "minimumNanoseconds" : 2285.4614496577883
+    },
     "estimates.sliceShares" : {
-      "iterations" : 286464,
-      "medianNanoseconds" : 108.10607964700625,
-      "minimumNanoseconds" : 104.43109779937444
+      "iterations" : 270536,
+      "medianNanoseconds" : 108.65867758819529,
+      "minimumNanoseconds" : 106.2487986811367
+    },
+    "forecast.compute" : {
+      "iterations" : 249,
+      "medianNanoseconds" : 120751.50602409638,
+      "minimumNanoseconds" : 120253.01204819277
+    },
+    "forecast.idle" : {
+      "iterations" : 202,
+      "medianNanoseconds" : 146524.75247524751,
+      "minimumNanoseconds" : 145784.24257425743
     },
     "gauge.layout" : {
-      "iterations" : 274299,
-      "medianNanoseconds" : 105.4326957079683,
-      "minimumNanoseconds" : 104.24011024466003
+      "iterations" : 262358,
+      "medianNanoseconds" : 113.71341830628378,
+      "minimumNanoseconds" : 112.61139359196213
     },
     "glint.frames" : {
-      "iterations" : 72023,
-      "medianNanoseconds" : 395.6427113560946,
-      "minimumNanoseconds" : 393.25805645418825
+      "iterations" : 71427,
+      "medianNanoseconds" : 414.2942024724544,
+      "minimumNanoseconds" : 411.2246209416607
     },
     "history.appEnergy" : {
-      "iterations" : 191,
-      "medianNanoseconds" : 154821.11518324606,
-      "minimumNanoseconds" : 154244.32984293194
+      "iterations" : 165,
+      "medianNanoseconds" : 179985.10303030303,
+      "minimumNanoseconds" : 178121.9696969697
     },
     "history.levelBuckets" : {
-      "iterations" : 6906,
-      "medianNanoseconds" : 3972.7470315667533,
-      "minimumNanoseconds" : 3915.5564726324933
+      "iterations" : 6784,
+      "medianNanoseconds" : 4259.2681308962265,
+      "minimumNanoseconds" : 4204.654333726415
     },
     "history.load" : {
       "iterations" : 5,
@@ -33,19 +48,19 @@
       "minimumNanoseconds" : 6083650
     },
     "history.recordLevel" : {
-      "iterations" : 244294,
-      "medianNanoseconds" : 93.11935618557968,
-      "minimumNanoseconds" : 86.23096760460756
+      "iterations" : 304808,
+      "medianNanoseconds" : 107.11210007611349,
+      "minimumNanoseconds" : 100.72255977533398
     },
     "history.recordSample" : {
-      "iterations" : 176,
-      "medianNanoseconds" : 168861.26704545456,
-      "minimumNanoseconds" : 168236.97727272726
+      "iterations" : 3671,
+      "medianNanoseconds" : 8119.14328520839,
+      "minimumNanoseconds" : 8053.845546172705
     },
     "history.sampledTime" : {
-      "iterations" : 9809,
-      "medianNanoseconds" : 3128.0880823733305,
-      "minimumNanoseconds" : 3075.5896625547966
+      "iterations" : 9007,
+      "medianNanoseconds" : 3325.899300544021,
+      "minimumNanoseconds" : 3290.177084489841
     },
     "history.save" : {
       "iterations" : 6,
@@ -53,39 +68,104 @@
       "minimumNanoseconds" : 4648236.166666667
     },
     "history.sinceUnplugged" : {
-      "iterations" : 693668,
-      "medianNanoseconds" : 42.12581955632954,
-      "minimumNanoseconds" : 42.04551024409372
+      "iterations" : 668101,
+      "medianNanoseconds" : 45.04920214159237,
+      "minimumNanoseconds" : 44.60409578791231
     },
     "iconPalette.dominantColor" : {
-      "iterations" : 9590,
-      "medianNanoseconds" : 3127.176746611053,
-      "minimumNanoseconds" : 3123.414181438999
+      "iterations" : 8679,
+      "medianNanoseconds" : 3326.852171909206,
+      "minimumNanoseconds" : 3216.773245765641
+    },
+    "insights.newApps" : {
+      "iterations" : 137,
+      "medianNanoseconds" : 219521.89781021897,
+      "minimumNanoseconds" : 215087.2919708029
+    },
+    "insights.usualDrain" : {
+      "iterations" : 192,
+      "medianNanoseconds" : 153643.66145833334,
+      "minimumNanoseconds" : 152523.21875
     },
     "powerSource.read" : {
-      "iterations" : 724,
-      "medianNanoseconds" : 37908.9544198895,
-      "minimumNanoseconds" : 37551.335635359115
+      "iterations" : 714,
+      "medianNanoseconds" : 39521.533613445376,
+      "minimumNanoseconds" : 38369.163865546216
+    },
+    "profile.appDraws" : {
+      "iterations" : 48,
+      "medianNanoseconds" : 607743.0625,
+      "minimumNanoseconds" : 602098.9583333334
+    },
+    "profile.appEnergy" : {
+      "iterations" : 83,
+      "medianNanoseconds" : 357868.9759036145,
+      "minimumNanoseconds" : 354079.8192771084
+    },
+    "profile.days" : {
+      "iterations" : 2428,
+      "medianNanoseconds" : 10449.49546952224,
+      "minimumNanoseconds" : 10352.330313014827
+    },
+    "profile.ledgerDay" : {
+      "iterations" : 683,
+      "medianNanoseconds" : 41802.342606149345,
+      "minimumNanoseconds" : 41253.66032210834
+    },
+    "profile.recordSample" : {
+      "iterations" : 7584,
+      "medianNanoseconds" : 3940.340321729958,
+      "minimumNanoseconds" : 3896.987078059072
+    },
+    "report.appYear" : {
+      "iterations" : 2,
+      "medianNanoseconds" : 15864750,
+      "minimumNanoseconds" : 15761875
+    },
+    "report.year" : {
+      "iterations" : 2,
+      "medianNanoseconds" : 14269833.5,
+      "minimumNanoseconds" : 14191979
     },
     "runaway.add" : {
-      "iterations" : 7112,
-      "medianNanoseconds" : 4185.841957255343,
-      "minimumNanoseconds" : 4169.900590551181
+      "iterations" : 7181,
+      "medianNanoseconds" : 4146.242445341874,
+      "minimumNanoseconds" : 4118.959754908787
     },
     "sampler.sampleEnergy" : {
-      "iterations" : 31,
-      "medianNanoseconds" : 847747.3225806452,
-      "minimumNanoseconds" : 787592.7419354839
+      "iterations" : 36,
+      "medianNanoseconds" : 801616.9166666666,
+      "minimumNanoseconds" : 749459.5
+    },
+    "session.choose" : {
+      "iterations" : 6021,
+      "medianNanoseconds" : 5038.476498920445,
+      "minimumNanoseconds" : 4870.349609699386
     },
     "smoother.add" : {
-      "iterations" : 593,
-      "medianNanoseconds" : 49008.64249578415,
-      "minimumNanoseconds" : 48837.68971332209
+      "iterations" : 594,
+      "medianNanoseconds" : 49362.232323232325,
+      "minimumNanoseconds" : 48242.84511784512
+    },
+    "store.open" : {
+      "iterations" : 2,
+      "medianNanoseconds" : 12797708.5,
+      "minimumNanoseconds" : 12334770.5
+    },
+    "store.recordSample" : {
+      "iterations" : 19,
+      "medianNanoseconds" : 1448478.105263158,
+      "minimumNanoseconds" : 1320616.2105263157
     },
     "systemPower.currentWatts" : {
-      "iterations" : 2132,
-      "medianNanoseconds" : 14311.816135084428,
-      "minimumNanoseconds" : 13846.310037523452
+      "iterations" : 2017,
+      "medianNanoseconds" : 14519.687159147248,
+      "minimumNanoseconds" : 14353.143777887952
+    },
+    "weeklySummary" : {
+      "iterations" : 96,
+      "medianNanoseconds" : 314696.1875,
+      "minimumNanoseconds" : 310491.3229166667
     }
   }
 }
