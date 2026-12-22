@@ -19,7 +19,7 @@ struct BatteryIcon: Hashable {
     var isLowPowerModeOn: Bool
     /// The level macOS charges to, 0–1: where the charging glint comes to rest.
     var chargeTarget: Double
-    /// How the icon moves (chosen in Settings), and where in its cycle it is, 0–1 (see ``ChargingAnimator``). A still
+    /// How the icon moves (chosen in Settings), and where in its cycle it is, 0–1 (see ``MenuBarMotionView``). A still
     /// icon has neither.
     var motion: MenuBarMotion?
     var animationPhase: Double?
@@ -116,6 +116,43 @@ struct BatteryIcon: Hashable {
         image.isTemplate = accentColor == nil
         image.accessibilityDescription = accessibilityLabel
         return image
+    }
+
+    /// The icon at rest.
+    var still: BatteryIcon {
+        var icon = self
+        icon.motion = nil
+        icon.animationPhase = nil
+        return icon
+    }
+
+    /// The icon as pixels, for a dark or light menu bar: a frame for ``MenuBarMotionView``. It looks as it does when the
+    /// status item draws it, a monochrome one tinted the same way.
+    func bitmap(isDark: Bool, scale: CGFloat) -> CGImage? {
+        var icon = self
+        icon.drawsForDarkBar = isDark
+        let image = icon.image()
+        let bounds = CGRect(origin: .zero, size: image.size)
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+            let context = CGContext(
+                data: nil, width: Int((bounds.width * scale).rounded(.up)), height: Int((bounds.height * scale).rounded(.up)),
+                bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+            // The system colours have shades of their own in the menu bar.
+            let appearance = NSAppearance(named: isDark ? .vibrantDark : .vibrantLight)
+        else { return nil }
+        context.scaleBy(x: scale, y: scale)
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
+        appearance.performAsCurrentDrawingAppearance {
+            image.draw(in: bounds)
+            if image.isTemplate {
+                context.setBlendMode(.sourceIn)
+                context.setFillColor(NSColor.labelColor.cgColor)
+                context.fill(bounds)
+            }
+        }
+        return context.makeImage()
     }
 
     /// The colours one image is drawn in.
