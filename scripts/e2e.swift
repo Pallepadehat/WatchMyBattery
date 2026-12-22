@@ -11,7 +11,7 @@
 //
 // Every run is isolated (`--isolated <folder>`): its own settings, a history store in a temporary folder, no
 // updater, no keyboard shortcut, so it runs safely next to the copy you use. A second battery shows up in the menu
-// bar while it runs. Don't click it: the panel scenario needs the panel to stay open.
+// bar while it runs. Leave it alone, as using it adds to the numbers.
 //
 // It exits with 1 when the app fails a check, or (unless --report-only) goes over a budget, or over the baseline by
 // more than its tolerance on the Mac that recorded the baseline.
@@ -155,6 +155,14 @@ final class RunningApp {
             memoryMegabytes: after.footprintBytes / 1_048_576)
     }
 
+    /// Whether its panel is on screen: the only window of its that floats at the level of a pop-up menu.
+    var isPanelOnScreen: Bool {
+        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[CFString: Any]] ?? []
+        return windows.contains {
+            $0[kCGWindowOwnerPID] as? pid_t == pid && $0[kCGWindowLayer] as? Int == Int(CGWindowLevelForKey(.popUpMenuWindow))
+        }
+    }
+
     /// Quits it the way the menu's Quit does, so it saves what it has. `false` if it didn't go.
     func quit() -> Bool {
         guard process.isRunning else { return false }
@@ -193,16 +201,17 @@ let budgets: [String: Budget] = [
     // almost all AppKit handling the window server's messages, which every menu bar app gets, more on a busy Mac.
     // Anything that starts polling goes far past this.
     "idle": Budget(cpuMillisecondsPerMinute: 150, wakeupsPerSecond: 2, memoryMegabytes: 120),
-    // The menu bar glint while charging: a second of frames every three seconds. Each frame costs macOS a few
-    // milliseconds in the app (it re-snapshots the icon for the menu bar), about 4 s a minute in all on an M3 Pro.
-    "charging": Budget(cpuMillisecondsPerMinute: 6000, wakeupsPerSecond: 40, memoryMegabytes: 120),
+    // The menu bar animation while charging. Core Animation plays it, so the app sleeps: not much more than idle. Giving
+    // the status item an image for each frame, as it did before 0.8.1, cost 3 to 5 s a minute.
+    "charging": Budget(cpuMillisecondsPerMinute: 500, wakeupsPerSecond: 5, memoryMegabytes: 120),
     // Plugged in and held at a limit, someone at the Mac: the holding motion (breathing, by default).
-    "holding": Budget(cpuMillisecondsPerMinute: 6000, wakeupsPerSecond: 40, memoryMegabytes: 120),
+    "holding": Budget(cpuMillisecondsPerMinute: 500, wakeupsPerSecond: 5, memoryMegabytes: 120),
     // The same with nobody at the Mac for a while: the animation holds still, so it costs what idle does, plus a look
     // every couple of seconds for someone coming back.
     "away": Budget(cpuMillisecondsPerMinute: 150, wakeupsPerSecond: 2, memoryMegabytes: 120),
-    // The panel open, measuring apps every two seconds (about 350 ms a minute).
-    "panel": Budget(cpuMillisecondsPerMinute: 1500, wakeupsPerSecond: 15, memoryMegabytes: 160),
+    // The panel open, measuring apps every two seconds (about 350 ms a minute), and animating as slices come and go
+    // (about 100 ms each time, so it depends on what the Mac is up to). Over 110 MB, something in it draws with Metal.
+    "panel": Budget(cpuMillisecondsPerMinute: 1500, wakeupsPerSecond: 15, memoryMegabytes: 110),
 ]
 
 /// How much worse than the baseline a number may get before it counts as a regression, and an absolute allowance
@@ -320,6 +329,13 @@ func launchAndMeasure(arguments: [String], keepsHistory: Bool, reportsChecks: Bo
         return nil
     }
 
+    // Closed along the way, it measured next to nothing, and would pass for the wrong reason.
+    if arguments.contains("--show-panel") {
+        let isOpen = app.isPanelOnScreen
+        verify("keeps its panel open while measured", isOpen, isOpen ? "" : "the panel was closed, so this run says nothing about its cost")
+        guard isOpen else { return nil }
+    }
+
     let quit = app.quit()
     verify("quits when asked", quit, quit ? "" : "it had to be killed")
     if quit {
@@ -428,7 +444,10 @@ if let jsonPath = options.jsonPath {
         .write(to: URL(fileURLWithPath: jsonPath))
 }
 if options.updateBaseline {
-    let updated = Baseline(machine: machine, recorded: Date().formatted(.iso8601.year().month().day()), results: results)
+    // Scenarios that weren't measured (left out with `--only`, or failed) keep the numbers they had on this Mac.
+    let kept = baseline?.machine == machine ? baseline?.results ?? [:] : [:]
+    let updated = Baseline(
+        machine: machine, recorded: Date().formatted(.iso8601.year().month().day()), results: kept.merging(results) { _, new in new })
     if let data = try? encoder.encode(updated), (try? (data + Data("\n".utf8)).write(to: baselineURL)) != nil {
         print("\nRecorded the baseline in \(baselineURL.path)")
     } else {

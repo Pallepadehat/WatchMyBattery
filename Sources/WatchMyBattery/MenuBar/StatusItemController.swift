@@ -10,19 +10,16 @@ final class StatusItemController: NSObject {
     private let model: AppModel
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private lazy var panel = BatteryPanelController(model: model, statusItem: statusItem)
-    private var drawnIcon: BatteryIcon?
+    /// The icon the button has now, and whether it leaves drawing it to ``motionView``.
+    private var drawnIcon: (icon: BatteryIcon, isMoving: Bool)?
     private var drawnTitle: NSAttributedString?
-    /// The icon as the battery and settings would have it, before any animation.
-    private var currentIcon: BatteryIcon?
-    private let chargingAnimator = ChargingAnimator()
+    private let motionView = MenuBarMotionView()
     /// Nobody can see the menu bar: the displays are asleep, or another user is logged in.
     private var isOutOfSight = false
     /// Nobody has touched the Mac for a while (``awayAfter``): nobody is watching the menu bar, so it holds still.
     private var isAway = false
     private var awayCheck: Timer?
     private var workspaceTokens: [any NSObjectProtocol] = []
-    /// Icons already drawn, so each sweep of the charging glint reuses its frames instead of drawing them again.
-    private var images: [BatteryIcon: NSImage] = [:]
 
     init(model: AppModel) {
         self.model = model
@@ -35,8 +32,8 @@ final class StatusItemController: NSObject {
             button.sendAction(on: [.leftMouseDown, .rightMouseDown])
             button.imagePosition = .imageRight
             button.imageHugsTitle = true
+            button.addSubview(motionView)
         }
-        chargingAnimator.onFrame = { [weak self] phase in self?.drawIcon(phase: phase) }
         watchVisibility()
         observeChanges()
     }
@@ -122,18 +119,22 @@ final class StatusItemController: NSObject {
         model.powerDraw.setActive(label == .powerDraw && !isOutOfSight)
 
         let item = MenuBarItem(snapshot: snapshot, settings: settings, watts: model.powerDraw.watts)
-        let motion = Self.motion(for: snapshot, icon: item.icon, settings: settings)
         var icon = item.icon
-        icon.motion = motion
-        currentIcon = icon
-        updateAnimation(motion)
-        if !chargingAnimator.isRunning { drawIcon(phase: nil) }
+        icon.motion = Self.motion(for: snapshot, icon: icon, settings: settings)
+        let isMoving = shouldPlay(icon.motion)
+        drawIcon(icon.still, isMoving: isMoving)
 
         let title = Self.title(for: item)
         if title != drawnTitle {
             button.attributedTitle = title
             button.imagePosition = item.leadsWithIcon ? .imageLeft : .imageRight
             drawnTitle = title
+        }
+        // After the text, which moves the icon along.
+        if isMoving, let cell = button.cell as? NSButtonCell {
+            motionView.play(icon, in: cell.imageRect(forBounds: button.bounds))
+        } else {
+            motionView.stop()
         }
     }
 
@@ -150,40 +151,21 @@ final class StatusItemController: NSObject {
 // MARK: - Charging animation
 
 extension StatusItemController {
-    /// Draws the current icon, at the animation's phase. The icon is compared
-    /// with the one on screen, so nothing is redrawn for nothing.
-    fileprivate func drawIcon(phase: Double?) {
-        guard let button = statusItem.button, var icon = currentIcon else { return }
-        icon.animationPhase = phase
-        // Resting between cycles, it's the still icon, whatever the motion: drawn and cached once.
-        if phase == nil { icon.motion = nil }
-        guard icon != drawnIcon else { return }
-        button.image = icon.isEmpty ? nil : image(for: icon)
-        if icon.percentage != drawnIcon?.percentage || icon.chargeState != drawnIcon?.chargeState {
-            button.setAccessibilityLabel(icon.accessibilityLabel)
+    /// Gives the button the icon, or, while it moves, an empty image as large, which keeps its place for ``motionView``.
+    /// Compared with what's there, so nothing is redrawn for nothing: a new image has AppKit draw the status item again
+    /// for every menu bar.
+    fileprivate func drawIcon(_ icon: BatteryIcon, isMoving: Bool) {
+        guard let button = statusItem.button, drawnIcon?.icon != icon || drawnIcon?.isMoving != isMoving else { return }
+        let image = icon.isEmpty ? nil : icon.image()
+        if isMoving, let image {
+            // The same place holder as long as the size is the same, so a new level doesn't redraw the button either.
+            if drawnIcon?.isMoving != true || button.image?.size != image.size { button.image = NSImage(size: image.size) }
+        } else {
+            button.image = image
         }
-        drawnIcon = icon
+        if icon.accessibilityLabel != button.accessibilityLabel() { button.setAccessibilityLabel(icon.accessibilityLabel) }
+        drawnIcon = (icon, isMoving)
     }
-
-    /// The icon's image, made once and then reused.
-    ///
-    /// A sweep of the glint is the same couple of dozen frames every few
-    /// seconds, so after the first sweep no image is made again until the
-    /// level changes. The cache holds a few sweeps' worth and starts over
-    /// when it's full, which also drops frames of levels long gone. The
-    /// images draw themselves when shown, so a coloured icon still picks
-    /// black or white for whichever menu bar it's drawn in. (Don't watch the
-    /// button's appearance to throw them away: AppKit changes it for every
-    /// menu bar it snapshots the icon for, on every frame.)
-    private func image(for icon: BatteryIcon) -> NSImage {
-        if let image = images[icon] { return image }
-        if images.count >= Self.cachedImages { images.removeAll(keepingCapacity: true) }
-        let image = icon.image()
-        images[icon] = image
-        return image
-    }
-
-    private static let cachedImages = 64
 
     /// How the icon should move, in the styles chosen in Settings, or `nil` when the animation is off, in Low Power
     /// Mode, or for text only, which has no battery to animate.
@@ -193,20 +175,12 @@ extension StatusItemController {
             snapshot: snapshot, charging: settings.chargingMotion, trickle: settings.trickleMotion, holding: settings.holdingMotion)
     }
 
-    /// Runs the animation only when it's wanted and someone could see it.
-    ///
-    /// Every frame costs AppKit around ten milliseconds of CPU, as it redraws the status item and snapshots it for each
-    /// menu bar, so an animation that plays all day (plugged in at a charge limit, say) kept the Mac measurably busy.
-    /// It plays while someone is using the Mac, and holds still once nobody has for a minute.
-    fileprivate func updateAnimation(_ motion: MenuBarMotion?) {
-        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        let wanted = motion != nil && !reduceMotion && !isOutOfSight
+    /// The animation plays only when it's wanted and someone could see it: while someone is using the Mac, holding still
+    /// once nobody has for a minute, so the menu bar isn't drawn over and over on a Mac nobody's at.
+    fileprivate func shouldPlay(_ motion: MenuBarMotion?) -> Bool {
+        let wanted = motion != nil && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion && !isOutOfSight
         watchForAway(wanted)
-        if let motion, wanted, !isAway {
-            chargingAnimator.start(motion)
-        } else {
-            chargingAnimator.stop()
-        }
+        return wanted && !isAway
     }
 
     /// No keyboard, mouse or trackpad for this long, and the animation holds still.

@@ -55,7 +55,7 @@ final class BatteryPanelController: NSObject, NSWindowDelegate {
     }
 
     func close() {
-        guard let panel, isShown else { return }
+        guard let panel, isShown, !LaunchOptions.keepsPanelOpen else { return }
         DragToQuitController.shared.cancel()
         if let outsideClickMonitor { NSEvent.removeMonitor(outsideClickMonitor) }
         outsideClickMonitor = nil

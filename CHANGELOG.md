@@ -10,6 +10,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - 🎛️ **Edit Panel**, at the bottom of the panel and in Settings › Panel: drag its parts into the order you like and switch off the ones you don't need, right in the panel. Pick **Minimal** for just the battery, the time left and Low Power Mode, or **Everything** to have it all back. Temperature and voltage can now be hidden separately. What you had turned off in Settings stays off.
 
+### Changed
+
+- 🪶 **The menu bar animation costs next to nothing.** While charging or held at a limit, the app went from 2 to 3 s of CPU time a minute to about 0.04 s, the same as when the icon is still. macOS now plays the frames itself, so the app sleeps while the icon moves.
+- **The open panel is lighter**: about a third less CPU time, and its memory no longer jumps to 150 MB when it opens or the battery level changes. It stays around 36 MB.
+- The time left, and looking for new apps, are worked out in less than half the time.
+
+### Fixed
+
+- A new battery level could show with the wrong time left for a moment, before the right one replaced it.
+
 ## [0.8.0] - 2026-12-17
 
 What happens while you're not looking: what wakes your Mac, what runs in the background, and what keeps it awake.

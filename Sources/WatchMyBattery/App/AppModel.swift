@@ -76,6 +76,7 @@ final class AppModel {
         #endif
         // Opened with the chosen retention, as opening it already lets go of anything older.
         self.history = history ?? HistoryRecorder(retention: settings.historyRetention.interval)
+        battery.willEstimate = { [weak self] raw in self?.history.record(raw) }
         battery.estimator = { [weak self] raw in self?.estimate(for: raw) ?? .init() }
     }
 

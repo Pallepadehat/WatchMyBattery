@@ -57,7 +57,7 @@ struct BatteryPanelView: View {
             }
         }
         .frame(width: Self.width)
-        .animation(.smooth(duration: 0.6), value: snapshot)
+        .animation(.panel, value: snapshot)
         .animation(.snappy(duration: 0.3), value: model.usage.refusal)
         .animation(.snappy(duration: 0.3), value: model.lowPowerMode.suggests(for: snapshot))
         .animation(.snappy(duration: 0.3), value: InsightCards.hasAny(model.insights))
@@ -308,7 +308,7 @@ struct BatteryPanelView: View {
         // Apps coming and going slide in and out of the battery, and only the battery animates for it: apps trading
         // places as their draw wobbles don't animate at all. Animating the whole panel for every reordering (most
         // samples, every two seconds) kept it drawing at the display's frame rate about a third of the time.
-        .animation(.smooth(duration: 0.45), value: Set(model.usage.apps.map(\.id)))
+        .animation(.panel, value: Set(model.usage.apps.map(\.id)))
         .padding(.horizontal, Self.inset)
         .padding(.top, 14)
     }
@@ -533,4 +533,12 @@ private struct PanelCardPlacement: ViewModifier {
             .padding(.top, top)
             .transition(.opacity.combined(with: .move(edge: .top)))
     }
+}
+
+extension Animation {
+    /// For changes that come by themselves while the panel is open: a slice joining the battery, a new battery level.
+    ///
+    /// A curve rather than a spring, as it has an end. A spring looks settled long before it is, and the panel is redrawn
+    /// for every frame until then: about twice as many.
+    static let panel = Animation.timingCurve(0.25, 0.75, 0.25, 1, duration: 0.4)
 }

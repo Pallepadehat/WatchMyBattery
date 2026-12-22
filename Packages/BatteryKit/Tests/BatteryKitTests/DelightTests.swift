@@ -188,6 +188,22 @@ import Testing
         #expect(Stripes.offset(at: 1) == Stripes.spacing)
     }
 
+    @Test func keyTimesCoverTheWholeCycle() {
+        for motion in [MenuBarMotion.flow(level: 0.45, target: 1), .liquid, .stripes, .calmLiquid, .stillWater, .slowPulse, .heartbeat, .breathing] {
+            let cycle = motion.cycle
+            let times = cycle.keyTimes
+            // One for each frame, one for the rest if there is one, and the end.
+            #expect(times.count == cycle.phases.count + (cycle.rest > 0 ? 2 : 1))
+            #expect(times.first == 0)
+            #expect(times.last == 1)
+            #expect(zip(times, times.dropFirst()).allSatisfy { $0 < $1 })
+            #expect(abs(times[1] * cycle.duration - cycle.frameInterval) < 1e-9)
+            if cycle.rest > 0 {
+                #expect(abs((1 - times[cycle.phases.count]) * cycle.duration - cycle.rest) < 1e-9)
+            }
+        }
+    }
+
     @Test func theShapesStaySubtle() throws {
         let surface = stride(from: 0.0, through: 1, by: 0.01).flatMap { phase in
             stride(from: 0.0, through: 12, by: 0.5).map { LiquidSurface.charging(y: $0, phase: phase) }

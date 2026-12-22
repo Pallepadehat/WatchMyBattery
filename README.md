@@ -129,7 +129,7 @@
 **Light on your battery** (it would be a bit silly otherwise)
 - No polling: battery changes arrive as notifications from macOS. (The one exception is the power draw in the menu bar, which macOS doesn't announce: read every few seconds, only while it's shown and the displays are on.)
 - Apps are sampled every two seconds while the panel is open. For the history, every five minutes on battery, and never on the adapter.
-- The menu bar icon is redrawn only when something you can see changes. The charging animation is a short sweep every few seconds, only while charging, and it stops while the displays sleep.
+- The menu bar icon is redrawn only when something you can see changes. The charging animation is handed to macOS as a whole, so the app itself sleeps while it plays, and it stops while the displays sleep.
 
 ## Languages
 
@@ -257,7 +257,7 @@ So treat **−48m** as "this app is a big reason your battery is draining", not 
 - **Accessories** are read from what macOS already knows about them, without Bluetooth permission and without talking to the devices. Connecting, disconnecting and AirPods' levels changing arrive as notifications. The Magic accessories' levels don't, so while one is connected they're also read every quarter of an hour (and when the panel opens): a handful of IOKit calls.
 - The low battery, runaway app, accessory and insight notifications are off until you turn them on. When the low battery one goes off, apps are measured for two seconds to find the hungriest one.
 - Battery changes arrive as IOPowerSources notifications, so there's no polling timer, and the menu bar icon is redrawn **only when something visible changes**.
-- **The menu bar animation plays only while someone is using the Mac.** Every frame costs macOS about ten milliseconds of CPU (it redraws the status item and snapshots it for each menu bar), so after a minute without the keyboard, mouse or trackpad it holds still, and costs nothing, until you're back. It also stops while the displays sleep, in Low Power Mode and with Reduce Motion.
+- **The menu bar animation plays only while someone is using the Mac.** The frames are drawn once and handed to Core Animation, so the app itself sleeps while the icon moves. After a minute without the keyboard, mouse or trackpad it holds still until you're back. It also stops while the displays sleep, in Low Power Mode and with Reduce Motion.
 - Processes are sampled every two seconds while the panel is open, and otherwise **only on battery, every five minutes**, for the history. The battery's vitals are read every five minutes too, plugged in or not, which is a few registry reads, well under a millisecond. A sample is about a millisecond of CPU time (on a Mac running around 900 processes), so roughly 12 ms an hour. macOS gets a minute's leeway on each one to fold it into other wake-ups. Turn the history off in **Settings › General** and the app is idle with the panel closed, as before. The history never leaves your Mac. The insights are worked out from those same samples, with no sampling of their own.
 
 ### Permissions
