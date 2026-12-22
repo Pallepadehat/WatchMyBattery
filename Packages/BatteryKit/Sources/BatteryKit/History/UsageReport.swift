@@ -203,7 +203,7 @@ extension UsageProfile {
         var measured = 0.0
         var index = 0
         var day = -1
-        var dayEnd = Date.distantPast
+        var days = DayCursor(calendar: calendar)
         var daySeconds: [Double] = []
         var dayDrained: [Int] = []
         for hour in hours(since: first) where hour.start >= first && hour.start < end {
@@ -213,11 +213,8 @@ extension UsageProfile {
             periods[index].sampledSeconds += hour.sampledSeconds
             systemJoules += hour.systemJoules
             measured += hour.measuredSeconds
-            // Hours come in order, so a day only has to be worked out when one ends.
-            if hour.start >= dayEnd {
+            if days.move(to: hour.start) {
                 day += 1
-                let dayStart = calendar.startOfDay(for: hour.start)
-                dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart.addingTimeInterval(24 * 3600)
                 daySeconds.append(0)
                 dayDrained.append(0)
             }
@@ -307,10 +304,17 @@ extension UsageProfile {
         var change: Double?
         let length = report.end.timeIntervalSince(report.start)
         if length > 0, sampled >= AppUsageReport.minimumComparedSampling, let averageWatts {
-            let before = self.report(from: report.start.addingTimeInterval(-length), to: report.start, granularity: granularity, calendar: calendar)
-            let beforeSampled = before.sampledSeconds
-            if beforeSampled >= AppUsageReport.minimumComparedSampling, let earlier = before.app(key), earlier.joules > 0 {
-                change = averageWatts / (earlier.joules / beforeSampled) - 1
+            let start = report.start.addingTimeInterval(-length)
+            let before = Self.periods(from: start, to: report.start, granularity: granularity, calendar: calendar).first?.start ?? start
+            var beforeSampled = 0.0
+            var beforeJoules = 0.0
+            for hour in hours(since: before) where hour.start >= before {
+                guard hour.start < report.start else { break }
+                beforeSampled += hour.sampledSeconds
+                beforeJoules += max(hour.appJoules[key] ?? 0, 0)
+            }
+            if beforeSampled >= AppUsageReport.minimumComparedSampling, beforeJoules > 0 {
+                change = averageWatts / (beforeJoules / beforeSampled) - 1
             }
         }
 

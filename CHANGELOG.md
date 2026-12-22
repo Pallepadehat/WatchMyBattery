@@ -4,6 +4,26 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-22
+
+The panel, your way, and an app that's much lighter on the battery it watches.
+
+### Added
+
+- 🎛️ **Edit Panel**, at the bottom of the panel and in Settings › Panel. Drag its parts into the order you like, and switch off the ones you don't need, right where you see them.
+  - **Minimal** keeps just the battery, the time left and Low Power Mode. **Everything** brings it all back.
+  - Temperature and voltage can now be hidden separately. What you had turned off in Settings stays off.
+
+### Changed
+
+- 🪶 **The menu bar animation costs almost nothing.** While your Mac charges, or is held at a charge limit, the moving icon now takes about 0.04 seconds of processor time a minute. It used to take 2 to 3 seconds. macOS plays the animation by itself now, so WatchMyBattery sleeps while the icon moves.
+- ⚡ **A lighter panel.** While it's open it uses about a third less processor time. Its memory peaks at around 36 MB, where it could jump to 150 MB as it opened.
+- 🔮 **Quicker estimates.** The time left is worked out in less than half the time.
+
+### Fixed
+
+- When the battery level changed, the wrong time left could show for a moment before the right one replaced it.
+
 ## [0.8.0] - 2026-12-17
 
 What happens while you're not looking: what wakes your Mac, what runs in the background, and what keeps it awake.
@@ -504,7 +524,9 @@ The first release.
 - Automatic updates with Sparkle, from EdDSA-signed releases.
 - One-command install, and build, packaging and release scripts.
 
-[Unreleased]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.8.0...v0.8.1
+[0.8.1]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.2...v0.7.0

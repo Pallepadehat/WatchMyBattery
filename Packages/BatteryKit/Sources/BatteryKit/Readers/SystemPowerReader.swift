@@ -30,8 +30,9 @@ public final class SystemPowerReader: @unchecked Sendable {
             milliamps: (property("InstantAmperage") ?? property("Amperage")) as? Int)
     }
 
-    /// From the battery controller's properties. Separate so it can be tested with made-up ones.
-    static func flow(telemetry: [String: Any]?, millivolts: Int?, milliamps: Int?) -> PowerFlow? {
+    /// From the battery controller's properties. Separate so it can be tested with made-up ones. The voltage and current
+    /// are only read without telemetry, which is hardly ever.
+    static func flow(telemetry: [String: Any]?, millivolts: @autoclosure () -> Int?, milliamps: @autoclosure () -> Int?) -> PowerFlow? {
         // Telemetry has the whole system's load, even on the adapter, when the battery itself sits idle, and what comes
         // in from the charger (milliwatts, both).
         if let telemetry, let load = telemetry["SystemLoad"] as? Int, load > 0 {
@@ -40,7 +41,7 @@ public final class SystemPowerReader: @unchecked Sendable {
         }
         // Otherwise, what flows out of the battery: volts × amps (both reported in milli-units). Nothing's known about
         // the charger then.
-        guard let millivolts, let milliamps, milliamps < 0 else { return nil }
+        guard let millivolts = millivolts(), let milliamps = milliamps(), milliamps < 0 else { return nil }
         return PowerFlow(systemWatts: Double(millivolts) * Double(-milliamps) / 1_000_000, chargerWatts: nil)
     }
 

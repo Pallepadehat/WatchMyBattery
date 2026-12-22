@@ -62,6 +62,12 @@ final class AppSettings {
         }
     }
 
+    /// What the panel shows and in which order, as arranged in the panel itself. The switches in Settings for parts of
+    /// the panel (``showsSleep`` and the like) read and change this too.
+    var panelLayout: PanelLayout {
+        didSet { savePanelLayout() }
+    }
+
     var centerLabel: CenterLabel {
         didSet { defaults.set(centerLabel.rawValue, forKey: Key.centerLabel) }
     }
@@ -86,14 +92,21 @@ final class AppSettings {
         didSet { defaults.set(showsSystemSlice, forKey: Key.showsSystemSlice) }
     }
 
-    /// The panel shows the battery's temperature, voltage and current.
+    /// The panel shows the battery's temperature, voltage and current, or one of the two rows they're on.
     var showsBatteryReadings: Bool {
-        didSet { defaults.set(showsBatteryReadings, forKey: Key.showsBatteryReadings) }
+        get { panelLayout.shows(.temperature) || panelLayout.shows(.voltage) }
+        set {
+            var layout = panelLayout
+            layout.setShows(.temperature, newValue)
+            layout.setShows(.voltage, newValue)
+            panelLayout = layout
+        }
     }
 
     /// The panel has the charge limit's control.
     var showsChargeLimit: Bool {
-        didSet { defaults.set(showsChargeLimit, forKey: Key.showsChargeLimit) }
+        get { panelLayout.shows(.chargeLimit) }
+        set { panelLayout.setShows(.chargeLimit, newValue) }
     }
 
     /// The panel's history section is open.
@@ -108,7 +121,8 @@ final class AppSettings {
 
     /// Insights ("More than usual", a new app) show in the panel.
     var showsInsights: Bool {
-        didSet { defaults.set(showsInsights, forKey: Key.showsInsights) }
+        get { panelLayout.shows(.insights) }
+        set { panelLayout.setShows(.insights, newValue) }
     }
 
     /// The panel's level chart goes on past now, to where the battery is headed (see ``BatteryForecast``).
@@ -124,7 +138,8 @@ final class AppSettings {
 
     /// The panel shows the last sleep and what's keeping the Mac awake.
     var showsSleep: Bool {
-        didSet { defaults.set(showsSleep, forKey: Key.showsSleep) }
+        get { panelLayout.shows(.sleep) }
+        set { panelLayout.setShows(.sleep, newValue) }
     }
 
     // MARK: - Charging
@@ -151,7 +166,8 @@ final class AppSettings {
 
     /// The panel lists connected accessories with a battery.
     var showsAccessories: Bool {
-        didSet { defaults.set(showsAccessories, forKey: Key.showsAccessories) }
+        get { panelLayout.shows(.accessories) }
+        set { panelLayout.setShows(.accessories, newValue) }
     }
 
     /// A card slides in when AirPods or other headphones connect.
@@ -356,19 +372,17 @@ final class AppSettings {
 
         // Panel
         panelShortcut = defaults.data(forKey: Key.panelShortcut).flatMap { try? JSONDecoder().decode(Hotkey.self, from: $0) }
+        let hasLegacyPanelSwitches = Self.legacyPanelSwitches.contains { defaults.object(forKey: $0.key) != nil }
+        panelLayout = Self.savedPanelLayout(in: defaults)
         centerLabel = CenterLabel(rawValue: defaults.string(forKey: Key.centerLabel) ?? "") ?? .timeRemaining
         maximumApps = min(max(defaults.integer(forKey: Key.maximumApps), Self.appCountRange.lowerBound), Self.appCountRange.upperBound)
         confirmsQuit = defaults.bool(forKey: Key.confirmsQuit)
         excludedApps = defaults.stringArray(forKey: Key.excludedApps) ?? []
         showsSystemSlice = defaults.bool(forKey: Key.showsSystemSlice)
-        showsBatteryReadings = defaults.bool(forKey: Key.showsBatteryReadings)
-        showsChargeLimit = defaults.bool(forKey: Key.showsChargeLimit)
         showsHistory = defaults.bool(forKey: Key.showsHistory)
         historyRange = HistoryRange(rawValue: defaults.string(forKey: Key.historyRange) ?? "") ?? .day
-        showsInsights = defaults.bool(forKey: Key.showsInsights)
         showsForecast = defaults.bool(forKey: Key.showsForecast)
         usesOwnTimeEstimates = defaults.bool(forKey: Key.usesOwnTimeEstimates)
-        showsSleep = defaults.bool(forKey: Key.showsSleep)
 
         // Charging
         chargeLimitAfterTopUp = defaults.integer(forKey: Key.chargeLimitAfterTopUp)
@@ -377,7 +391,6 @@ final class AppSettings {
         chimeSound = ChimeSound(rawValue: defaults.string(forKey: Key.chimeSound) ?? "") ?? .watchMyBattery
 
         // Accessories
-        showsAccessories = defaults.bool(forKey: Key.showsAccessories)
         showsAccessoryCard = defaults.bool(forKey: Key.showsAccessoryCard)
         accessoryCardPosition = AccessoryCardPosition(rawValue: defaults.string(forKey: Key.accessoryCardPosition) ?? "") ?? .belowIcon
         let duration = defaults.integer(forKey: Key.accessoryCardDuration)
@@ -415,6 +428,10 @@ final class AppSettings {
         whatsNewSeenVersion = defaults.string(forKey: Key.whatsNewSeenVersion)
 
         Self.forgetRetiredSettings(in: defaults)
+        if hasLegacyPanelSwitches {
+            savePanelLayout()
+            for (key, _) in Self.legacyPanelSwitches { defaults.removeObject(forKey: key) }
+        }
         if legacyStyle != nil {
             defaults.set(menuBarLabel.rawValue, forKey: Key.menuBarLabel)
             defaults.set(showsPercentageInside, forKey: Key.showsPercentageInside)
@@ -441,10 +458,8 @@ final class AppSettings {
             Key.showsHistory: true,
             Key.notifiesAboutRunawayApps: false,
             Key.historyRange: HistoryRange.day.rawValue,
-            Key.showsInsights: true,
             Key.notifiesAboutUnusualDrain: false,
             Key.notifiesAboutNewApps: false,
-            Key.showsAccessories: true,
             Key.showsAccessoryCard: true,
             Key.accessoryCardPosition: AccessoryCardPosition.belowIcon.rawValue,
             Key.accessoryCardDuration: Fallback.accessoryCardDuration,
@@ -453,15 +468,12 @@ final class AppSettings {
             Key.showsReplaceTip: true,
             Key.hasCompletedOnboarding: false,
             Key.showsSystemSlice: true,
-            Key.showsBatteryReadings: true,
-            Key.showsChargeLimit: true,
             Key.chargeLimitAfterTopUp: 0,
             Key.notifiesWhenCharged: false,
             Key.chargedLevel: Fallback.chargedLevel,
             Key.playsChargingChime: false,
             Key.chimeMoments: ChimeMoments.pluggingInAndUnplugging.rawValue,
             Key.chimeSound: ChimeSound.watchMyBattery.rawValue,
-            Key.showsSleep: true,
             Key.notifiesAboutSleepDrain: false,
             Key.notifiesWhenKeptAwake: false,
             Key.keptAwakeHours: 4,
@@ -481,6 +493,34 @@ final class AppSettings {
         for key in ["sharesUsageStats", "usageStatsID", "usageStatsSentAt", "warnsBeforeMeetings", "meetingWarningLead"] {
             defaults.removeObject(forKey: key)
         }
+    }
+
+    // MARK: - Panel layout
+
+    /// Up to 0.8.0, parts of the panel had a switch each, and the order was fixed.
+    private static let legacyPanelSwitches: [(key: String, items: [PanelItem])] = [
+        ("showsBatteryReadings", [.temperature, .voltage]),
+        ("showsChargeLimit", [.chargeLimit]),
+        ("showsInsights", [.insights]),
+        ("showsSleep", [.sleep]),
+        ("showsAccessories", [.accessories]),
+    ]
+
+    /// The saved layout, or the one the switches from before there was one add up to.
+    private static func savedPanelLayout(in defaults: UserDefaults) -> PanelLayout {
+        if let order = defaults.stringArray(forKey: Key.panelOrder) {
+            return PanelLayout(savedOrder: order, savedHidden: defaults.stringArray(forKey: Key.panelHidden) ?? [])
+        }
+        var layout = PanelLayout.standard
+        for (key, items) in legacyPanelSwitches where defaults.object(forKey: key) != nil && !defaults.bool(forKey: key) {
+            for item in items { layout.setShows(item, false) }
+        }
+        return layout
+    }
+
+    private func savePanelLayout() {
+        defaults.set(panelLayout.savedOrder, forKey: Key.panelOrder)
+        defaults.set(panelLayout.savedHidden, forKey: Key.panelHidden)
     }
 
     // MARK: - Menu bar text and hidden apps
@@ -507,6 +547,8 @@ final class AppSettings {
         static let showsPercentageInside = "showsPercentageInside"
         static let legacyPercentageStyle = "percentageStyle"
         static let usesColor = "usesColor"
+        static let panelOrder = "panelOrder"
+        static let panelHidden = "panelHidden"
         static let centerLabel = "centerLabel"
         static let maximumApps = "maximumApps"
         static let confirmsQuit = "confirmsQuit"
@@ -521,10 +563,8 @@ final class AppSettings {
         static let showsHistory = "showsHistory"
         static let notifiesAboutRunawayApps = "notifiesAboutRunawayApps"
         static let historyRange = "historyRange"
-        static let showsInsights = "showsInsights"
         static let notifiesAboutUnusualDrain = "notifiesAboutUnusualDrain"
         static let notifiesAboutNewApps = "notifiesAboutNewApps"
-        static let showsAccessories = "showsAccessories"
         static let showsAccessoryCard = "showsAccessoryCard"
         static let accessoryCardPosition = "accessoryCardPosition"
         static let accessoryCardDuration = "accessoryCardDuration"
@@ -536,15 +576,12 @@ final class AppSettings {
         static let whatsNewSeenVersion = "whatsNewSeenVersion"
         static let panelShortcut = "panelShortcut"
         static let showsSystemSlice = "showsSystemSlice"
-        static let showsBatteryReadings = "showsBatteryReadings"
-        static let showsChargeLimit = "showsChargeLimit"
         static let chargeLimitAfterTopUp = "chargeLimitAfterTopUp"
         static let notifiesWhenCharged = "notifiesWhenCharged"
         static let chargedLevel = "chargedLevel"
         static let playsChargingChime = "playsChargingChime"
         static let chimeMoments = "chimeMoments"
         static let chimeSound = "chimeSound"
-        static let showsSleep = "showsSleep"
         static let notifiesAboutSleepDrain = "notifiesAboutSleepDrain"
         static let notifiesWhenKeptAwake = "notifiesWhenKeptAwake"
         static let keptAwakeHours = "keptAwakeHours"

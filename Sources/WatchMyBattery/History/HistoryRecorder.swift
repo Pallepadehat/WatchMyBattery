@@ -239,6 +239,13 @@ final class HistoryRecorder {
 
     // MARK: - Watching the battery
 
+    /// Takes a new level down right away, ahead of ``observe()``, which does the rest (the same level twice counts once).
+    func record(_ snapshot: BatterySnapshot) {
+        guard let model, model.settings.recordsHistory, !LaunchOptions.pretendsHistory else { return }
+        store.record(snapshot)
+        publish()
+    }
+
     private func observe() {
         guard let model else { return }
         let (snapshot, isOn) = withObservationTracking {

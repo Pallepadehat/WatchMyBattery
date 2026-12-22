@@ -1,11 +1,13 @@
 import BatteryKit
-import Charts
 import SwiftUI
 
 /// The battery level over the last 24 hours as a bar every half hour, like
 /// iPhone's Battery settings: green while plugged in, red when it ran low.
 /// Before history begins there are no bars, so a new history reads as new
 /// rather than as one thin line stretched across the day.
+///
+/// Drawn with plain shapes rather than Swift Charts, which draws with Metal: it's in the panel every time it opens, and
+/// took a hundred megabytes of graphics memory for a few seconds then, and again whenever the battery level changed.
 struct LevelChart: View {
     /// Time on battery: a quiet grey, so the green of time plugged in, and the red of running low, stand out.
     static let plainBar = Color.secondary.opacity(0.55)
@@ -41,35 +43,12 @@ struct LevelChart: View {
     }
 
     var body: some View {
-        Chart {
-            ForEach(filled) { bucket in
-                bar(bucket)
+        HStack(alignment: .top, spacing: 4) {
+            VStack(spacing: 0) {
+                plot
+                Color.clear.frame(height: Self.hoursHeight)
             }
-            if !forecast.isEmpty {
-                forecastMarks
-            }
-        }
-        .chartXScale(domain: start...end)
-        .chartYScale(domain: 0...100)
-        .chartXAxis {
-            AxisMarks(values: .stride(by: .hour, count: 6)) { _ in
-                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [2, 2])).foregroundStyle(.quaternary)
-                AxisValueLabel(format: .dateTime.hour(), collisionResolution: .greedy)
-                    .font(.system(size: 10))
-                    .foregroundStyle(Color.secondary)
-            }
-        }
-        .chartYAxis {
-            AxisMarks(position: .trailing, values: [0, 50, 100]) { value in
-                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(.quaternary)
-                AxisValueLabel {
-                    if let level = value.as(Int.self) {
-                        Text(Double(level) / 100, format: .percent)
-                            .font(.system(size: 10))
-                            .foregroundStyle(Color.secondary)
-                    }
-                }
-            }
+            levelLabels
         }
         .overlay {
             if filled.isEmpty {
@@ -85,36 +64,112 @@ struct LevelChart: View {
         .accessibilityValue(accessibilitySummary)
     }
 
+    // MARK: - Layout
+
+    /// Room under the plot for the hours.
+    private static let hoursHeight: CGFloat = 17
+    private static let hourInterval = 6
+    private static let gridStyle = Color.blue.opacity(0.18)
+
+    private var plot: some View {
+        ZStack(alignment: .topLeading) {
+            LevelLines()
+                .stroke(Self.gridStyle, lineWidth: 0.5)
+            VerticalLines(positions: hours.map(position))
+                .stroke(Self.gridStyle, style: StrokeStyle(lineWidth: 0.5, dash: [2, 2]))
+            // One shape for each colour rather than one for each bar: a few layers to draw instead of 48.
+            ForEach(bars) { bars in
+                BarShapes(bars: bars.bars).fill(bars.color)
+            }
+            if !forecast.isEmpty { forecastMarks }
+        }
+        .overlay(alignment: .bottomLeading) { hourLabels }
+    }
+
+    /// 100, 50 and 0 %, each level with its line.
+    private var levelLabels: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach([100, 50, 0], id: \.self) { level in
+                if level < 100 { Spacer(minLength: 0) }
+                Text(Double(level) / 100, format: .percent)
+                    .fixedSize()
+                    // Centred on the line, whatever its own height.
+                    .frame(height: 0)
+            }
+        }
+        .font(.system(size: 10))
+        .foregroundStyle(.secondary)
+        .padding(.bottom, Self.hoursHeight)
+    }
+
+    /// The hour at each line, to its right, under the plot; left out where it wouldn't fit.
+    private var hourLabels: some View {
+        GeometryReader { geometry in
+            ForEach(hours, id: \.self) { hour in
+                let x = position(hour) * geometry.size.width + 4
+                ViewThatFits(in: .horizontal) {
+                    Text(hour, format: .dateTime.hour())
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                    Color.clear.frame(width: 0, height: 0)
+                }
+                .frame(width: max(geometry.size.width - x, 0), alignment: .leading)
+                .offset(x: x, y: geometry.size.height + 4)
+            }
+        }
+    }
+
+    /// Every sixth hour on the clock, from the one the chart starts in.
+    private var hours: [Date] {
+        let calendar = Calendar.current
+        guard let first = calendar.dateInterval(of: .hour, for: start)?.start else { return [] }
+        return (0...4).compactMap { calendar.date(byAdding: .hour, value: $0 * Self.hourInterval, to: first) }.filter { $0 >= start && $0 <= end }
+    }
+
+    /// Where a time is across the plot, from 0 to 1.
+    private func position(_ date: Date) -> Double {
+        date.timeIntervalSince(start) / end.timeIntervalSince(start)
+    }
+
     // MARK: - Marks
 
-    /// One half hour: a bar from empty up to the level, a little narrower than its slot.
-    private func bar(_ bucket: BatteryHistory.LevelBucket) -> some ChartContent {
-        let inset: TimeInterval = bucket.end.timeIntervalSince(bucket.start) * Self.gap / 2
-        let from: Date = bucket.start.addingTimeInterval(inset)
-        let to: Date = bucket.end.addingTimeInterval(-inset)
-        let level: Int = bucket.percentage ?? 0
-        return RectangleMark(xStart: .value("Start", from), xEnd: .value("End", to), yStart: .value("Empty", 0), yEnd: .value("Level", level))
-            .cornerRadius(1.5)
-            .foregroundStyle(color(for: bucket))
+    private struct Bars: Identifiable {
+        let color: Color
+        var bars: [BarShapes.Bar]
+        var id: Color { color }
+    }
+
+    /// The half hours, by colour: each a bar from empty up to the level, a little narrower than its slot.
+    private var bars: [Bars] {
+        var groups: [Bars] = []
+        for bucket in filled {
+            let inset = bucket.end.timeIntervalSince(bucket.start) * Self.gap / 2
+            let bar = BarShapes.Bar(
+                from: position(bucket.start.addingTimeInterval(inset)), to: position(bucket.end.addingTimeInterval(-inset)),
+                height: Double(bucket.percentage ?? 0) / 100)
+            let color = color(for: bucket)
+            if let index = groups.firstIndex(where: { $0.color == color }) {
+                groups[index].bars.append(bar)
+            } else {
+                groups.append(Bars(color: color, bars: [bar]))
+            }
+        }
+        return groups
     }
 
     /// The hours ahead: a soft band under a dashed line from now, the way the level should go, and a hairline at now.
-    @ChartContentBuilder private var forecastMarks: some ChartContent {
-        RuleMark(x: .value("Now", now))
-            .lineStyle(StrokeStyle(lineWidth: 1))
-            .foregroundStyle(Color.secondary.opacity(0.35))
-        ForEach(forecast) { point in
-            AreaMark(x: .value("Time", point.date), y: .value("Expected", point.percentage), series: .value("Series", "forecast"))
-                .interpolationMethod(.monotone)
-                .foregroundStyle(
-                    LinearGradient(colors: [forecastColor.opacity(0.22), forecastColor.opacity(0.02)], startPoint: .top, endPoint: .bottom))
-        }
-        ForEach(forecast) { point in
-            LineMark(x: .value("Time", point.date), y: .value("Expected", point.percentage), series: .value("Series", "forecast line"))
-                .interpolationMethod(.monotone)
-                .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [3, 3]))
-                .foregroundStyle(forecastColor)
-        }
+    @ViewBuilder private var forecastMarks: some View {
+        let points = forecast.map { CGPoint(x: position($0.date), y: $0.percentage / 100) }
+        VerticalLines(positions: [position(now)])
+            .stroke(Color.secondary.opacity(0.35), lineWidth: 1)
+        ForecastShape(points: points, isFilled: true)
+            .fill(
+                LinearGradient(
+                    colors: [forecastColor.opacity(0.22), forecastColor.opacity(0.02)],
+                    startPoint: UnitPoint(x: 0.5, y: 1 - (points.map(\.y).max() ?? 1)), endPoint: .bottom))
+        ForecastShape(points: points, isFilled: false)
+            .stroke(forecastColor, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [3, 3]))
     }
 
     // MARK: - Colours
@@ -153,5 +208,76 @@ struct LevelChart: View {
             localized:
                 "Between \((Double(lowest) / 100).formatted(format)) and \((Double(highest) / 100).formatted(format)), now \(current.level.formatted(format))."
         )
+    }
+}
+
+// MARK: - Shapes
+
+/// Lines across at full, half and empty.
+private nonisolated struct LevelLines: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            for y in [rect.minY, rect.midY, rect.maxY] {
+                path.move(to: CGPoint(x: rect.minX, y: y))
+                path.addLine(to: CGPoint(x: rect.maxX, y: y))
+            }
+        }
+    }
+}
+
+/// Lines from top to bottom, at `positions` from 0 to 1.
+private nonisolated struct VerticalLines: Shape {
+    let positions: [Double]
+
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            for position in positions {
+                let x = rect.minX + position * rect.width
+                path.move(to: CGPoint(x: x, y: rect.minY))
+                path.addLine(to: CGPoint(x: x, y: rect.maxY))
+            }
+        }
+    }
+}
+
+/// Bars standing on the bottom edge, all in one shape.
+private nonisolated struct BarShapes: Shape {
+    struct Bar {
+        /// Its sides and its height, from 0 to 1.
+        let from: Double
+        let to: Double
+        let height: Double
+    }
+
+    let bars: [Bar]
+
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            for bar in bars where bar.height > 0 {
+                let height = bar.height * rect.height
+                path.addRoundedRect(
+                    in: CGRect(x: rect.minX + bar.from * rect.width, y: rect.maxY - height, width: (bar.to - bar.from) * rect.width, height: height),
+                    cornerSize: CGSize(width: min(1.5, height / 2), height: min(1.5, height / 2)))
+            }
+        }
+    }
+}
+
+/// The forecast through its points (from 0 to 1, y from the bottom): its line, or the area under it.
+private nonisolated struct ForecastShape: Shape {
+    let points: [CGPoint]
+    let isFilled: Bool
+
+    func path(in rect: CGRect) -> Path {
+        // A point every quarter of an hour or so is a few pixels apart, so straight lines between them look smooth.
+        let points = points.map { CGPoint(x: rect.minX + $0.x * rect.width, y: rect.maxY - $0.y * rect.height) }
+        guard let first = points.first, let last = points.last else { return Path() }
+        return Path { path in
+            path.addLines(points)
+            guard isFilled else { return }
+            path.addLine(to: CGPoint(x: last.x, y: rect.maxY))
+            path.addLine(to: CGPoint(x: first.x, y: rect.maxY))
+            path.closeSubpath()
+        }
     }
 }

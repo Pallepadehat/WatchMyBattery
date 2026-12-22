@@ -316,6 +316,8 @@ struct BatteryGauge: View {
                 }
                 .font(.system(size: 11, weight: .medium))
                 .monospacedDigit()
+                // It moves with its slice, but a new cost doesn't fade in: that draws the text again for every frame.
+                .contentTransition(.identity)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(width: piece.width)
