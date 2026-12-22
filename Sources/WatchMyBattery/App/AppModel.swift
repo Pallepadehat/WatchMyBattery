@@ -44,6 +44,9 @@ final class AppModel {
     /// The panel is on screen, so its animations may run.
     private(set) var isPanelOpen = false
 
+    /// The panel shows its editor (``PanelEditor``) instead of its content, until Done or until it closes.
+    var isEditingPanel = false
+
     /// The tallest the panel's card may be: the room between the menu bar and the bottom of the screen it opens on.
     /// Past that, its middle scrolls, with the header and the menu items staying put.
     var panelMaxHeight: CGFloat = .infinity
@@ -73,6 +76,7 @@ final class AppModel {
         #endif
         // Opened with the chosen retention, as opening it already lets go of anything older.
         self.history = history ?? HistoryRecorder(retention: settings.historyRetention.interval)
+        battery.willEstimate = { [weak self] raw in self?.history.record(raw) }
         battery.estimator = { [weak self] raw in self?.estimate(for: raw) ?? .init() }
     }
 
@@ -126,6 +130,12 @@ final class AppModel {
         sleep.startReadingHolders(for: .panel)
         // The suggestion to turn on Low Power Mode comes back after a charge.
         if battery.snapshot.isPluggedIn { lowPowerMode.isSuggestionDismissed = false }
+    }
+
+    /// Opens the panel, ready to be rearranged.
+    func editPanel() {
+        isEditingPanel = true
+        showPanel()
     }
 
     func panelDidClose() {

@@ -37,19 +37,27 @@ struct AccessoryRow: View {
     private var isUnreachable: Bool { monitor?.unreachableDeviceIDs.contains(accessory.id) ?? false }
 
     var body: some View {
-        // Each minute, so a reading turns old, and says how old, while the panel is open. Everything that depends on
-        // the time is inside, so the change animates and VoiceOver hears it too.
-        TimelineView(.everyMinute) { _ in
-            row
-                .animation(.snappy(duration: 0.3), value: staleSince == nil)
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(accessory.name)
-                .accessibilityValue(spokenValue)
+        Group {
+            if accessory.kind.isDevice {
+                // Each minute, so a reading turns old, and says how old, while the panel is open. Everything that depends
+                // on the time is inside, so the change animates and VoiceOver hears it too. The rest have no such reading.
+                TimelineView(.everyMinute) { _ in accessibleRow }
+            } else {
+                accessibleRow
+            }
         }
         .frame(minHeight: 24)
         .animation(.snappy(duration: 0.3), value: accessory.displayParts)
         .animation(.easeInOut(duration: 0.18), value: isRefreshing)
         .animation(.easeInOut(duration: 0.18), value: isUnreachable)
+    }
+
+    private var accessibleRow: some View {
+        row
+            .animation(.snappy(duration: 0.3), value: staleSince == nil)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(accessory.name)
+            .accessibilityValue(spokenValue)
     }
 
     @ViewBuilder private var row: some View {

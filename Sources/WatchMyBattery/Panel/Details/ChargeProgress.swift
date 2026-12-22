@@ -211,15 +211,21 @@ private struct NotchGlow: ViewModifier {
 /// Fine diagonal lines: charge the battery could take but is holding back.
 private struct HeldBackHatching: View {
     var body: some View {
-        Canvas { context, size in
-            var lines = Path()
-            var x = -size.height
-            while x < size.width {
-                lines.move(to: CGPoint(x: x, y: size.height))
-                lines.addLine(to: CGPoint(x: x + size.height, y: 0))
-                x += 4
+        // Not a `Canvas`, which draws with Metal: a hundred megabytes of graphics memory as the panel opens, for a bar a
+        // few points tall.
+        DiagonalLines()
+            .stroke(.secondary.opacity(0.35), lineWidth: 1)
+            .clipped()
+    }
+}
+
+private nonisolated struct DiagonalLines: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            for x in stride(from: -rect.height, to: rect.width, by: 4) {
+                path.move(to: CGPoint(x: rect.minX + x, y: rect.maxY))
+                path.addLine(to: CGPoint(x: rect.minX + x + rect.height, y: rect.minY))
             }
-            context.stroke(lines, with: .style(.secondary.opacity(0.35)), lineWidth: 1)
         }
     }
 }

@@ -45,6 +45,7 @@
 - Open it from any app with a keyboard shortcut of your choice.
 
 **Drag an app out to quit it**
+- 🎛️ **Edit Panel**: drag the panel's parts into the order you like and hide the ones you don't need. **Minimal** keeps the battery, the time left and Low Power Mode; **Everything** brings it all back.
 - Pull an app's slice out of the panel and let go. The app quits with a *poof*, like removing an icon from the Dock.
 - While you hover over or drag a slice, the **Time left** row previews what you'd gain: **4:50 +1:10**.
 - Optionally asks before quitting, so a stray drag never costs you unsaved work. If an app doesn't quit (it's asking about unsaved changes, say), the panel tells you and can bring it forward.
@@ -128,7 +129,7 @@
 **Light on your battery** (it would be a bit silly otherwise)
 - No polling: battery changes arrive as notifications from macOS. (The one exception is the power draw in the menu bar, which macOS doesn't announce: read every few seconds, only while it's shown and the displays are on.)
 - Apps are sampled every two seconds while the panel is open. For the history, every five minutes on battery, and never on the adapter.
-- The menu bar icon is redrawn only when something you can see changes. The charging animation is a short sweep every few seconds, only while charging, and it stops while the displays sleep.
+- The menu bar icon is redrawn only when something you can see changes. The charging animation is handed to macOS as a whole, so the app itself sleeps while it plays, and it stops while the displays sleep.
 
 ## Languages
 
@@ -256,7 +257,7 @@ So treat **−48m** as "this app is a big reason your battery is draining", not 
 - **Accessories** are read from what macOS already knows about them, without Bluetooth permission and without talking to the devices. Connecting, disconnecting and AirPods' levels changing arrive as notifications. The Magic accessories' levels don't, so while one is connected they're also read every quarter of an hour (and when the panel opens): a handful of IOKit calls.
 - The low battery, runaway app, accessory and insight notifications are off until you turn them on. When the low battery one goes off, apps are measured for two seconds to find the hungriest one.
 - Battery changes arrive as IOPowerSources notifications, so there's no polling timer, and the menu bar icon is redrawn **only when something visible changes**.
-- **The menu bar animation plays only while someone is using the Mac.** Every frame costs macOS about ten milliseconds of CPU (it redraws the status item and snapshots it for each menu bar), so after a minute without the keyboard, mouse or trackpad it holds still, and costs nothing, until you're back. It also stops while the displays sleep, in Low Power Mode and with Reduce Motion.
+- **The menu bar animation plays only while someone is using the Mac.** The frames are drawn once and handed to Core Animation, so the app itself sleeps while the icon moves. After a minute without the keyboard, mouse or trackpad it holds still until you're back. It also stops while the displays sleep, in Low Power Mode and with Reduce Motion.
 - Processes are sampled every two seconds while the panel is open, and otherwise **only on battery, every five minutes**, for the history. The battery's vitals are read every five minutes too, plugged in or not, which is a few registry reads, well under a millisecond. A sample is about a millisecond of CPU time (on a Mac running around 900 processes), so roughly 12 ms an hour. macOS gets a minute's leeway on each one to fold it into other wake-ups. Turn the history off in **Settings › General** and the app is idle with the panel closed, as before. The history never leaves your Mac. The insights are worked out from those same samples, with no sampling of their own.
 
 ### Permissions
@@ -278,7 +279,7 @@ Settings is laid out like System Settings: **Stats** first, with everything Watc
 | Stats | Four tabs. **Usage**: your week against the week before, battery used each day or week over 7 days to a year, every app with how much of the battery it used, and a page for each app. **Charging**: where the time went (on battery, charging, held at the limit, sitting full), how often it reaches its limit and how long it stays plugged in after, and battery care tips. **Health**: the battery right now, and its temperature, charge level, power, voltage and health over 24 hours to a year. **Sleep**: recent sleeps and how much each used, and what's keeping the Mac awake now |
 | General | Open at login, language (System, English or Dansk), shortcuts to hide the built-in battery and to System Settings › Battery, the history (on or off, how long to keep it, export or clear it), and the welcome tour |
 | Menu Bar | The battery, a ring or text only; beside it, the percentage, the time left, the power draw or nothing; the percentage inside the battery; coloured states (red when low, green when charging) or monochrome; the charging animation |
-| Panel | Time remaining or percentage in the centre of the battery, how many apps get a slice, asking before quitting, hidden apps that never get a slice, a Display & System slice, temperature, voltage and current, insights in the panel, the forecast, and the last sleep |
+| Panel | Editing the panel (its order, and what it shows), time remaining or percentage in the centre of the battery, how many apps get a slice, asking before quitting, hidden apps that never get a slice, a Display & System slice, temperature, voltage and current, insights in the panel, the forecast, and the last sleep |
 | Charging | The charge limit (a slider from 80% to 100%), Charge to Full Once, the last week on the charger at a glance, a chime when you plug in or unplug (when, and which sound), and the charge limit in the panel |
 | Accessories | The accessories connected now, the AirPods card (on or off, below the menu bar icon, top center or top right, and how long it stays, with a button to try it), accessories in the panel, and your iPhone and iPad (with how to set them up) |
 | Notifications | A low battery notification and the levels it's sent at, a notification for apps using a lot of energy, a notification for accessories running low and its level, a notification when it's charged, a notification for heavy drain while asleep, insights: more than usual, and new apps using a lot, and the weekly summary |

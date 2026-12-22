@@ -37,6 +37,11 @@ final class BatteryMonitor {
     /// Works out the estimates for a reading from macOS (set up by ``AppModel``, which has the history they need).
     @ObservationIgnored var estimator: (BatterySnapshot) -> Estimate = { _ in Estimate() }
 
+    /// Told about a new reading before its estimates are worked out, for the history they start from to have it.
+    /// Without it, every new percent came out twice: once with a time that didn't know about it, then again with the
+    /// right one, and the panel and the menu bar redrew for both.
+    @ObservationIgnored var willEstimate: (BatterySnapshot) -> Void = { _ in }
+
     /// What WatchMyBattery works out about the time left.
     struct Estimate: Equatable {
         /// On battery: where the level is headed, and how long it should last.
@@ -98,7 +103,10 @@ final class BatteryMonitor {
             nextAdapter = PowerAdapter(watts: 70, name: "70W USB-C Power Adapter")
         }
         // Only publish real changes, so views and the menu bar icon don't redraw for nothing.
-        if next != rawSnapshot { rawSnapshot = next }
+        if next != rawSnapshot {
+            rawSnapshot = next
+            willEstimate(next)
+        }
         if nextAdapter != adapter { adapter = nextAdapter }
         reestimate()
     }

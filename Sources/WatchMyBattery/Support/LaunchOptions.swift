@@ -25,6 +25,10 @@ nonisolated enum LaunchOptions {
     /// `--show-panel`: opens the panel right away.
     static let showsPanel = contains("--show-panel")
 
+    /// An isolated run's panel stays open whatever happens, so using the Mac while the end-to-end checks measure it
+    /// (a click elsewhere, Escape) doesn't close it, which would measure an app doing nothing.
+    static var keepsPanelOpen: Bool { showsPanel && isIsolated }
+
     /// `--pretend-charging`: the battery charging at 62%, to see (or measure) the charging animation on any battery.
     /// Debug builds always understand it; Release builds only in an isolated run, so it can't end up in real use.
     static let pretendsCharging = isolatedFlag("--pretend-charging")

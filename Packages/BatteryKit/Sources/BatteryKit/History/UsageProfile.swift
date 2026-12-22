@@ -297,7 +297,11 @@ public struct UsageProfile: Sendable, Equatable {
     /// The days, by `calendar`, that have at least `minimum` of measured time on battery.
     public func measuredDays(minimum: TimeInterval = 30 * 60, calendar: Calendar = .current) -> Set<Date> {
         var perDay: [Date: Double] = [:]
-        for hour in hours { perDay[calendar.startOfDay(for: hour.start), default: 0] += hour.measuredSeconds }
+        var day = DayCursor(calendar: calendar)
+        for hour in hours {
+            _ = day.move(to: hour.start)
+            perDay[day.start, default: 0] += hour.measuredSeconds
+        }
         return Set(perDay.filter { $0.value >= minimum }.keys)
     }
 }

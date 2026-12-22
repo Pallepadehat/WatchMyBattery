@@ -96,6 +96,17 @@ public struct MotionCycle: Equatable, Sendable {
     /// The width of the menu bar battery's body, in points, which the glint's frames are worked out for.
     public static let bodyWidth = 23.0
 
+    /// How long the whole cycle takes, its rest included.
+    public var duration: TimeInterval { Double(phases.count) * frameInterval + rest }
+
+    /// When each frame starts as a fraction of ``duration``, then when the rest does (if there is one), then the end, 1:
+    /// the key times of a discrete keyframe animation, which wants one more than it has values.
+    public var keyTimes: [Double] {
+        let starts = (0..<phases.count).map { Double($0) * frameInterval / duration }
+        let rests = rest > 0 ? [Double(phases.count) * frameInterval / duration] : []
+        return starts + rests + [1]
+    }
+
     /// A seamless loop: phases from 0 up to (not including) 1, as 1 is 0 again.
     static func loop(duration: TimeInterval, framesPerSecond: Double) -> MotionCycle {
         let count = max(Int((duration * framesPerSecond).rounded()), 2)
