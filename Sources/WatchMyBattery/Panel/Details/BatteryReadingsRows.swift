@@ -1,24 +1,33 @@
 import BatteryKit
 import SwiftUI
 
-/// "Temperature  30 °C" and "Voltage & Current  12.41 V · 1.12 A out": the battery controller's readings, as two of
+/// "Temperature  30 °C" or "Voltage & Current  12.41 V · 1.12 A out": the battery controller's readings, each one of
 /// the panel's detail rows. The panel reads them every few seconds while it's open (see ``BatteryReadingsRefresh``).
-struct BatteryReadingsRows: View {
+struct BatteryReadingsRow: View {
+    enum Reading {
+        case temperature, electrical
+    }
+
+    let reading: Reading
     let battery: BatteryMonitor
     let usesColor: Bool
     let rowHeight: CGFloat
 
     var body: some View {
         let readings = battery.readings ?? BatteryReadings()
-        row("Temperature") {
-            Text(temperature(readings))
-                .foregroundStyle(temperatureStyle(readings))
+        switch reading {
+        case .temperature:
+            row("Temperature") {
+                Text(temperature(readings))
+                    .foregroundStyle(temperatureStyle(readings))
+            }
+            .help(temperatureHelp(readings))
+        case .electrical:
+            row("Voltage & Current") {
+                Text(electrical(readings))
+            }
+            .help(electricalHelp(readings))
         }
-        .help(temperatureHelp(readings))
-        row("Voltage & Current") {
-            Text(electrical(readings))
-        }
-        .help(electricalHelp(readings))
     }
 
     private func row(_ title: LocalizedStringKey, @ViewBuilder value: () -> some View) -> some View {
@@ -88,7 +97,7 @@ struct BatteryReadingsRows: View {
 }
 
 /// Reads the battery's temperature, voltage and current every five seconds while `isActive` (they change slowly), and
-/// not at all otherwise: for the readings rows, and for telling why charging is paused.
+/// not at all otherwise: for the readings' rows, and for telling why charging is paused.
 struct BatteryReadingsRefresh: ViewModifier {
     let battery: BatteryMonitor
     let isActive: Bool

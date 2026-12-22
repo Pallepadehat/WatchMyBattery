@@ -24,6 +24,136 @@
         }
       }
     },
+    "Battery and Apps" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteri og apps"
+          }
+        }
+      }
+    },
+    "Drag its parts into place, hide what you don't need, or start from Minimal. It's at the bottom of the panel, too." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Træk delene på plads, skjul det, du ikke har brug for, eller start med Minimal. Du finder det også nederst i panelet."
+          }
+        }
+      }
+    },
+    "Drag its parts into the order you like, and hide the ones you don't need." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Træk delene i den rækkefølge, du vil have, og skjul dem, du ikke har brug for."
+          }
+        }
+      }
+    },
+    "Drag to rearrange. Switch off what you don't need." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Træk for at flytte. Slå det fra, du ikke har brug for."
+          }
+        }
+      }
+    },
+    "Edit Panel" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rediger panel"
+          }
+        }
+      }
+    },
+    "Edit Panel…" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rediger panel…"
+          }
+        }
+      }
+    },
+    "Everything" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt"
+          }
+        }
+      }
+    },
+    "Minimal" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimal"
+          }
+        }
+      }
+    },
+    "Move Down" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flyt ned"
+          }
+        }
+      }
+    },
+    "Move Up" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flyt op"
+          }
+        }
+      }
+    },
+    "Reset" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nulstil"
+          }
+        }
+      }
+    },
+    "Shows everything again, in the original order." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viser alt igen i den oprindelige rækkefølge."
+          }
+        }
+      }
+    },
+    "The panel, your way: as little or as much as you like, in the order you like." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panelet på din måde: så lidt eller så meget, du vil, i den rækkefølge, du vil."
+          }
+        }
+      }
+    },
     "· %@ charges" : {
 
     },

@@ -78,6 +78,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.model.openWhatsNew() }
                 return true
             }
+            if LaunchOptions.contains("--edit-panel") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.model.editPanel() }
+                return true
+            }
             if LaunchOptions.contains("--show-accessory-card") {
                 // Slides in the card for the first headphones (add `--pretend-accessories` for made-up ones).
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
