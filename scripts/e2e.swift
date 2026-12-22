@@ -11,7 +11,7 @@
 //
 // Every run is isolated (`--isolated <folder>`): its own settings, a history store in a temporary folder, no
 // updater, no keyboard shortcut, so it runs safely next to the copy you use. A second battery shows up in the menu
-// bar while it runs. Don't click it: the panel scenario needs the panel to stay open.
+// bar while it runs. Don't click it: that would close the panel the panel scenario measures.
 //
 // It exits with 1 when the app fails a check, or (unless --report-only) goes over a budget, or over the baseline by
 // more than its tolerance on the Mac that recorded the baseline.
@@ -153,6 +153,14 @@ final class RunningApp {
             wakeupsPerSecond: (after.wakeups - before.wakeups) / seconds,
             energyMillijoulesPerMinute: (after.energyNanojoules - before.energyNanojoules) / 1e6 * perMinute,
             memoryMegabytes: after.footprintBytes / 1_048_576)
+    }
+
+    /// Whether its panel is on screen: the only window of its that floats at the level of a pop-up menu.
+    var isPanelOnScreen: Bool {
+        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[CFString: Any]] ?? []
+        return windows.contains {
+            $0[kCGWindowOwnerPID] as? pid_t == pid && $0[kCGWindowLayer] as? Int == Int(CGWindowLevelForKey(.popUpMenuWindow))
+        }
     }
 
     /// Quits it the way the menu's Quit does, so it saves what it has. `false` if it didn't go.
@@ -318,6 +326,13 @@ func launchAndMeasure(arguments: [String], keepsHistory: Bool, reportsChecks: Bo
     guard let result = app.measure(settle: 3, seconds: measureSeconds) else {
         verify("stays up while measured", false, app.log)
         return nil
+    }
+
+    // Closed along the way, it measured next to nothing, and would pass for the wrong reason.
+    if arguments.contains("--show-panel") {
+        let isOpen = app.isPanelOnScreen
+        verify("keeps its panel open while measured", isOpen, isOpen ? "" : "the panel was closed, so this run says nothing about its cost")
+        guard isOpen else { return nil }
     }
 
     let quit = app.quit()
