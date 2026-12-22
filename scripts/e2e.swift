@@ -201,16 +201,17 @@ let budgets: [String: Budget] = [
     // almost all AppKit handling the window server's messages, which every menu bar app gets, more on a busy Mac.
     // Anything that starts polling goes far past this.
     "idle": Budget(cpuMillisecondsPerMinute: 150, wakeupsPerSecond: 2, memoryMegabytes: 120),
-    // The menu bar glint while charging: a second of frames every three seconds. Each frame costs macOS a few
-    // milliseconds in the app (it re-snapshots the icon for the menu bar), about 4 s a minute in all on an M3 Pro.
-    "charging": Budget(cpuMillisecondsPerMinute: 6000, wakeupsPerSecond: 40, memoryMegabytes: 120),
+    // The menu bar animation while charging. Core Animation plays it, so the app sleeps: not much more than idle. Giving
+    // the status item an image for each frame, as it did before 0.8.1, cost 3 to 5 s a minute.
+    "charging": Budget(cpuMillisecondsPerMinute: 500, wakeupsPerSecond: 5, memoryMegabytes: 120),
     // Plugged in and held at a limit, someone at the Mac: the holding motion (breathing, by default).
-    "holding": Budget(cpuMillisecondsPerMinute: 6000, wakeupsPerSecond: 40, memoryMegabytes: 120),
+    "holding": Budget(cpuMillisecondsPerMinute: 500, wakeupsPerSecond: 5, memoryMegabytes: 120),
     // The same with nobody at the Mac for a while: the animation holds still, so it costs what idle does, plus a look
     // every couple of seconds for someone coming back.
     "away": Budget(cpuMillisecondsPerMinute: 150, wakeupsPerSecond: 2, memoryMegabytes: 120),
-    // The panel open, measuring apps every two seconds (about 350 ms a minute).
-    "panel": Budget(cpuMillisecondsPerMinute: 1500, wakeupsPerSecond: 15, memoryMegabytes: 160),
+    // The panel open, measuring apps every two seconds (about 350 ms a minute), and animating as slices come and go
+    // (about 100 ms each time, so it depends on what the Mac is up to). Over 110 MB, something in it draws with Metal.
+    "panel": Budget(cpuMillisecondsPerMinute: 1500, wakeupsPerSecond: 15, memoryMegabytes: 110),
 ]
 
 /// How much worse than the baseline a number may get before it counts as a regression, and an absolute allowance
