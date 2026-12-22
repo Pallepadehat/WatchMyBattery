@@ -126,7 +126,7 @@ private struct OwningApp {
     }
 
     private init(pid: pid_t, processName: String) {
-        let path = Self.path(of: pid)
+        let path = ProcessName.path(of: pid)
         let running = NSRunningApplication(processIdentifier: pid)
         if let running, running.activationPolicy == .regular {
             self.init(running)
@@ -164,13 +164,6 @@ private struct OwningApp {
         self.icon = icon
         self.isApp = isApp
         self.isRecognizable = isRecognizable
-    }
-
-    private static func path(of pid: pid_t) -> String? {
-        var buffer = [UInt8](repeating: 0, count: 4 * Int(MAXPATHLEN))
-        let length = proc_pidpath(pid, &buffer, UInt32(buffer.count))
-        guard length > 0 else { return nil }
-        return String(decoding: buffer.prefix(Int(length)), as: UTF8.self)
     }
 
     /// "/Applications/Slack.app/Contents/Frameworks/Slack Helper.app/Contents/MacOS/Slack Helper" → Slack.app.
