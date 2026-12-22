@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.8.1] - Unreleased
+
+### Added
+
+- 🎛️ **Edit Panel**, at the bottom of the panel and in Settings › Panel: drag its parts into the order you like and switch off the ones you don't need, right in the panel. Pick **Minimal** for just the battery, the time left and Low Power Mode, or **Everything** to have it all back. Temperature and voltage can now be hidden separately. What you had turned off in Settings stays off.
+
 ## [0.8.0] - 2026-12-17
 
 What happens while you're not looking: what wakes your Mac, what runs in the background, and what keeps it awake.
@@ -505,6 +511,7 @@ The first release.
 - One-command install, and build, packaging and release scripts.
 
 [Unreleased]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.8.0...HEAD
+[0.8.1]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.6.2...v0.7.0

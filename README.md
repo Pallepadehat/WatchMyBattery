@@ -45,6 +45,7 @@
 - Open it from any app with a keyboard shortcut of your choice.
 
 **Drag an app out to quit it**
+- 🎛️ **Edit Panel**: drag the panel's parts into the order you like and hide the ones you don't need. **Minimal** keeps the battery, the time left and Low Power Mode; **Everything** brings it all back.
 - Pull an app's slice out of the panel and let go. The app quits with a *poof*, like removing an icon from the Dock.
 - While you hover over or drag a slice, the **Time left** row previews what you'd gain: **4:50 +1:10**.
 - Optionally asks before quitting, so a stray drag never costs you unsaved work. If an app doesn't quit (it's asking about unsaved changes, say), the panel tells you and can bring it forward.
@@ -278,7 +279,7 @@ Settings is laid out like System Settings: **Stats** first, with everything Watc
 | Stats | Four tabs. **Usage**: your week against the week before, battery used each day or week over 7 days to a year, every app with how much of the battery it used, and a page for each app. **Charging**: where the time went (on battery, charging, held at the limit, sitting full), how often it reaches its limit and how long it stays plugged in after, and battery care tips. **Health**: the battery right now, and its temperature, charge level, power, voltage and health over 24 hours to a year. **Sleep**: recent sleeps and how much each used, and what's keeping the Mac awake now |
 | General | Open at login, language (System, English or Dansk), shortcuts to hide the built-in battery and to System Settings › Battery, the history (on or off, how long to keep it, export or clear it), and the welcome tour |
 | Menu Bar | The battery, a ring or text only; beside it, the percentage, the time left, the power draw or nothing; the percentage inside the battery; coloured states (red when low, green when charging) or monochrome; the charging animation |
-| Panel | Time remaining or percentage in the centre of the battery, how many apps get a slice, asking before quitting, hidden apps that never get a slice, a Display & System slice, temperature, voltage and current, insights in the panel, the forecast, and the last sleep |
+| Panel | Editing the panel (its order, and what it shows), time remaining or percentage in the centre of the battery, how many apps get a slice, asking before quitting, hidden apps that never get a slice, a Display & System slice, temperature, voltage and current, insights in the panel, the forecast, and the last sleep |
 | Charging | The charge limit (a slider from 80% to 100%), Charge to Full Once, the last week on the charger at a glance, a chime when you plug in or unplug (when, and which sound), and the charge limit in the panel |
 | Accessories | The accessories connected now, the AirPods card (on or off, below the menu bar icon, top center or top right, and how long it stays, with a button to try it), accessories in the panel, and your iPhone and iPad (with how to set them up) |
 | Notifications | A low battery notification and the levels it's sent at, a notification for apps using a lot of energy, a notification for accessories running low and its level, a notification when it's charged, a notification for heavy drain while asleep, insights: more than usual, and new apps using a lot, and the weekly summary |
