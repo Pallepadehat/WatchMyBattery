@@ -26,7 +26,9 @@
 
 ## Features
 
-**A welcome tour** that walks you through the menu bar, the animations, the panel and notifications, with a live preview of each choice.
+**As much or as little as you like**
+- A short setup asks how much you want: **Just the Battery**, **Everyday** or **Everything**. Then switch each feature on or off.
+- Change your mind in **Settings › Features**. What you turn off is gone from the panel, Settings and Stats, along with the work only it needs.
 
 **A better battery icon**
 - Drains as your battery drains, just like the built-in one, and sits where it does.
@@ -277,7 +279,8 @@ Settings is laid out like System Settings: **Stats** first, with everything Watc
 | Pane | Settings |
 | --- | --- |
 | Stats | Four tabs. **Usage**: your week against the week before, battery used each day or week over 7 days to a year, every app with how much of the battery it used, and a page for each app. **Charging**: where the time went (on battery, charging, held at the limit, sitting full), how often it reaches its limit and how long it stays plugged in after, and battery care tips. **Health**: the battery right now, and its temperature, charge level, power, voltage and health over 24 hours to a year. **Sleep**: recent sleeps and how much each used, and what's keeping the Mac awake now |
-| General | Open at login, language (System, English or Dansk), shortcuts to hide the built-in battery and to System Settings › Battery, the history (on or off, how long to keep it, export or clear it), and the welcome tour |
+| General | Open at login, language (System, English or Dansk), shortcuts to hide the built-in battery and to System Settings › Battery, the history (on or off, how long to keep it, export or clear it), and going through the setup again |
+| Features | A switch for each part of the app: battery history, insights, charging, accessories, battery health, sleep & background, and rules. Off, its pane, its tab in Stats and its part of the panel are gone too |
 | Menu Bar | The battery, a ring or text only; beside it, the percentage, the time left, the power draw or nothing; the percentage inside the battery; coloured states (red when low, green when charging) or monochrome; the charging animation |
 | Panel | Editing the panel (its order, and what it shows), time remaining or percentage in the centre of the battery, how many apps get a slice, asking before quitting, hidden apps that never get a slice, a Display & System slice, temperature, voltage and current, insights in the panel, the forecast, and the last sleep |
 | Charging | The charge limit (a slider from 80% to 100%), Charge to Full Once, the last week on the charger at a glance, a chime when you plug in or unplug (when, and which sound), and the charge limit in the panel |
