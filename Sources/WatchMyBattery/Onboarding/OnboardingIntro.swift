@@ -3,13 +3,11 @@ import SwiftUI
 /// The onboarding's opening: a green circle blooms, small dots gather and fly out, rings draw themselves, grid and
 /// diagonal lines sweep in, and it all settles into the logo at the top, with the content rising in under it.
 ///
-/// The logo then stays at the top of every step, shrinking to make room once the welcome has been read
-/// (`compactLogo`). With Reduce Motion, it skips straight to the settled logo.
+/// The logo stays for the welcome, and leaves the pages after it to their titles (`hidesLogo`). With Reduce Motion, it skips straight to the settled logo.
 struct OnboardingIntro<Logo: View, Content: View>: View {
     var foregroundColor: Color = .white
     var tint: Color
-    /// The steps after the welcome need the room: the logo shrinks.
-    var compactLogo: Bool
+    var hidesLogo: Bool
     /// Start settled, as with Reduce Motion: for the previews.
     var skipsOpening = false
     @ViewBuilder var logo: (_ isSettled: Bool) -> Logo
@@ -19,13 +17,13 @@ struct OnboardingIntro<Logo: View, Content: View>: View {
     @State private var properties = Properties()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    static var size: CGSize { CGSize(width: 460, height: 640) }
-    private static var cornerRadius: CGFloat { 30 }
+    static var size: CGSize { CGSize(width: 720, height: 560) }
+    private static var cornerRadius: CGFloat { 26 }
 
     var body: some View {
         let settled = properties.convertToLogo
         let layout = settled ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(ZStackLayout(alignment: .bottom))
-        let logoSize: CGFloat = compactLogo ? 64 : 150
+        let logoSize: CGFloat = hidesLogo ? 1 : 144
 
         layout {
             ZStack {
@@ -51,7 +49,8 @@ struct OnboardingIntro<Logo: View, Content: View>: View {
             .frame(width: settled ? logoSize : Self.size.width - 20, height: settled ? logoSize : Self.size.height - 20)
             .padding(.bottom, settled ? 0 : 10)
             .clipShape(.rect(cornerRadius: settled ? logoSize * 0.28 : Self.cornerRadius, style: .continuous))
-            .padding(.top, settled ? 28 : 0)
+            .opacity(settled && hidesLogo ? 0 : 1)
+            .padding(.top, settled ? (hidesLogo ? 0 : 92) : 0)
             .contentShape(.rect)
             .accessibilityHidden(true)
 
@@ -64,7 +63,7 @@ struct OnboardingIntro<Logo: View, Content: View>: View {
         .frame(width: Self.size.width, height: Self.size.height, alignment: .top)
         .overlay(alignment: .topLeading) { closeButton }
         .modifier(OnboardingWindowBackground(cornerRadius: Self.cornerRadius))
-        .animation(.bouncy(duration: 0.45, extraBounce: 0), value: compactLogo)
+        .animation(.smooth(duration: 0.4), value: hidesLogo)
         .onAppear(perform: play)
     }
 

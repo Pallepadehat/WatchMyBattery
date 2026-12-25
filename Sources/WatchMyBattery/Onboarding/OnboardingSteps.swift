@@ -1,51 +1,84 @@
 import BatteryKit
 import SwiftUI
 
-// The welcome tour's steps (`OnboardingView.Step`), one view each, built from the shared `OnboardingCard` and
-// `OnboardingRow`.
+// The setup's pages (`OnboardingView.Step`), one view each, built from `SetupGroup`, `SetupRow` and `PanelThumbnail`.
+// The first page is only its title.
 
-// MARK: - Welcome
+// MARK: - How much
 
-struct WelcomeStep: View {
+/// The kits as three pictures of the panel side by side, to pick from by looking.
+struct AmountStep: View {
+    let settings: AppSettings
+    let wallpaper: Wallpaper
+
     var body: some View {
-        OnboardingCard {
-            Feature(
-                symbol: "chart.bar.doc.horizontal.fill", title: "The apps, in the battery",
-                detail: "Each app draining it gets a slice, with the time it costs you.")
-            Feature(
-                symbol: "hand.draw.fill", title: "Drag one out to quit it",
-                detail: "Pull a slice out of the panel and it's gone, like an icon from the Dock.")
-            Feature(
-                symbol: "clock.arrow.circlepath", title: "History and insights",
-                detail: "Ten days of battery, and a heads-up when something's unusual.")
-            Feature(
-                symbol: "airpodspro", title: "Your accessories too",
-                detail: "AirPods, Magic devices, your iPhone and iPad, all in one place.")
-        }
-    }
-
-    private struct Feature: View {
-        let symbol: String
-        let title: LocalizedStringKey
-        let detail: LocalizedStringKey
-
-        var body: some View {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: symbol)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(OnboardingView.tint)
-                    .frame(width: 26)
-                    .padding(.top, 2)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.system(size: 13, weight: .semibold))
-                    Text(detail)
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+        HStack(alignment: .top, spacing: 20) {
+            ForEach(FeatureSet.Kit.allCases) { kit in
+                KitChoice(kit: kit, wallpaper: wallpaper, isChosen: settings.features.kit == kit) {
+                    withAnimation(.smooth(duration: 0.25)) { settings.apply(kit) }
                 }
             }
         }
+    }
+
+    private struct KitChoice: View {
+        let kit: FeatureSet.Kit
+        let wallpaper: Wallpaper
+        let isChosen: Bool
+        let choose: () -> Void
+
+        var body: some View {
+            Button(action: choose) {
+                VStack(spacing: 12) {
+                    PanelThumbnail(features: kit.features, wallpaper: wallpaper)
+                        .frame(height: 284)
+                        .padding(5)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .strokeBorder(Color.accentColor, lineWidth: 3)
+                                .opacity(isChosen ? 1 : 0)
+                        }
+                    VStack(spacing: 3) {
+                        Text(kit.title)
+                            .font(.system(size: 13, weight: .semibold))
+                        Text(kit.detail)
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 8)
+                }
+                .frame(maxWidth: .infinity)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
+        }
+    }
+}
+
+// MARK: - Features
+
+/// Every feature with its switch, beside the panel it makes.
+struct FeaturesStep: View {
+    let settings: AppSettings
+    let wallpaper: Wallpaper
+
+    var body: some View {
+        HStack(spacing: 24) {
+            PanelThumbnail(features: settings.features, wallpaper: wallpaper, scale: 0.56)
+                .frame(width: 226)
+            SetupGroup {
+                ForEach(AppFeature.allCases) { feature in
+                    SetupToggle(
+                        title: feature.title, detail: feature.summary, symbol: feature.symbol, color: feature.color,
+                        isFirst: feature == AppFeature.allCases.first, height: 47, isOn: settings.binding(for: feature))
+                }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -56,162 +89,79 @@ struct MenuBarStep: View {
 
     var body: some View {
         @Bindable var settings = model.settings
-        OnboardingCard {
-            // The same picker as Settings › Menu Bar: each style on a slice of your own menu bar, with what's beside it.
+        VStack(spacing: 24) {
+            // The same picker as Settings › Menu Bar: each style on a slice of menu bar, with what's beside it.
             MenuBarStylePicker(snapshot: model.battery.snapshot, settings: settings, watts: model.powerDraw.watts)
-
-            OnboardingRow(title: "Beside It", detail: "Or nothing, for just the icon.", symbol: "textformat") {
-                Picker("Beside It", selection: Binding(get: { settings.effectiveMenuBarLabel }, set: { settings.menuBarLabel = $0 })) {
-                    ForEach(MenuBarLabel.allCases) { label in
-                        if label != .none || settings.menuBarIconStyle != .textOnly {
-                            Text(label.title).tag(label)
+            SetupGroup {
+                SetupRow(title: "Beside It", detail: "Or nothing, for just the icon.", symbol: "textformat", color: .blue, isFirst: true) {
+                    Picker("Beside It", selection: Binding(get: { settings.effectiveMenuBarLabel }, set: { settings.menuBarLabel = $0 })) {
+                        ForEach(MenuBarLabel.allCases) { label in
+                            if label != .none || settings.menuBarIconStyle != .textOnly {
+                                Text(label.title).tag(label)
+                            }
                         }
                     }
-                }
-                .labelsHidden()
-                .fixedSize()
-            }
-            OnboardingToggle(
-                title: "Colorful States", detail: "Green charging, yellow in Low Power Mode, red when low.", symbol: "paintpalette.fill",
-                color: .orange, isOn: $settings.usesColor)
-        }
-    }
-}
-
-// MARK: - How it moves
-
-struct MotionStep: View {
-    @Bindable var settings: AppSettings
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        OnboardingCard {
-            OnboardingToggle(
-                title: "Charging Animation", detail: "In the menu bar and the panel.", symbol: "bolt.fill",
-                isOn: $settings.showsChargingAnimation.animation(.snappy))
-            if settings.showsChargingAnimation {
-                Divider()
-                if reduceMotion {
-                    Label("Reduce Motion is on, so the battery stays still.", systemImage: "figure.walk.motion")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                MotionChoice(
-                    title: "While Charging", snapshot: MotionPreview.Sample.charging, selection: $settings.chargingMotion, usesColor: settings.usesColor
-                ) {
-                    MenuBarMotion(snapshot: MotionPreview.Sample.charging, charging: $0, trickle: .slowPulse, holding: .breathing)
-                }
-                MotionChoice(
-                    title: "Last Few Percent", snapshot: MotionPreview.Sample.trickling, selection: $settings.trickleMotion, usesColor: settings.usesColor
-                ) {
-                    MenuBarMotion(snapshot: MotionPreview.Sample.trickling, charging: .flow, trickle: $0, holding: .breathing)
-                }
-                MotionChoice(
-                    title: "Holding the Charge", snapshot: MotionPreview.Sample.holding, selection: $settings.holdingMotion, usesColor: settings.usesColor
-                ) {
-                    MenuBarMotion(snapshot: MotionPreview.Sample.holding, charging: .flow, trickle: .slowPulse, holding: $0)
-                }
-            }
-        }
-    }
-
-    /// One state: its battery playing the chosen style, and a segmented control to choose another.
-    private struct MotionChoice<Style: MotionStyle>: View {
-        let title: LocalizedStringKey
-        let snapshot: BatterySnapshot
-        @Binding var selection: Style
-        let usesColor: Bool
-        let motion: (Style) -> MenuBarMotion?
-
-        var body: some View {
-            HStack(spacing: 14) {
-                MotionPreview(snapshot: snapshot, motion: motion(selection), usesColor: usesColor, scale: 2.2)
-                    .frame(width: 64)
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(title)
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(.secondary)
-                    Picker(title, selection: $selection) {
-                        ForEach(Style.allCases) { style in
-                            Text(style.title).tag(style)
-                        }
-                    }
-                    .pickerStyle(.segmented)
                     .labelsHidden()
-                    .controlSize(.small)
+                    .fixedSize()
                 }
-            }
-            .transition(.opacity.combined(with: .move(edge: .top)))
-        }
-    }
-}
-
-// MARK: - The panel
-
-struct PanelStep: View {
-    let model: AppModel
-
-    var body: some View {
-        @Bindable var settings = model.settings
-        OnboardingCard {
-            OnboardingToggle(
-                title: "Battery History", detail: "24 hours and 10 days, and the apps that used the most.", symbol: "chart.bar.fill",
-                color: .blue, isOn: $settings.recordsHistory)
-            OnboardingToggle(
-                title: "Insights", detail: "When it drains faster than usual, or a new app uses a lot.", symbol: "lightbulb.fill", color: .yellow,
-                isOn: $settings.showsInsights)
-            OnboardingToggle(
-                title: "Accessories", detail: "AirPods, Magic devices, your iPhone and iPad.", symbol: "airpodspro", color: .cyan,
-                isOn: $settings.showsAccessories)
-            OnboardingToggle(
-                title: "Sleep", detail: "What the last sleep used, and what's keeping the Mac awake.", symbol: "moon.zzz.fill",
-                color: .purple, isOn: $settings.showsSleep)
-            OnboardingToggle(
-                title: "Battery Readings", detail: "Its temperature, voltage and current.", symbol: "thermometer.medium", color: .orange,
-                isOn: $settings.showsBatteryReadings)
-            if model.chargeLimit.isSupported {
-                OnboardingToggle(
-                    title: "Charge Limit", detail: "Hold the battery short of full, from the panel, so it lasts longer.", symbol: "shield.lefthalf.filled",
-                    color: Color(red: 0.2, green: 0.74, blue: 0.62), isOn: $settings.showsChargeLimit)
+                SetupToggle(
+                    title: "Colorful States", detail: "Green charging, yellow in Low Power Mode, red when low.", symbol: "paintpalette.fill",
+                    color: .orange, isOn: $settings.usesColor)
+                // Its styles are for Settings › Menu Bar: one switch is enough here.
+                SetupToggle(
+                    title: "Charging Animation", detail: "In the menu bar and the panel.", symbol: "bolt.fill", color: .green,
+                    isOn: $settings.showsChargingAnimation)
             }
         }
+        .frame(width: 520)
+        .frame(maxHeight: .infinity)
     }
 }
 
 // MARK: - Notifications
 
+/// The notifications of the features that are on.
 struct NotificationsStep: View {
     let model: AppModel
 
     var body: some View {
         @Bindable var settings = model.settings
-        OnboardingCard {
-            OnboardingToggle(
-                title: "Low Battery", detail: "When it runs low, naming the app using the most.", symbol: SettingIcon.lowBattery, color: .red,
-                isOn: $settings.notifiesWhenLow
-            )
-            .requestsNotifications(whenOn: settings.notifiesWhenLow, from: model.notifier)
-            OnboardingToggle(
-                title: "Charged", detail: "At \(PercentFormat.level(settings.chargedLevel)), so you can unplug.", symbol: "powerplug.fill",
-                isOn: $settings.notifiesWhenCharged
-            )
-            .requestsNotifications(whenOn: settings.notifiesWhenCharged, from: model.notifier)
-            OnboardingToggle(
-                title: "Accessories Running Low", detail: "AirPods, a Magic Mouse or keyboard, at \(PercentFormat.level(settings.accessoryLowBatteryLevel)).",
-                symbol: "airpodspro", color: .cyan, isOn: $settings.notifiesWhenAccessoryLow
-            )
-            .requestsNotifications(whenOn: settings.notifiesWhenAccessoryLow, from: model.notifier)
-            OnboardingToggle(
-                title: "Apps Using a Lot", detail: "When one keeps draining it, with a button to quit it.", symbol: "flame.fill", color: .orange,
-                isOn: $settings.notifiesAboutRunawayApps
-            )
-            .requestsNotifications(whenOn: settings.notifiesAboutRunawayApps, from: model.notifier)
+        VStack(spacing: 14) {
+            SetupGroup {
+                SetupToggle(
+                    title: "Low Battery", detail: "When it runs low, naming the app using the most.", symbol: SettingIcon.lowBattery, color: .red,
+                    isFirst: true, isOn: $settings.notifiesWhenLow
+                )
+                .requestsNotifications(whenOn: settings.notifiesWhenLow, from: model.notifier)
+                SetupToggle(
+                    title: "Charged", detail: "At \(PercentFormat.level(settings.chargedLevel)), so you can unplug.", symbol: "powerplug.fill",
+                    color: .green, isOn: $settings.notifiesWhenCharged
+                )
+                .requestsNotifications(whenOn: settings.notifiesWhenCharged, from: model.notifier)
+                if settings.isOn(.accessories) {
+                    SetupToggle(
+                        title: "Accessories Running Low",
+                        detail: "AirPods, a Magic Mouse or keyboard, at \(PercentFormat.level(settings.accessoryLowBatteryLevel)).",
+                        symbol: "airpodspro", color: .cyan, isOn: $settings.notifiesWhenAccessoryLow
+                    )
+                    .requestsNotifications(whenOn: settings.notifiesWhenAccessoryLow, from: model.notifier)
+                }
+                if settings.isOn(.history) {
+                    SetupToggle(
+                        title: "Apps Using a Lot", detail: "When one keeps draining it, with a button to quit it.", symbol: "flame.fill",
+                        color: .orange, isOn: $settings.notifiesAboutRunawayApps
+                    )
+                    .requestsNotifications(whenOn: settings.notifiesAboutRunawayApps, from: model.notifier)
+                }
+            }
             if model.notifier.isDenied {
                 Label("Notifications are off for WatchMyBattery in System Settings.", systemImage: "exclamationmark.triangle.fill")
                     .labelStyle(InlineIconLabelStyle(color: .orange))
                     .font(.caption)
             }
         }
+        .frame(width: 520)
+        .frame(maxHeight: .infinity)
         .onAppearAndReturn { Task { await model.notifier.refreshAuthorization() } }
     }
 }
@@ -222,25 +172,47 @@ struct FinishingStep: View {
     let model: AppModel
 
     var body: some View {
-        OnboardingCard {
-            OnboardingRow(title: "Keyboard Shortcut", detail: "Opens and closes the panel from any app.", symbol: "command", color: .gray) {
+        SetupGroup {
+            SetupToggle(
+                title: "Open at Login", detail: "Keep the battery in your menu bar.", symbol: "power", color: .green, isFirst: true,
+                isOn: Binding(get: { model.launchAtLogin.isEnabled }, set: { model.launchAtLogin.setEnabled($0) }))
+            SetupRow(title: "Keyboard Shortcut", detail: "Opens and closes the panel from any app.", symbol: "command", color: .gray) {
                 ShortcutRecorder(model: model)
             }
-            OnboardingToggle(
-                title: "Open at Login", detail: "Keep the battery in your menu bar.", symbol: "power", color: .gray,
-                isOn: Binding(get: { model.launchAtLogin.isEnabled }, set: { model.launchAtLogin.setEnabled($0) }))
             if model.isBuiltInBatteryShown != false {
-                OnboardingRow(
+                SetupRow(
                     title: "Hide macOS's Battery", detail: "So there's one battery up there. Control Center › Battery.",
-                    symbol: "rectangle.topthird.inset.filled", color: .gray
+                    symbol: "rectangle.topthird.inset.filled", color: .blue
                 ) {
                     Button("Open…") { model.openControlCenterSettings() }
                 }
             }
         }
+        .frame(width: 520)
+        .frame(maxHeight: .infinity)
         .onAppearAndReturn {
             model.launchAtLogin.refresh()
             model.refreshBuiltInBatteryShown()
         }
+    }
+}
+
+// MARK: - Ready
+
+/// Where to find it: the panel, as it was just put together, dropping down from the menu bar.
+struct ReadyStep: View {
+    let features: FeatureSet
+    let wallpaper: Wallpaper
+    /// Open from the start: for the previews.
+    let skipsOpening: Bool
+
+    @State private var isOpen = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        PanelThumbnail(features: features, wallpaper: wallpaper, scale: 0.56, isOpen: isOpen || skipsOpening || reduceMotion)
+            .frame(width: 520, height: 330)
+            .animation(.smooth(duration: 0.45).delay(0.45), value: isOpen)
+            .onAppear { isOpen = true }
     }
 }
