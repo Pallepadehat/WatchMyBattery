@@ -2,7 +2,7 @@ import BatteryKit
 import SwiftUI
 
 /// What's New: shown once after an update that brings something worth turning on, with a switch for each feature
-/// right there, applied the moment it's flipped, so closing it keeps them. Built from the welcome tour's pieces, so
+/// right there, applied the moment it's flipped, so closing it keeps them. Built from the setup's pieces, so
 /// it looks like part of the same app.
 struct WhatsNewView: View {
     let model: AppModel
