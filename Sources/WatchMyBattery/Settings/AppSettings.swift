@@ -5,6 +5,39 @@ import Observation
 /// The user's preferences, saved in `UserDefaults` as they change.
 @Observable
 final class AppSettings {
+    // MARK: - Features
+
+    /// What WatchMyBattery does beyond the battery itself (Settings › Features, and the setup). Changed through
+    /// ``setFeature(_:_:)`` and ``apply(_:)``, which keep the panel along with it.
+    private(set) var features: FeatureSet {
+        didSet { defaults.set(features.savedOff, forKey: Key.featuresOff) }
+    }
+
+    func isOn(_ feature: AppFeature) -> Bool { features.isOn(feature) }
+
+    func setFeature(_ feature: AppFeature, _ isOn: Bool) {
+        var next = features
+        next.set(feature, isOn)
+        change(to: next)
+    }
+
+    func apply(_ kit: FeatureSet.Kit) { change(to: kit.features) }
+
+    private func change(to next: FeatureSet) {
+        let added = next.on.filter { !features.isOn($0) }
+        features = next
+        var layout = panelLayout
+        layout.reveal(added)
+        if layout != panelLayout { panelLayout = layout }
+    }
+
+    /// Someone new starts with the everyday features rather than all of them, whether or not they finish the setup.
+    /// Does nothing once features have been chosen.
+    func startWithEverydayFeatures() {
+        guard defaults.object(forKey: Key.featuresOff) == nil else { return }
+        apply(.everyday)
+    }
+
     // MARK: - Menu bar
 
     var menuBarIconStyle: MenuBarIconStyle {
@@ -274,8 +307,10 @@ final class AppSettings {
     // MARK: - History
 
     /// Keep a history of the battery level and the apps using it (measured every few minutes on battery).
+    /// One of the ``features``.
     var recordsHistory: Bool {
-        didSet { defaults.set(recordsHistory, forKey: Key.recordsHistory) }
+        get { isOn(.history) }
+        set { setFeature(.history, newValue) }
     }
 
     var historyRetention: HistoryRetention {
@@ -296,7 +331,7 @@ final class AppSettings {
 
     // MARK: - First run
 
-    /// The welcome tour has been through (or closed). It's shown once, to everyone, from 0.4.0 on: updating from 0.3
+    /// The setup has been through (or closed). It's shown once, to everyone, from 0.4.0 on: updating from 0.3
     /// too, as the menu bar's settings changed.
     var hasCompletedOnboarding: Bool {
         didSet { defaults.set(hasCompletedOnboarding, forKey: Key.hasCompletedOnboarding) }
@@ -346,7 +381,7 @@ final class AppSettings {
         }
         defaults.removePersistentDomain(forName: LaunchOptions.isolatedDefaultsDomain)
         let settings = AppSettings(defaults: defaults)
-        // The welcome tour and What's New would open on every isolated run; `--show-onboarding` and `--show-whats-new`
+        // The setup and What's New would open on every isolated run; `--show-onboarding` and `--show-whats-new`
         // open them when they're wanted.
         settings.hasCompletedOnboarding = true
         settings.whatsNewSeenVersion = ReleaseVersion.running?.description
@@ -356,6 +391,14 @@ final class AppSettings {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         Self.registerDefaults(in: defaults)
+
+        // Up to 0.8.1, only the history could be turned off as a whole, with a switch of its own.
+        let legacyRecordsHistory = defaults.object(forKey: Key.legacyRecordsHistory) as? Bool
+        if let off = defaults.stringArray(forKey: Key.featuresOff) {
+            features = FeatureSet(savedOff: off)
+        } else {
+            features = FeatureSet(off: legacyRecordsHistory == false ? [.history] : [])
+        }
 
         // Menu bar
         menuBarIconStyle = MenuBarIconStyle(rawValue: defaults.string(forKey: Key.menuBarIconStyle) ?? "") ?? .battery
@@ -419,7 +462,6 @@ final class AppSettings {
         accessoryLowBatteryLevel = Self.accessoryLowBatteryChoices.contains(accessoryLevel) ? accessoryLevel : Fallback.accessoryLowBatteryLevel
 
         // History, rules and first run
-        recordsHistory = defaults.bool(forKey: Key.recordsHistory)
         historyRetention = HistoryRetention(rawValue: defaults.integer(forKey: Key.historyRetention)) ?? .twoWeeks
         historyPeriod = HistoryPeriod(rawValue: defaults.integer(forKey: Key.historyPeriod)) ?? .twoWeeks
         rules = BatteryRule.decode(defaults.data(forKey: Key.rules))
@@ -428,6 +470,10 @@ final class AppSettings {
         whatsNewSeenVersion = defaults.string(forKey: Key.whatsNewSeenVersion)
 
         Self.forgetRetiredSettings(in: defaults)
+        if legacyRecordsHistory != nil {
+            defaults.set(features.savedOff, forKey: Key.featuresOff)
+            defaults.removeObject(forKey: Key.legacyRecordsHistory)
+        }
         if hasLegacyPanelSwitches {
             savePanelLayout()
             for (key, _) in Self.legacyPanelSwitches { defaults.removeObject(forKey: key) }
@@ -454,7 +500,6 @@ final class AppSettings {
             Key.excludedApps: [String](),
             Key.notifiesWhenLow: false,
             Key.lowBatteryLevels: Fallback.lowBatteryLevels,
-            Key.recordsHistory: true,
             Key.showsHistory: true,
             Key.notifiesAboutRunawayApps: false,
             Key.historyRange: HistoryRange.day.rawValue,
@@ -559,7 +604,8 @@ final class AppSettings {
         static let excludedApps = "excludedApps"
         static let notifiesWhenLow = "notifiesWhenLow"
         static let lowBatteryLevels = "lowBatteryLevels"
-        static let recordsHistory = "recordsHistory"
+        static let featuresOff = "featuresOff"
+        static let legacyRecordsHistory = "recordsHistory"
         static let showsHistory = "showsHistory"
         static let notifiesAboutRunawayApps = "notifiesAboutRunawayApps"
         static let historyRange = "historyRange"

@@ -1210,16 +1210,6 @@
         }
       }
     },
-    "24 hours and 10 days, and the apps that used the most." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "24 timer og 10 dage, og de apps, der brugte mest."
-          }
-        }
-      }
-    },
     "24H" : {
       "localizations" : {
         "da" : {
@@ -1276,6 +1266,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Et kort med nyhederne, én gang, når en opdatering har noget, du kan slå til."
+          }
+        }
+      }
+    },
+    "A charge limit and a chime." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En opladningsgrænse og en lyd."
           }
         }
       }
@@ -1376,6 +1376,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En mus, et tastatur, hovedtelefoner eller en telefon i nærheden."
+          }
+        }
+      }
+    },
+    "A New Setup" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ny opsætning"
           }
         }
       }
@@ -1786,6 +1796,16 @@
         }
       }
     },
+    "Adds history, charging and your accessories. A good place to start." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Med historik, opladning og dit tilbehør. Et godt sted at starte."
+          }
+        }
+      }
+    },
     "Add…" : {
       "localizations" : {
         "da" : {
@@ -1866,22 +1886,12 @@
         }
       }
     },
-    "AirPods, Magic devices, your iPhone and iPad, all in one place." : {
+    "AirPods, mouse, iPhone." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AirPods, Magic-enheder, din iPhone og iPad, samlet ét sted."
-          }
-        }
-      }
-    },
-    "AirPods, Magic devices, your iPhone and iPad." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AirPods, Magic-enheder, din iPhone og iPad."
+            "value" : "AirPods, mus, iPhone."
           }
         }
       }
@@ -2112,6 +2122,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omkring %@"
+          }
+        }
+      }
+    },
+    "As much or as little as you like. Leave out what you don't use, and it's gone." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Så meget eller så lidt, du vil. Slå det fra, du ikke bruger, så er det væk."
           }
         }
       }
@@ -2472,6 +2492,16 @@
         }
       }
     },
+    "Battery health, sleep and rules too, for the curious." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Også batteritilstand, dvale og regler, til de nysgerrige."
+          }
+        }
+      }
+    },
     "Battery History" : {
       "localizations" : {
         "da" : {
@@ -2528,16 +2558,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Batteriniveau, seneste 24 timer"
-          }
-        }
-      }
-    },
-    "Battery Readings" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Batterimålinger"
           }
         }
       }
@@ -3304,6 +3324,16 @@
         }
       }
     },
+    "Charts, top apps and a smarter time left." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafer, topapps og klogere resttid."
+          }
+        }
+      }
+    },
     "Check" : {
       "localizations" : {
         "da" : {
@@ -3404,12 +3434,22 @@
         }
       }
     },
-    "Choose what the panel shows when you click the battery. The apps draining it are always there." : {
+    "Choose how much WatchMyBattery does, how it looks and when it speaks up, one step at a time." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vælg, hvad panelet viser, når du klikker på batteriet. De apps, der dræner det, er der altid."
+            "value" : "Vælg, hvor meget WatchMyBattery gør, hvordan det ser ud, og hvornår det siger til, ét trin ad gangen."
+          }
+        }
+      }
+    },
+    "Choose Your Features" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg dine funktioner"
           }
         }
       }
@@ -3500,6 +3540,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Klik på en uge for at se dens apps."
+          }
+        }
+      }
+    },
+    "Click the battery in your menu bar whenever you're curious." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik på batteriet i menulinjen, når du er nysgerrig."
           }
         }
       }
@@ -3924,6 +3974,16 @@
         }
       }
     },
+    "Does things by itself, like turning on Low Power Mode at 20%." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gør ting af sig selv, som at slå Strømsparetilstand til ved 20 %."
+          }
+        }
+      }
+    },
     "Don't ask again" : {
       "localizations" : {
         "da" : {
@@ -3990,16 +4050,6 @@
         }
       }
     },
-    "Drag one out to quit it" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Træk en ud for at lukke den"
-          }
-        }
-      }
-    },
     "Drain" : {
       "localizations" : {
         "da" : {
@@ -4052,16 +4102,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Brugte %1$@ i gennemsnit over %2$@."
-          }
-        }
-      }
-    },
-    "Each app draining it gets a slice, with the time it costs you." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hver app, der dræner det, får et stykke, med den tid, den koster dig."
           }
         }
       }
@@ -4266,6 +4306,16 @@
         }
       }
     },
+    "Everyday" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hverdag"
+          }
+        }
+      }
+    },
     "Everything (JSON)…" : {
       "localizations" : {
         "da" : {
@@ -4322,6 +4372,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eksporter…"
+          }
+        }
+      }
+    },
+    "Features" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funktioner"
           }
         }
       }
@@ -4952,26 +5012,6 @@
         }
       }
     },
-    "History and insights" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Historik og indsigter"
-          }
-        }
-      }
-    },
-    "Hold the battery short of full, from the panel, so it lasts longer." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hold batteriet under fuldt fra panelet, så det holder længere."
-          }
-        }
-      }
-    },
     "Holding at %@" : {
       "localizations" : {
         "da" : {
@@ -5122,16 +5162,6 @@
         }
       }
     },
-    "How It Moves" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sådan bevæger det sig"
-          }
-        }
-      }
-    },
     "How long it sits full or warm each day, how deep it goes, and what the charge limit saved." : {
       "localizations" : {
         "da" : {
@@ -5192,6 +5222,16 @@
         }
       }
     },
+    "How Much Would You Like?" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor meget vil du have?"
+          }
+        }
+      }
+    },
     "How the battery is ageing, and what wears it. Its capacity, cells and resistance are kept a day at a time, for good." : {
       "localizations" : {
         "da" : {
@@ -5218,6 +5258,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sådan viser du din iPhone eller iPad"
+          }
+        }
+      }
+    },
+    "How well it's ageing." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor godt det ældes."
           }
         }
       }
@@ -5548,12 +5598,22 @@
         }
       }
     },
-    "Its temperature, voltage and current." : {
+    "Its condition, temperature and voltage in the panel, and how it ages in Stats." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dets temperatur, spænding og strøm."
+            "value" : "Dets tilstand, temperatur og spænding i panelet, og hvordan det ældes i Statistik."
+          }
+        }
+      }
+    },
+    "Just the Battery" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun batteriet"
           }
         }
       }
@@ -5578,6 +5638,16 @@
         }
       }
     },
+    "Keep just the battery, or switch history, accessories, sleep and the rest on and off one by one. Nothing changes until you do." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behold kun batteriet, eller slå historik, tilbehør, dvale og resten til og fra én ad gangen. Intet ændres, før du gør det."
+          }
+        }
+      }
+    },
     "Keep the battery in your menu bar." : {
       "localizations" : {
         "da" : {
@@ -5594,6 +5664,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gem batteriets niveau, de apps der brugte det, dets opladning og dets tilstand, time for time. Det bliver på denne Mac."
+          }
+        }
+      }
+    },
+    "Keep what you'll use and switch off the rest." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behold det, du vil bruge, og slå resten fra."
           }
         }
       }
@@ -6249,6 +6329,16 @@
         }
       }
     },
+    "Make It Yours" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gør den til din"
+          }
+        }
+      }
+    },
     "Making previews and thumbnails of your files, such as when you open a folder full of them." : {
       "localizations" : {
         "da" : {
@@ -6375,6 +6465,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moderat"
+          }
+        }
+      }
+    },
+    "More notifications come with the parts you turn on in" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der kommer flere notifikationer med det, du slår til i"
           }
         }
       }
@@ -7215,12 +7315,12 @@
         }
       }
     },
-    "Open the panel from anywhere, keep WatchMyBattery running, and say hi if you like." : {
+    "Open the panel from anywhere, and keep WatchMyBattery running." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Åbn panelet hvor som helst fra, hold WatchMyBattery kørende, og sig hej, hvis du har lyst."
+            "value" : "Åbn panelet hvor som helst fra, og hold WatchMyBattery kørende."
           }
         }
       }
@@ -7501,6 +7601,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vælg et øjeblik, f.eks. når batteriet bliver lavt, eller laderen bliver tilsluttet, og hvad der så skal ske: slå strømsparetilstand til, afslut apps, skift opladningsgrænsen eller kør en genvej."
+          }
+        }
+      }
+    },
+    "Pick a starting point. You can change every part of it." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg et udgangspunkt. Du kan ændre det hele."
           }
         }
       }
@@ -7805,16 +7915,6 @@
         }
       }
     },
-    "Pull a slice out of the panel and it's gone, like an icon from the Dock." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Træk et stykke ud af panelet, så er den væk, som et symbol fra Dock."
-          }
-        }
-      }
-    },
     "Purr" : {
       "localizations" : {
         "da" : {
@@ -8072,16 +8172,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gentag"
-          }
-        }
-      }
-    },
-    "Reduce Motion is on, so the battery stays still." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reducer bevægelse er slået til, så batteriet står stille."
           }
         }
       }
@@ -8376,6 +8466,16 @@
         }
       }
     },
+    "Says when the Mac uses more than usual or a new app uses a lot, and can sum up your week." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siger til, når Mac’en bruger mere end normalt, eller en ny app bruger meget, og kan opsummere din uge."
+          }
+        }
+      }
+    },
     "Scheduled upkeep" : {
       "localizations" : {
         "da" : {
@@ -8546,6 +8646,26 @@
         }
       }
     },
+    "Set Up Again" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sæt op igen"
+          }
+        }
+      }
+    },
+    "Set Up WatchMyBattery" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sæt WatchMyBattery op"
+          }
+        }
+      }
+    },
     "Set Up…" : {
       "localizations" : {
         "da" : {
@@ -8622,6 +8742,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Genveje i baggrunden"
+          }
+        }
+      }
+    },
+    "Shorter and friendlier, and it starts with how much you want. Go through it again from General." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kortere og venligere, og den starter med, hvor meget du vil have. Tag den igen fra Generelt."
           }
         }
       }
@@ -8926,6 +9056,16 @@
         }
       }
     },
+    "Sleep & Background" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dvale og baggrund"
+          }
+        }
+      }
+    },
     "Sleeps that used more than they should." : {
       "localizations" : {
         "da" : {
@@ -9056,12 +9196,32 @@
         }
       }
     },
+    "Start From" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start fra"
+          }
+        }
+      }
+    },
     "Start WatchMyBattery when you log in." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start WatchMyBattery, når du logger ind."
+          }
+        }
+      }
+    },
+    "Start…" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start…"
           }
         }
       }
@@ -9268,16 +9428,6 @@
         }
       }
     },
-    "Ten days of battery, and a heads-up when something's unusual." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ti dages batteri, og besked, når noget er usædvanligt."
-          }
-        }
-      }
-    },
     "Text" : {
       "localizations" : {
         "da" : {
@@ -9368,16 +9518,6 @@
         }
       }
     },
-    "The apps, in the battery" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apps, i batteriet"
-          }
-        }
-      }
-    },
     "The average gap between the highest and lowest cell at rest over the last week with readings." : {
       "localizations" : {
         "da" : {
@@ -9394,16 +9534,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gennemsnittet over den seneste uge med målinger, for hele batteriet."
-          }
-        }
-      }
-    },
-    "The battery can move while it charges, and while it's held at your limit." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Batteriet kan bevæge sig, mens det oplader, og mens det holdes ved din grænse."
           }
         }
       }
@@ -9498,6 +9628,16 @@
         }
       }
     },
+    "The battery of AirPods, Magic devices, your iPhone and iPad, and the card when headphones connect." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteriet i AirPods, Magic-enheder, din iPhone og iPad, og kortet, når hovedtelefoner opretter forbindelse."
+          }
+        }
+      }
+    },
     "The battery should last at least another 12 hours." : {
       "localizations" : {
         "da" : {
@@ -9588,6 +9728,16 @@
         }
       }
     },
+    "The battery, the apps using it and the time left are always there." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteriet, de apps, der bruger det, og resttiden er der altid."
+          }
+        }
+      }
+    },
     "The capacity has barely moved over the last months." : {
       "localizations" : {
         "da" : {
@@ -9604,6 +9754,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opladningen dæmpes lidt og kommer langsomt tilbage."
+          }
+        }
+      }
+    },
+    "The charge limit in the panel, your charging habits in Stats, and a chime. A limit you've set stays on either way." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opladningsgrænsen i panelet, dine opladningsvaner i Statistik og en lyd. En grænse, du har sat, gælder uanset hvad."
           }
         }
       }
@@ -9694,6 +9854,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De sidste 7 dage"
+          }
+        }
+      }
+    },
+    "The last days in the panel and all of it in Stats, with the apps that used the most. The time left learns from it too." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De seneste dage i panelet og det hele i Statistik, med de apps, der brugte mest. Resttiden lærer også af den."
           }
         }
       }
@@ -9800,16 +9970,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Den maksimale kapacitet er på eller under %@."
-          }
-        }
-      }
-    },
-    "The menu bar, how it moves, the panel and notifications, one step at a time." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menulinjen, bevægelserne, panelet og notifikationerne, ét trin ad gangen."
           }
         }
       }
@@ -11136,12 +11296,12 @@
         }
       }
     },
-    "Welcome Tour" : {
+    "What drains it unseen." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Velkomstrundtur"
+            "value" : "Det, der dræner i det skjulte."
           }
         }
       }
@@ -11152,6 +11312,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hvad hver app i gennemsnit bruger i de timer, den kører på batteri: uanset om den er åben hele dagen eller en time, står den tungeste app øverst. Apps, der har kørt under en halv time, sammenlignes ikke endnu."
+          }
+        }
+      }
+    },
+    "What each sleep used and what woke your Mac, what keeps it awake, and what runs in the background." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad hver dvale brugte, hvad der vækkede din Mac, hvad der holder den vågen, og hvad der kører i baggrunden."
           }
         }
       }
@@ -11246,16 +11416,6 @@
         }
       }
     },
-    "What the last sleep used, and what's keeping the Mac awake." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hvad seneste dvale brugte, og hvad der holder Mac’en vågen."
-          }
-        }
-      }
-    },
     "What the Mac used beyond the apps measured: the screen, Wi‑Fi and the rest of the hardware, macOS's own work, and apps too small to list." : {
       "localizations" : {
         "da" : {
@@ -11272,16 +11432,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hvad Mac'en brugte ud over de målte apps: skærmen, Wi‑Fi og resten af hardwaren, macOS' eget arbejde og apps, der er for små til at blive vist. Apps står for %@ af det, Mac'en brugte."
-          }
-        }
-      }
-    },
-    "What the Panel Shows" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hvad panelet viser"
           }
         }
       }
@@ -11336,12 +11486,32 @@
         }
       }
     },
+    "What you turn off leaves the panel, Stats and this sidebar, and work only it needs stops. What it has recorded stays on this Mac." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det, du slår fra, forsvinder fra panelet, Statistik og denne indholdsoversigt, og arbejde, kun det har brug for, stopper. Det, der er registreret, bliver på denne Mac."
+          }
+        }
+      }
+    },
     "What's going into the battery, or coming out of it." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Det, der går ind i batteriet eller kommer ud af det."
+          }
+        }
+      }
+    },
+    "What's left, and which apps are using it. Nothing else." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad der er tilbage, og hvilke apps der bruger det. Ikke andet."
           }
         }
       }
@@ -11416,16 +11586,6 @@
         }
       }
     },
-    "When it drains faster than usual, or a new app uses a lot." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Når det drænes hurtigere end normalt, eller en ny app bruger meget."
-          }
-        }
-      }
-    },
     "When it runs low, naming the app using the most." : {
       "localizations" : {
         "da" : {
@@ -11452,6 +11612,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Når en bliver ved med at dræne det, med en knap til at lukke den."
+          }
+        }
+      }
+    },
+    "When something's unusual." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når noget er usædvanligt."
           }
         }
       }
@@ -11562,6 +11732,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mens den kører"
+          }
+        }
+      }
+    },
+    "Whole parts of the panel can be turned off in" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hele dele af panelet kan slås fra i"
           }
         }
       }
@@ -11722,6 +11902,16 @@
         }
       }
     },
+    "You're All Set" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Så er du klar"
+          }
+        }
+      }
+    },
     "Your %@ charge limit held the battery below full while it was plugged in." : {
       "localizations" : {
         "da" : {
@@ -11738,16 +11928,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Din grænse på %@ kommer tilbage, når du tager strømmen fra."
-          }
-        }
-      }
-    },
-    "Your accessories too" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Også dit tilbehør"
           }
         }
       }
@@ -11936,6 +12116,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Din uge · %@"
+          }
+        }
+      }
+    },
+    "“At 20%, save power.”" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Ved 20 %: spar strøm.”"
           }
         }
       }

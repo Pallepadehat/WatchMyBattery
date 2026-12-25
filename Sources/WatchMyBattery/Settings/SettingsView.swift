@@ -1,19 +1,23 @@
+import BatteryKit
 import SwiftUI
 
 /// The panes of Settings, in the sidebar: Stats first, where everything WatchMyBattery has measured is, then the
 /// settings, in groups like System Settings'.
 enum SettingsPane: String, CaseIterable, Identifiable {
-    case stats, general, menuBar, panel, charging, accessories, notifications, rules, updates, about
+    case stats, general, features, menuBar, panel, charging, accessories, notifications, rules, updates, about
 
     var id: Self { self }
 
     /// The sidebar's groups, in order.
-    static let groups: [[SettingsPane]] = [[.stats], [.general, .menuBar, .panel], [.charging, .accessories], [.notifications, .rules], [.updates, .about]]
+    static let groups: [[SettingsPane]] = [
+        [.stats], [.general, .features, .menuBar, .panel], [.charging, .accessories], [.notifications, .rules], [.updates, .about],
+    ]
 
     var title: String {
         switch self {
         case .stats: String(localized: "Stats")
         case .general: String(localized: "General")
+        case .features: String(localized: "Features")
         case .menuBar: String(localized: "Menu Bar")
         case .panel: String(localized: "Panel")
         case .charging: String(localized: "Charging")
@@ -29,6 +33,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         switch self {
         case .stats: "chart.bar.xaxis"
         case .general: "gearshape.fill"
+        case .features: "switch.2"
         case .menuBar: "rectangle.topthird.inset.filled"
         case .panel: SettingIcon.battery
         case .charging: "powerplug.fill"
@@ -44,6 +49,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         switch self {
         case .stats: .pink
         case .general: .gray
+        case .features: .purple
         case .menuBar: .blue
         case .panel: .green
         case .charging: Color(red: 0.2, green: 0.74, blue: 0.62)
@@ -52,6 +58,17 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .rules: RulesPane.color
         case .updates: .indigo
         case .about: .orange
+        }
+    }
+
+    /// Whether it's in the sidebar: not when it's all about a feature that's off.
+    func isShown(with features: FeatureSet) -> Bool {
+        switch self {
+        case .stats: !StatsTab.shown(with: features).isEmpty
+        case .charging: features.isOn(.charging)
+        case .accessories: features.isOn(.accessories)
+        case .rules: features.isOn(.rules)
+        case .general, .features, .menuBar, .panel, .notifications, .updates, .about: true
         }
     }
 
@@ -74,12 +91,12 @@ struct SettingsView: View {
     let model: AppModel
 
     var body: some View {
-        @Bindable var model = model
+        let features = model.settings.features
         NavigationSplitView {
-            List(selection: $model.settingsPane) {
-                ForEach(SettingsPane.groups.indices, id: \.self) { index in
+            List(selection: Binding(get: { shownPane }, set: { model.settingsPane = $0 })) {
+                ForEach(groups(with: features), id: \.first) { group in
                     Section {
-                        ForEach(SettingsPane.groups[index]) { pane in
+                        ForEach(group) { pane in
                             HStack(spacing: 8) {
                                 SettingIcon(symbol: pane.symbol, color: pane.color, size: 22)
                                 Text(pane.title)
@@ -96,12 +113,14 @@ struct SettingsView: View {
             // SwiftUI's fixed width can still be dragged; the split view's own limits can't.
             .background(FixedSidebarWidth(width: Self.sidebarWidth))
             .toolbar(removing: .sidebarToggle)
+            .animation(.snappy, value: features)
         } detail: {
-            let pane = model.settingsPane ?? .stats
+            let pane = shownPane
             Group {
                 switch pane {
                 case .stats: StatsPane(model: model)
                 case .general: GeneralPane(model: model)
+                case .features: FeaturesPane(model: model)
                 case .menuBar: MenuBarPane(model: model)
                 case .panel: PanelPane(model: model)
                 case .charging: ChargingPane(model: model)
@@ -121,6 +140,16 @@ struct SettingsView: View {
         }
         .frame(width: Self.size.width)
         .frame(minHeight: Self.size.height, maxHeight: .infinity)
+    }
+
+    /// The pane chosen, or Features when it belongs to one that's off.
+    private var shownPane: SettingsPane {
+        let pane = model.settingsPane ?? .general
+        return pane.isShown(with: model.settings.features) ? pane : .features
+    }
+
+    private func groups(with features: FeatureSet) -> [[SettingsPane]] {
+        SettingsPane.groups.map { $0.filter { $0.isShown(with: features) } }.filter { !$0.isEmpty }
     }
 
     /// The window's one size: wide enough for a row and its subtitle, and for Stats' charts, tall enough for most

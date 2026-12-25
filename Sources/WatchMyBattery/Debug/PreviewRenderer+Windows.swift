@@ -3,7 +3,7 @@
     import BatteryKit
     import SwiftUI
 
-    /// Settings' panes, the welcome tour and What's New, each in its window.
+    /// Settings' panes, the setup and What's New, each in its window.
     extension PreviewRenderer {
         // MARK: - Settings
 
@@ -157,20 +157,52 @@
             return vitals
         }
 
-        // MARK: - Welcome tour and What's New
+        // MARK: - The setup, features and What's New
 
-        /// Every step of the welcome tour, settled, in light and dark.
+        /// Every step of the setup with each kit, settled, in light and dark.
         static func renderOnboarding(to folder: URL) {
             for scheme in schemes {
                 for step in OnboardingView.Step.allCases {
+                    let kits: [FeatureSet.Kit] = [.amount, .features, .notifications, .ready].contains(step) ? FeatureSet.Kit.allCases : [.everyday]
+                    for kit in kits {
+                        let model = makeModel()
+                        model.settings.apply(kit)
+                        model.battery.preview(
+                            BatterySnapshot(
+                                percentage: 80, powerSource: .powerAdapter, chargeState: .notCharging, timeRemaining: nil, chargeTarget: 80,
+                                targetReason: .chargeLimit))
+                        let view = OnboardingView(model: model, startingAt: step, skipsOpening: true, finish: {}, close: {})
+                            .environment(\.colorScheme, scheme)
+                        saveInWindow(
+                            view, scheme: scheme, scrolledBy: 0, to: folder.appending(path: "onboarding-\(step.rawValue)-\(kit.rawValue)-\(suffix(scheme)).png")
+                        )
+                    }
+                }
+            }
+        }
+
+        /// 0.8.2: Settings with each kit, at Features and at the panes that change with it, and the panel to go with it.
+        static func renderFeatures(to folder: URL) {
+            for scheme in schemes {
+                for kit in FeatureSet.Kit.allCases {
                     let model = makeModel()
-                    model.battery.preview(
-                        BatterySnapshot(
-                            percentage: 80, powerSource: .powerAdapter, chargeState: .notCharging, timeRemaining: nil, chargeTarget: 80,
-                            targetReason: .chargeLimit))
-                    let view = OnboardingView(model: model, startingAt: step, skipsOpening: true, finish: {}, close: {})
-                        .environment(\.colorScheme, scheme)
-                    saveInWindow(view, scheme: scheme, scrolledBy: 0, to: folder.appending(path: "onboarding-\(step.rawValue)-\(suffix(scheme)).png"))
+                    model.settings.apply(kit)
+                    model.battery.preview(BatterySnapshot(percentage: 81, powerSource: .battery, chargeState: .discharging, timeRemaining: 4 * 3600))
+                    let made = PretendHistory.make(days: 30)
+                    model.history.preview(made.history, profile: made.profile)
+                    model.accessories.preview(kit == .justTheBattery ? [] : AccessoryMonitor.samples)
+                    previewSleep(model.sleep, now: Date())
+                    for pane in [SettingsPane.features, .notifications, .panel, .stats] {
+                        model.settingsPane = pane
+                        let view = SettingsView(model: model).frame(height: 760).environment(\.colorScheme, scheme)
+                        saveInWindow(
+                            view, scheme: scheme, scrolledBy: 0,
+                            to: folder.appending(path: "features-\(kit.rawValue)-\(pane.rawValue)-\(suffix(scheme)).png"))
+                    }
+                    save(
+                        BatteryPanelView(model: model, close: {}).background(.background, in: .rect(cornerRadius: 14)).previewBackdrop()
+                            .environment(\.colorScheme, scheme),
+                        to: folder.appending(path: "features-\(kit.rawValue)-in-panel-\(suffix(scheme)).png"))
                 }
             }
         }

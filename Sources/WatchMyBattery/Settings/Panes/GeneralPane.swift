@@ -68,15 +68,17 @@ struct GeneralPane: View {
             } header: {
                 Text("History")
             } footer: {
-                PaneLinkFooter("Everything the history has kept is in", link: "Stats") { model.settingsPane = .stats }
+                if model.settings.recordsHistory {
+                    PaneLinkFooter("Everything the history has kept is in", link: "Stats") { model.settingsPane = .stats }
+                }
             }
 
             Section {
                 LabeledContent {
-                    Button("Show…") { model.openOnboarding() }
+                    Button("Start…") { model.openOnboarding() }
                 } label: {
-                    SettingLabel("Welcome Tour", symbol: "sparkles", color: .green) {
-                        Text("The menu bar, how it moves, the panel and notifications, one step at a time.")
+                    SettingLabel("Set Up Again", symbol: "sparkles", color: .green) {
+                        Text("Choose how much WatchMyBattery does, how it looks and when it speaks up, one step at a time.")
                     }
                 }
             }

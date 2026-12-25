@@ -51,7 +51,7 @@ final class ChargingChime {
         // Always update the detector, chime or not, so turning the chime on later doesn't chime for an old change.
         guard let change = detector.update(snapshot, at: Date()) else { return }
         let settings = model.settings
-        guard settings.playsChargingChime, settings.chimeMoments.includes(change) else { return }
+        guard settings.isOn(.charging), settings.playsChargingChime, settings.chimeMoments.includes(change) else { return }
 
         pending?.cancel()
         pending = Task { [weak self] in

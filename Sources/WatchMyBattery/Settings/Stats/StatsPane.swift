@@ -1,3 +1,4 @@
+import BatteryKit
 import SwiftUI
 
 /// Settings › Stats' tabs: everything WatchMyBattery has measured, in one place.
@@ -5,6 +6,19 @@ enum StatsTab: String, CaseIterable, Identifiable {
     case usage, charging, health, sleep, background
 
     var id: Self { self }
+
+    /// Whether there's anything to show in it: Charging and Background are made from the history.
+    func isShown(with features: FeatureSet) -> Bool {
+        switch self {
+        case .usage: features.isOn(.history)
+        case .charging: features.isOn(.charging) && features.isOn(.history)
+        case .health: features.isOn(.health)
+        case .sleep: features.isOn(.sleep)
+        case .background: features.isOn(.sleep) && features.isOn(.history)
+        }
+    }
+
+    static func shown(with features: FeatureSet) -> [StatsTab] { allCases.filter { $0.isShown(with: features) } }
 
     var title: LocalizedStringKey {
         switch self {
@@ -43,14 +57,18 @@ struct StatsPane: View {
     let model: AppModel
 
     var body: some View {
-        @Bindable var model = model
+        let tabs = StatsTab.shown(with: model.settings.features)
+        let tab = tabs.contains(model.statsTab) ? model.statsTab : tabs.first ?? .usage
         VStack(spacing: 0) {
-            StatsTabBar(selection: $model.statsTab)
-                .padding(.horizontal, 20)
-                .padding(.top, 14)
-                .padding(.bottom, 2)
+            // One tab alone has nothing to switch to.
+            if tabs.count > 1 {
+                StatsTabBar(tabs: tabs, selection: Binding(get: { tab }, set: { model.statsTab = $0 }))
+                    .padding(.horizontal, 20)
+                    .padding(.top, 14)
+                    .padding(.bottom, 2)
+            }
             Group {
-                switch model.statsTab {
+                switch tab {
                 case .usage: HistoryPane(model: model)
                 case .charging: ChargingStats(model: model)
                 case .health: VitalsPane(model: model)
@@ -59,7 +77,7 @@ struct StatsPane: View {
                 }
             }
             .frame(maxHeight: .infinity)
-            .id(model.statsTab)
+            .id(tab)
             .transition(.opacity)
         }
         // The forms' own grouped background, under the tabs too, so they sit on one surface.
@@ -69,6 +87,7 @@ struct StatsPane: View {
 
 /// The tabs as tiles, each with its own colour, the chosen one lifted onto a card that slides between them.
 private struct StatsTabBar: View {
+    let tabs: [StatsTab]
     @Binding var selection: StatsTab
     @Namespace private var namespace
 
@@ -76,13 +95,15 @@ private struct StatsTabBar: View {
         // Each tab is as wide as its name, with the room left over shared between them: equal widths left
         // "Background" touching the edges of its card.
         HStack(spacing: 0) {
-            ForEach(StatsTab.allCases) { tab in
-                if tab != StatsTab.allCases.first { Spacer(minLength: 0) }
+            ForEach(tabs) { tab in
+                if tab != tabs.first { Spacer(minLength: 0) }
                 StatsTabButton(tab: tab, isSelected: tab == selection, namespace: namespace) {
                     withAnimation(.snappy(duration: 0.3)) { selection = tab }
                 }
             }
         }
+        // A few tabs stay together in the middle rather than drifting to the edges.
+        .fixedSize(horizontal: tabs.count < 4, vertical: false)
         .padding(4)
         .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .contain)

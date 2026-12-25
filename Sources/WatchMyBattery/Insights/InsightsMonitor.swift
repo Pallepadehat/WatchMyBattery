@@ -49,8 +49,8 @@ final class InsightsMonitor {
     private func observe() {
         guard let model else { return }
         let isPluggedIn = withObservationTracking {
-            // Read for the tracking: turning the history on or off means another look.
-            _ = model.settings.recordsHistory
+            // Read for the tracking: turning insights (or the history) on or off means another look.
+            _ = model.settings.features
             return model.battery.snapshot.isPluggedIn
         } onChange: { [weak self] in
             Task { @MainActor in self?.observe() }
@@ -58,7 +58,7 @@ final class InsightsMonitor {
 
         if isPluggedIn, wasPluggedIn == false { didPlugIn() }
         wasPluggedIn = isPluggedIn
-        if !model.settings.recordsHistory { checkHistory() }
+        if !model.settings.isOn(.insights) { checkHistory() }
     }
 
     /// Charging again: every insight starts over.
@@ -71,7 +71,7 @@ final class InsightsMonitor {
     // MARK: - More than usual, and new apps
 
     private func checkHistory() {
-        guard let model, model.settings.recordsHistory else {
+        guard let model, model.settings.isOn(.insights) else {
             if unusualDrain != nil { unusualDrain = nil }
             if !newApps.isEmpty { newApps = [] }
             return

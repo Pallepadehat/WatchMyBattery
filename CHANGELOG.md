@@ -4,6 +4,23 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-25
+
+As much or as little as you like: a new setup, and a switch for every part of the app.
+
+### Added
+
+- 🎚️ **Settings › Features**: switch off what you don't use, and it's gone from the panel, the sidebar and Stats, along with the work only it needs. Battery history, insights, charging, accessories, battery health, sleep & background, and rules each have a switch.
+  - Start from **Just the Battery**, **Everyday** or **Everything**, and go from there.
+  - What a feature has recorded stays on your Mac, and a charge limit you've set stays on.
+  - Nothing changes when you update: everything you had on is still on.
+
+### Changed
+
+- 🎉 **A new setup** in place of the welcome tour. It starts with how much you want, shows what the panel looks like for each choice, and has a switch for every feature. The menu bar's battery charges along the bottom as you go. Go through it again from Settings › General.
+- New installs start with the everyday features rather than all of them.
+- Settings › Notifications only lists the notifications of the features that are on.
+
 ## [0.8.1] - 2026-12-22
 
 The panel, your way, and an app that's much lighter on the battery it watches.
@@ -524,8 +541,8 @@ The first release.
 - Automatic updates with Sparkle, from EdDSA-signed releases.
 - One-command install, and build, packaging and release scripts.
 
-[Unreleased]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.8.1...HEAD
-[0.8.1]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.8.0...v0.8.1
+[Unreleased]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.8.2...HEAD
+[0.8.2]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/Pallepadehat/WatchMyBattery/compare/v0.7.0...v0.7.1

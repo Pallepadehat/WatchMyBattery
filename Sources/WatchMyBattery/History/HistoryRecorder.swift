@@ -163,7 +163,7 @@ final class HistoryRecorder {
         // A made-up history stays as it was made.
         guard !LaunchOptions.pretendsHistory else { return }
         longevity.cellsDriftedApart = { [weak model] gap in
-            guard let model, model.settings.notifiesAboutCellBalance else { return }
+            guard let model, model.settings.isOn(.health), model.settings.notifiesAboutCellBalance else { return }
             // A gap that stays is worth knowing about once in a while, not every day.
             if let last = model.settings.cellBalanceNotifiedAt, Date().timeIntervalSince(last) < Self.cellBalanceRepeat { return }
             model.settings.cellBalanceNotifiedAt = Date()
@@ -248,21 +248,23 @@ final class HistoryRecorder {
 
     private func observe() {
         guard let model else { return }
-        let (snapshot, isOn) = withObservationTracking {
-            (model.battery.snapshot, model.settings.recordsHistory)
+        let (snapshot, features) = withObservationTracking {
+            (model.battery.snapshot, model.settings.features)
         } onChange: { [weak self] in
             Task { @MainActor in self?.observe() }
         }
-        guard isOn else {
+        guard features.isOn(.history) else {
             stopSampling(takingFinalSample: false)
             stopReadingVitals()
             hiddenDrain.pause()
             return
         }
-        if snapshot.hasBattery { startReadingVitals() } else { stopReadingVitals() }
+        // Only for what's made from them: Stats' Charging, Health, Sleep and Background.
+        let needsVitals = [AppFeature.charging, .health, .sleep].contains(where: features.isOn)
+        if snapshot.hasBattery, needsVitals { startReadingVitals() } else { stopReadingVitals() }
         store.record(snapshot)
         longevity.track(snapshot)
-        hiddenDrain.powerChanged(snapshot)
+        if features.isOn(.sleep) { hiddenDrain.powerChanged(snapshot) } else { hiddenDrain.pause() }
         publish()
         // A charge just ended (it's full, held at its limit, or unplugged): learn how it slowed down as it filled.
         if wasCharging, !snapshot.isCharging { learnFromCharge() }

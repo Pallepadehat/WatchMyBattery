@@ -24,13 +24,13 @@ Debug builds understand a few launch arguments (set them in the scheme, or pass 
 | Flag | What it does |
 | --- | --- |
 | `--show-panel` | Opens the panel right away (Release builds too) |
-| `--show-settings` | Opens Settings; add `--settings-pane updates` (or `general`, `menuBar`, `panel`, `history`, `vitals`, `sleep`, `background`, `accessories`, `notifications`, `rules`, `about`) for a pane, and `--history-app com.apple.Safari` (an app's bundle identifier) for that app's page in History |
+| `--show-settings` | Opens Settings; add `--settings-pane updates` (or `general`, `features`, `menuBar`, `panel`, `history`, `vitals`, `sleep`, `background`, `accessories`, `notifications`, `rules`, `about`) for a pane, and `--history-app com.apple.Safari` (an app's bundle identifier) for that app's page in History |
 | `--pretend-history` | Four months of made-up history, in memory, instead of the real one: for working on the panel's history, Settings › History and Settings › Battery Health. With `--isolated`, Settings keeps a year of it so every period shows |
 | `--pretend-charging` | Shows the battery charging at 62% from a 70 W charger, to see the charging animation on a full battery (Release builds only with `--isolated`) |
 | `--pretend-accessories` | Shows AirPods Pro, a Magic Keyboard running low, a Magic Mouse and a charging Magic Trackpad instead of what's connected (Release builds only with `--isolated`) |
-| `--show-onboarding` | Opens the welcome tour; add `--onboarding-step 3` (0 to 5) to open it at a step |
+| `--show-onboarding` | Opens the setup; add `--onboarding-step 3` (0 to 6) to open it at a step |
 | `--show-whats-new` | Opens What's New with the newest release's notes, whether or not they were seen |
-| `--reset-onboarding` | Forgets the welcome tour was seen, so it opens as on a first launch. In Debug builds, the menu bar icon's right-click menu also has **Reset Welcome Tour** |
+| `--reset-onboarding` | Forgets the setup was seen, so it opens as on a first launch. In Debug builds, the menu bar icon's right-click menu also has **Reset Setup** |
 | `--show-accessory-card` | Slides in the AirPods card for the headphones that are connected (or, with `--pretend-accessories`, the made-up AirPods) |
 | `--isolated <folder>` | Runs without touching the real app: fresh settings of its own, the history in `<folder>`, no updater, no keyboard shortcut. Works in Release builds, for the end-to-end checks. Its panel says "Test copy" |
 | `--start-updater` | Turns on Sparkle, which debug builds leave off; add `--check-now` to press Check Now in Settings |

@@ -39,6 +39,19 @@ extension ReleaseNotes {
     /// it describes. Keep each one short: three or four features, the ones people would otherwise miss.
     static let all: [ReleaseNotes] = [
         ReleaseNotes(
+            version: ReleaseVersion(0, 8, 2),
+            headline: "As much or as little as you like. Leave out what you don't use, and it's gone.",
+            features: [
+                Feature(
+                    symbol: "switch.2", color: .purple, title: "Choose Your Features",
+                    detail: "Keep just the battery, or switch history, accessories, sleep and the rest on and off one by one. Nothing changes until you do.",
+                    action: .openSettings(.features)),
+                Feature(
+                    symbol: "sparkles", color: .green, title: "A New Setup",
+                    detail: "Shorter and friendlier, and it starts with how much you want. Go through it again from General.",
+                    action: .openSettings(.general)),
+            ]),
+        ReleaseNotes(
             version: ReleaseVersion(0, 8, 1),
             headline: "The panel, your way: as little or as much as you like, in the order you like.",
             features: [

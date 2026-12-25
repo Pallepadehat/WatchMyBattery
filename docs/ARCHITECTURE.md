@@ -48,7 +48,7 @@ Everything is in `Sources/WatchMyBattery`. The Xcode project uses synchronized f
 | `Notifications` | `LowBatteryNotifier`: every notification the app sends, and their buttons. |
 | `Accessories` | AirPods, Magic accessories, iPhone and iPad: `AccessoryMonitor`, their rows in the panel, and the AirPods card that slides in when they connect. |
 | `MenuBar` | The status item, `MenuBarItem` (the icon and text it shows, shared with Settings), the keyboard shortcut, and the panel's window (`BatteryPanelController`). `Icon/` draws the icon in its three styles (`BatteryIcon`, with `BatteryIcon+Battery` and `BatteryIcon+Ring`), its animation (`MenuBarMotionView`) and the previews Settings shows (`MotionPreview`). |
-| `Onboarding` | The welcome tour: its opening animation (`OnboardingIntro`), the tour (`OnboardingView`) and its steps (`OnboardingSteps`), the card, row and switch they're built from (`OnboardingComponents`, shared with What's New), and its window (`CardWindow`, shared too). Shown once, and from Settings › General. |
+| `Onboarding` | The setup: its opening animation (`OnboardingIntro`), the setup itself (`OnboardingView`) and its steps (`OnboardingSteps`), the rows, switches and progress they're built from (`SetupPieces`), the panel in small (`PanelPicture`), the card and row What's New is built from (`OnboardingComponents`), and its window (`CardWindow`, shared too). Shown once, and from Settings › General. |
 | `WhatsNew` | What's New: shown once after an update, with a switch for each new thing worth turning on. `ReleaseNotes` lists each release's features; BatteryKit's `WhatsNewSchedule` decides which are due. See [What's New](#whats-new). |
 | `Panel` | What the panel shows: `BatteryPanelView` lays it out, in the order and with the parts chosen in `Editor/` (`PanelLayout`, in BatteryKit). `Gauge/` is the big battery and its slices, `Details/` the rows under it (time, health, charger, charge limit, readings, sleep), `Cards/` the cards that open over it (an app, Display & System, insights, notices), and `History/` the history at the bottom, with the charts and text an app's history is drawn with there and in Settings. `DragToQuit` is pulling an app out of the battery to quit it. |
 | `Settings` | `AppSettings` (every preference, in `UserDefaults`) with its choices in `Options/`, the Settings window and sidebar (`SettingsView`), and the shared rows and icons (`SettingsComponents`). `Panes/` has a file for each pane (`RuleEditor` is Settings › Rules' editor). `Stats/` is Settings › Stats and its tabs: `Usage/` (`HistoryPane`, with a page for each app and `WeekSummarySection` at the top), `Charging/`, `Health/` (`VitalsPane`, with the longevity pages in `Longevity/`), `Sleep/` (with a page for each sleep) and `Background/`. |
@@ -80,10 +80,10 @@ macOS has no API for apps to change Low Power Mode. `Sources/WatchMyBatteryHelpe
 
 ## What's New
 
-After an update, the app shows what's new once: a card like the welcome tour's, listing the features of every release since the last one seen, each with its switch (applied right away) or a button to its pane in Settings.
+After an update, the app shows what's new once: a card like the setup's, listing the features of every release since the last one seen, each with its switch (applied right away) or a button to its pane in Settings.
 
 - **Adding a release's notes:** add a `ReleaseNotes` at the top of `ReleaseNotes.all` (`WhatsNew/ReleaseNotes.swift`) with the version it ships in, as part of the work that adds the feature. Only releases with something to turn on or find need notes; a release without any shows nothing.
-- **Once:** `AppSettings.whatsNewSeenVersion` remembers the version notes were last due for, and is updated before the card opens. Someone new gets the welcome tour instead, and their version's notes are marked seen. Someone updating from 0.6.2 or older has no version on record, so 0.6.2 stands in.
+- **Once:** `AppSettings.whatsNewSeenVersion` remembers the version notes were last due for, and is updated before the card opens. Someone new gets the setup instead, and their version's notes are marked seen. Someone updating from 0.6.2 or older has no version on record, so 0.6.2 stands in.
 - **Turning it off:** Show What's New After Updating in Settings › Updates, or the checkbox on the card (`AppSettings.showsWhatsNew`). Versions that come while it's off are marked seen, so turning it back on doesn't bring up old ones. Settings › Updates opens the newest notes any time.
 - **Trying it:** `--show-whats-new` in a Debug build, and `--render-previews` draws it.
 
@@ -104,5 +104,6 @@ An isolated run (the end-to-end checks in `scripts/e2e.swift`) keeps all of thes
 
 - **Changing the panel:** `Panel/BatteryPanelView.swift`, then the section you're after. Render the previews before and after to compare.
 - **A new reading or estimate:** add it to BatteryKit with a test, then show it through the monitor that owns that subject.
+- **A new feature people may not want:** add it to `AppFeature` (in BatteryKit), and check `AppSettings.isOn(_:)` where it's shown (`PanelItem`s, `SettingsPane.isShown`, `StatsTab.isShown`) and where it does its work. It then has its switch in Settings › Features and its tile in the setup.
 - **A new setting:** add it to `AppSettings`, then to its pane in `Settings`.
 - **A new string:** write it in English in the code. Xcode adds it to `Resources/Localizable.xcstrings`, where it gets its Danish translation.

@@ -41,9 +41,11 @@ struct PanelPane: View {
                         Text("A slice for the power no app accounts for: the screen, graphics, Wi‑Fi, Bluetooth and macOS itself.")
                     }
                 }
-                Toggle(isOn: $settings.showsBatteryReadings) {
-                    SettingLabel("Temperature, Voltage and Current", symbol: "thermometer.medium", color: .orange) {
-                        Text("What the battery controller measures, under the battery.")
+                if settings.isOn(.health) {
+                    Toggle(isOn: $settings.showsBatteryReadings) {
+                        SettingLabel("Temperature, Voltage and Current", symbol: "thermometer.medium", color: .orange) {
+                            Text("What the battery controller measures, under the battery.")
+                        }
                     }
                 }
             } header: {
@@ -64,15 +66,18 @@ struct PanelPane: View {
                     .foregroundStyle(.secondary)
             }
             Section {
-                Toggle(isOn: $settings.showsInsights) {
-                    SettingLabel("Insights", symbol: "lightbulb.fill", color: .yellow) {
-                        Text("A line in the panel when the Mac uses more power than usual, or a new app uses a lot.")
+                if settings.isOn(.insights) {
+                    Toggle(isOn: $settings.showsInsights) {
+                        SettingLabel("Insights", symbol: "lightbulb.fill", color: .yellow) {
+                            Text("A line in the panel when the Mac uses more power than usual, or a new app uses a lot.")
+                        }
                     }
                 }
-                .disabled(!settings.recordsHistory)
-                Toggle(isOn: $settings.showsForecast) {
-                    SettingLabel("Forecast", symbol: "chart.line.downtrend.xyaxis", color: .teal) {
-                        Text("On battery, the last 24 hours' chart goes on past now with where the level is headed, and when it should reach 20%.")
+                if settings.isOn(.history) {
+                    Toggle(isOn: $settings.showsForecast) {
+                        SettingLabel("Forecast", symbol: "chart.line.downtrend.xyaxis", color: .teal) {
+                            Text("On battery, the last 24 hours' chart goes on past now with where the level is headed, and when it should reach 20%.")
+                        }
                     }
                 }
                 Toggle(isOn: $settings.usesOwnTimeEstimates) {
@@ -82,15 +87,21 @@ struct PanelPane: View {
                         )
                     }
                 }
-                Toggle(isOn: $settings.showsSleep) {
-                    SettingLabel("Sleep", symbol: "moon.zzz.fill", color: .purple) {
-                        Text("The last sleep and how much it used, and what's keeping the Mac awake.")
+                if settings.isOn(.sleep) {
+                    Toggle(isOn: $settings.showsSleep) {
+                        SettingLabel("Sleep", symbol: "moon.zzz.fill", color: .purple) {
+                            Text("The last sleep and how much it used, and what's keeping the Mac awake.")
+                        }
                     }
                 }
             } header: {
-                Text("Insights")
+                Text(settings.isOn(.insights) ? "Insights" : "Time Left")
             } footer: {
-                PaneLinkFooter("The whole history, charging and battery health are in", link: "Stats") { model.settingsPane = .stats }
+                if settings.features == .everything {
+                    PaneLinkFooter("The whole history, charging and battery health are in", link: "Stats") { model.settingsPane = .stats }
+                } else {
+                    PaneLinkFooter("Whole parts of the panel can be turned off in", link: "Features") { model.settingsPane = .features }
+                }
             }
         }
     }

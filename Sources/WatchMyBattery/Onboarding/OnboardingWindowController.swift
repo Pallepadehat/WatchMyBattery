@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// The welcome tour's window: borderless, so the tour's own rounded glass is the whole window, and draggable by its
+/// The setup's window: borderless, so the setup's own rounded glass is the whole window, and draggable by its
 /// background. Like Settings, the app steps forward while it's open, so it can take focus.
 final class OnboardingWindowController: NSObject, NSWindowDelegate {
     private let model: AppModel
@@ -12,7 +12,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     }
 
     func show(at step: OnboardingView.Step = .welcome) {
-        // A fresh tour every time, starting with its opening.
+        // A fresh setup every time, starting with its opening.
         window?.close()
         let window = makeWindow(at: step)
         self.window = window
@@ -40,14 +40,14 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             model: model, startingAt: step, finish: { [weak self] in self?.finish() }, close: { [weak self] in self?.close() })
         let controller = NSHostingController(rootView: view)
         controller.sizingOptions = []
-        let window = CardWindow(contentViewController: controller, title: String(localized: "Welcome to WatchMyBattery"))
+        let window = CardWindow(contentViewController: controller, title: String(localized: "Set Up WatchMyBattery"))
         window.setContentSize(OnboardingIntro<EmptyView, EmptyView>.size)
         window.delegate = self
         return window
     }
 }
 
-/// A borderless window for a rounded card of its own (the welcome tour, What's New): transparent around the card,
+/// A borderless window for a rounded card of its own (the setup, What's New): transparent around the card,
 /// draggable by its background, and still able to take key focus for its controls.
 final class CardWindow: NSWindow {
     convenience init(contentViewController: NSViewController, title: String) {

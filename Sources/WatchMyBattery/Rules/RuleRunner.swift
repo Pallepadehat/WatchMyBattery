@@ -33,7 +33,8 @@ final class RuleRunner {
     private func observe() {
         guard let model else { return }
         let (snapshot, rules) = withObservationTracking {
-            (model.battery.snapshot, model.settings.rules)
+            // Turned off in Settings › Features, there are none; back on, they count as new, so none runs right away.
+            (model.battery.snapshot, model.settings.isOn(.rules) ? model.settings.rules : [])
         } onChange: { [weak self] in
             Task { @MainActor in self?.observe() }
         }

@@ -87,6 +87,7 @@ final class SleepMonitor {
     // MARK: - Sleeping
 
     private func willSleep() {
+        guard model?.settings.isOn(.sleep) == true else { return }
         let snapshot = PowerSourceReader.read()
         guard snapshot.hasBattery else { return }
         asleepSince = (Date(), snapshot.percentage, snapshot.isPluggedIn)

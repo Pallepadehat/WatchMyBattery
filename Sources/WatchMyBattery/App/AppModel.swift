@@ -95,7 +95,7 @@ final class AppModel {
             showAccessoryCard(accessory)
         }
         accessories.includesDevices = settings.showsDevices
-        accessories.start()
+        followFeatures()
         chargeLimit.start(model: self)
         sleep.start(model: self)
         rules.start(model: self)
@@ -127,7 +127,7 @@ final class AppModel {
         accessories.includesDevices = settings.showsDevices
         accessories.refresh()
         chargeLimit.refresh()
-        sleep.startReadingHolders(for: .panel)
+        if settings.isOn(.sleep) { sleep.startReadingHolders(for: .panel) }
         // The suggestion to turn on Low Power Mode comes back after a charge.
         if battery.snapshot.isPluggedIn { lowPowerMode.isSuggestionDismissed = false }
     }
@@ -144,7 +144,7 @@ final class AppModel {
         sleep.stopReadingHolders(for: .panel)
     }
 
-    /// Whether macOS's own battery is in the menu bar too: read when the panel opens, and by the welcome tour.
+    /// Whether macOS's own battery is in the menu bar too: read when the panel opens, and by the setup.
     func refreshBuiltInBatteryShown() {
         let shown = Self.readBuiltInBatteryShown()
         if shown != isBuiltInBatteryShown { isBuiltInBatteryShown = shown }
@@ -160,6 +160,18 @@ final class AppModel {
         return ControlCenterBattery.isShownInMenuBar(flags: value as? Int)
     }
 
+    // MARK: - Features
+
+    /// Accessories are only listened for while they're on. The other monitors look at the features themselves.
+    private func followFeatures() {
+        let isOn = withObservationTracking {
+            settings.isOn(.accessories)
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.followFeatures() }
+        }
+        if isOn { accessories.start() } else { accessories.stop() }
+    }
+
     // MARK: - Windows and links
 
     /// `watchmybattery://panel`, `watchmybattery://history` or `watchmybattery://settings/rules`: what the widgets
@@ -173,13 +185,13 @@ final class AppModel {
         }
     }
 
-    /// The welcome tour: on first launch, and from Settings › General.
+    /// The setup: on first launch, and from Settings › General.
     func openOnboarding(at step: OnboardingView.Step = .welcome) {
         onboardingWindow.show(at: step)
     }
 
     #if DEBUG
-        /// Forgets the tour was seen, as on a first launch, and opens it from the start: for working on it. Debug
+        /// Forgets the setup was seen, as on a first launch, and opens it from the start: for working on it. Debug
         /// builds only (the menu bar icon's menu, or `--reset-onboarding`).
         func resetOnboarding() {
             settings.hasCompletedOnboarding = false
@@ -187,7 +199,7 @@ final class AppModel {
         }
     #endif
 
-    /// After an update, What's New for every release since the last one seen, once. Someone new gets the welcome tour
+    /// After an update, What's New for every release since the last one seen, once. Someone new gets the setup
     /// instead, which covers it all, so the notes of the version they started on are marked seen.
     /// So are the ones that came while it was turned off: turning it back on starts with the next update.
     func showWhatsNewIfDue() {
@@ -207,7 +219,13 @@ final class AppModel {
 
     func openSettings(_ pane: SettingsPane? = nil, tab: StatsTab? = nil) {
         if let pane { settingsPane = pane }
-        if let tab { statsTab = tab }
+        if let tab {
+            statsTab = tab
+            // A link to a part that's off goes to where it's turned on.
+            if !tab.isShown(with: settings.features) { settingsPane = .features }
+        } else if pane == nil, settingsPane?.isShown(with: settings.features) == false {
+            settingsPane = .general
+        }
         settingsWindow.show()
     }
 
