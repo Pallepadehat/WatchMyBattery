@@ -38,7 +38,7 @@ final class AccessoryMonitor {
     var includesDevices = true {
         didSet {
             guard includesDevices != oldValue, !LaunchOptions.pretendsAccessories else { return }
-            if includesDevices { startDevices() }
+            if includesDevices, observer != nil { startDevices() }
             publish(local)
         }
     }
@@ -101,11 +101,26 @@ final class AccessoryMonitor {
         if includesDevices { startDevices() }
     }
 
+    /// Accessories were turned off in Settings › Features: stop listening and reading, until ``start()``.
+    func stop() {
+        observer?.stop()
+        observer = nil
+        if let wakeToken { NSWorkspace.shared.notificationCenter.removeObserver(wakeToken) }
+        wakeToken = nil
+        for task in [pendingRefresh, slowRefresh, followUp, deviceRead, deviceRefresh] { task?.cancel() }
+        (pendingRefresh, slowRefresh, followUp, deviceRead, deviceRefresh) = (nil, nil, nil, nil, nil)
+        lastDeviceRead = nil
+        local = []
+        // Headphones connected when it starts again haven't just arrived.
+        arrivals = AccessoryArrivals()
+        if !accessories.isEmpty { accessories = [] }
+    }
+
     /// Reads the accessories now, for example as the panel opens.
     func refresh() {
         pendingRefresh?.cancel()
         pendingRefresh = nil
-        if LaunchOptions.pretendsAccessories { return }
+        guard observer != nil else { return }
         if needsRescan {
             needsRescan = false
             registry.rescan()
@@ -120,6 +135,7 @@ final class AccessoryMonitor {
 
     /// The local accessories, then the devices, publishing only real changes.
     private func publish(_ local: [Accessory]) {
+        guard observer != nil else { return }
         self.local = local
         let next = local + (includesDevices ? devices : [])
         guard next != accessories else { return }
@@ -308,7 +324,7 @@ final class AccessoryMonitor {
     }
 
     private func updateDeviceRefresh(hasDevices: Bool) {
-        guard hasDevices != (deviceRefresh != nil) else { return }
+        guard observer != nil, hasDevices != (deviceRefresh != nil) else { return }
         deviceRefresh?.cancel()
         deviceRefresh = nil
         guard hasDevices else { return }

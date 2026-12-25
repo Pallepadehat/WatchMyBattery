@@ -21,7 +21,7 @@ final class WeeklySummaryScheduler {
     private func observe() {
         guard let model else { return }
         let enabled = withObservationTracking {
-            _ = model.settings.recordsHistory
+            _ = model.settings.features
             return model.settings.notifiesWeeklySummary
         } onChange: { [weak self] in
             Task { @MainActor in self?.observe() }
@@ -35,7 +35,7 @@ final class WeeklySummaryScheduler {
     private func schedule() {
         timer?.cancel()
         timer = nil
-        guard let model, model.settings.notifiesWeeklySummary, model.settings.recordsHistory else { return }
+        guard let model, model.settings.notifiesWeeklySummary, model.settings.isOn(.insights) else { return }
         let now = Date()
         let calendar = Calendar.current
         guard let thisWeek = Self.weekStart(of: now), let due = calendar.date(byAdding: .hour, value: Self.hour, to: thisWeek) else { return }

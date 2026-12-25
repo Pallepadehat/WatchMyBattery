@@ -1,4 +1,5 @@
 import AppKit
+import BatteryKit
 import SwiftUI
 
 /// The Settings window. A menu bar app has no Settings menu item to hang a
@@ -17,7 +18,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         model.launchAtLogin.refresh()
         // Closing the window may not take the Sleep pane off screen as far as SwiftUI is concerned, so its list of
         // what's keeping the Mac awake is started and stopped with the window too.
-        if model.settingsPane == .stats, model.statsTab == .sleep { model.sleep.startReadingHolders(for: .settings) }
+        if model.settingsPane == .stats, model.statsTab == .sleep, model.settings.isOn(.sleep) { model.sleep.startReadingHolders(for: .settings) }
         if !window.isVisible { window.center() }
         ForegroundWindows.present(window)
         // Opened from the menu bar icon's menu, the menu is still closing and the app becoming a regular one takes a

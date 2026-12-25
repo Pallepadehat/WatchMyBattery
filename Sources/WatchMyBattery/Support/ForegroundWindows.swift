@@ -1,7 +1,7 @@
 import AppKit
 
 /// WatchMyBattery lives in the menu bar, but steps forward (a Dock icon, focus) while one of its own windows is open:
-/// Settings, the welcome tour, What's New. It steps back once the last of them closes.
+/// Settings, the setup, What's New. It steps back once the last of them closes.
 enum ForegroundWindows {
     /// Brings the app forward, with `window` in front, even if another app is.
     static func present(_ window: NSWindow) {

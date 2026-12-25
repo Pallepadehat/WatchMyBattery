@@ -42,19 +42,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.statusItem?.showPanel() }
             return
         }
-        // Once the menu bar has placed the icon, so the panel the tour opens at the end lines up under it.
+        // Once the menu bar has placed the icon, so the panel the setup opens at the end lines up under it.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            // For someone new, this only marks the notes seen: the tour covers them.
+            // For someone new, this only marks the notes seen: the setup covers them.
             self.model.showWhatsNewIfDue()
-            if !self.model.settings.hasCompletedOnboarding { self.model.openOnboarding() }
+            if !self.model.settings.hasCompletedOnboarding {
+                self.model.settings.startWithEverydayFeatures()
+                self.model.openOnboarding()
+            }
         }
     }
 
     #if DEBUG
         /// Debug launch arguments that open one window or card straight away, for working on it. Returns `true` when
-        /// one did, so the usual first-launch flow (the tour, What's New) stays out of the way.
+        /// one did, so the usual first-launch flow (the setup, What's New) stays out of the way.
         private func openForDebugging() -> Bool {
-            // `--reset-onboarding`: as on a first launch, so the tour opens below, as it would for someone new.
+            // `--reset-onboarding`: as on a first launch, so the setup opens below, as it would for someone new.
             if LaunchOptions.contains("--reset-onboarding") { model.settings.hasCompletedOnboarding = false }
             if LaunchOptions.contains("--show-settings") {
                 // `--settings-pane updates` (say) opens that pane.

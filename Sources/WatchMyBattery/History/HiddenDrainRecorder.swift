@@ -58,7 +58,10 @@ final class HiddenDrainRecorder {
         observe(NSWorkspace.screensDidWakeNotification) { $0.displayDidWake() }
     }
 
-    /// The history was turned off: nothing is followed until it's back.
+    /// It's part of Sleep & Background, and works from the history's samples.
+    private var isOn: Bool { model.map { $0.settings.recordsHistory && $0.settings.isOn(.sleep) } ?? false }
+
+    /// The history, or Sleep & Background, was turned off: nothing is followed until it's back.
     func pause() {
         rest.reset()
         awake.reset()
@@ -82,7 +85,7 @@ final class HiddenDrainRecorder {
 
     /// An energy sample: what each app and program used over `seconds`, and how often it woke the processor.
     func record(_ owners: [OwnerUse], seconds: Double) {
-        guard seconds > 0 else { return }
+        guard seconds > 0, isOn else { return }
         Task {
             let catalog = await currentCatalog()
             var programs: [HiddenDrainLog.Program] = []
@@ -142,6 +145,7 @@ final class HiddenDrainRecorder {
 
     /// A look at what's keeping the Mac awake, and at the level, every few minutes.
     func look(_ snapshot: BatterySnapshot) {
+        guard isOn else { return }
         note(snapshot)
         let now = SuspendingClock.now
         // Time asleep doesn't count: the lid closed puts the Mac to sleep whatever an app asked for.
@@ -192,7 +196,7 @@ final class HiddenDrainRecorder {
     }
 
     private func noteNow() {
-        guard let model, model.settings.recordsHistory else { return }
+        guard isOn, let model else { return }
         note(model.battery.snapshot)
     }
 
