@@ -2,7 +2,7 @@ import AppKit
 import BatteryKit
 import SwiftUI
 
-/// What's New's window: the same borderless card as the welcome tour, sized to what it shows. Like Settings, the app
+/// What's New's window: the same borderless card as the setup, sized to what it shows. Like Settings, the app
 /// steps forward while it's open, so it can take focus.
 final class WhatsNewWindowController: NSObject, NSWindowDelegate {
     private let model: AppModel

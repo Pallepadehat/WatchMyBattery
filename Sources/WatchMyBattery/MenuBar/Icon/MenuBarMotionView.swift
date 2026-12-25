@@ -29,10 +29,13 @@ final class MenuBarMotionView: NSView {
     /// The still icon for a dark (`true`) and a light menu bar, made when they're first needed.
     private var stills: [Bool: CGImage] = [:]
     private var needsSettling = false
+    /// How much larger than in the menu bar it's drawn.
+    private let magnification: CGFloat
 
     private static let animationKey = "motion"
 
-    init() {
+    init(magnification: CGFloat = 1) {
+        self.magnification = magnification
         super.init(frame: .zero)
         wantsLayer = true
         isHidden = true
@@ -68,6 +71,12 @@ final class MenuBarMotionView: NSView {
         frames.contents = nil
     }
 
+    /// SwiftUI sizes it after it starts playing (in the setup).
+    override func layout() {
+        super.layout()
+        frames.frame = bounds
+    }
+
     /// Clicks go to the button.
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
@@ -95,7 +104,7 @@ final class MenuBarMotionView: NSView {
     // MARK: - Playing
 
     private var isDark: Bool { effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua }
-    private var scale: CGFloat { window?.backingScaleFactor ?? 2 }
+    private var scale: CGFloat { (window?.backingScaleFactor ?? 2) * magnification }
 
     private func update() {
         guard let icon, let motion = icon.motion else { return }

@@ -74,9 +74,9 @@ final class StatusItemController: NSObject {
         coffee.target = self
         coffee.image = NSImage(systemSymbolName: "cup.and.saucer.fill", accessibilityDescription: nil)
         #if DEBUG
-            // For working on the tour: Debug builds only, and not translated, as nobody else sees it.
+            // For working on the setup: Debug builds only, and not translated, as nobody else sees it.
             menu.addItem(.separator())
-            menu.addItem(withTitle: "Reset Welcome Tour", action: #selector(resetOnboarding), keyEquivalent: "").target = self
+            menu.addItem(withTitle: "Reset Setup", action: #selector(resetOnboarding), keyEquivalent: "").target = self
         #endif
         menu.addItem(.separator())
         menu.addItem(withTitle: String(localized: "Quit WatchMyBattery"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")

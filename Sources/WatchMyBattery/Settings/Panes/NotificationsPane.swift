@@ -7,33 +7,46 @@ struct NotificationsPane: View {
     let model: AppModel
 
     var body: some View {
+        let settings = model.settings
         Form {
             Section {
                 LowBatteryRows(model: model)
             }
-            Section {
-                RunawayAppRows(model: model)
+            if settings.isOn(.history) {
+                Section {
+                    RunawayAppRows(model: model)
+                }
             }
-            Section {
-                InsightRows(model: model)
-                WeeklySummaryRows(model: model)
-            } header: {
-                Text("Insights")
-            } footer: {
-                Text("Insights also show in the panel. They're worked out on this Mac, from what WatchMyBattery already measures.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+            if settings.isOn(.insights) {
+                Section {
+                    InsightRows(model: model)
+                    WeeklySummaryRows(model: model)
+                } header: {
+                    Text("Insights")
+                } footer: {
+                    Text("Insights also show in the panel. They're worked out on this Mac, from what WatchMyBattery already measures.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
             }
             Section {
                 ChargedNotificationRows(model: model)
-                SleepDrainNotificationRows(model: model)
-                KeptAwakeNotificationRows(model: model)
-                CellBalanceNotificationRows(model: model)
+                if settings.isOn(.sleep) {
+                    SleepDrainNotificationRows(model: model)
+                    KeptAwakeNotificationRows(model: model)
+                }
+                if settings.isOn(.health) { CellBalanceNotificationRows(model: model) }
             } header: {
                 Text("Battery")
+            } footer: {
+                if settings.features.kit != .everything {
+                    PaneLinkFooter("More notifications come with the parts you turn on in", link: "Features") { model.settingsPane = .features }
+                }
             }
-            Section {
-                AccessoryLowBatteryRows(model: model)
+            if settings.isOn(.accessories) {
+                Section {
+                    AccessoryLowBatteryRows(model: model)
+                }
             }
         }
     }

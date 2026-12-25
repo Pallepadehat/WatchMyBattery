@@ -231,8 +231,10 @@ struct BatteryPanelView: View {
         // The readings rows show them, and a plugged-in Mac needs them to tell why charging is paused.
         .modifier(
             BatteryReadingsRefresh(
-                battery: model.battery, isActive: model.isPanelOpen && (model.settings.showsBatteryReadings || snapshot.isPluggedIn)))
+                battery: model.battery, isActive: model.isPanelOpen && (showsReadings || snapshot.isPluggedIn)))
     }
+
+    private var showsReadings: Bool { model.settings.isOn(.health) && model.settings.showsBatteryReadings }
 
     /// What this Mac and the settings allow for, whether or not there's something to show right now: what the editor
     /// lists.
@@ -240,7 +242,7 @@ struct BatteryPanelView: View {
         var items = Set(PanelItem.allCases)
         if !model.chargeLimit.isSupported { items.remove(.chargeLimit) }
         if !model.lowPowerMode.isSupported { items.remove(.lowPowerMode) }
-        if !model.settings.recordsHistory { items.subtract([.insights, .history]) }
+        items.subtract(model.settings.features.hiddenPanelItems)
         return items
     }
 
@@ -248,7 +250,8 @@ struct BatteryPanelView: View {
     /// that need an answer (a low battery, an app that didn't quit).
     private var shownItems: [PanelItem] {
         let layout = model.settings.panelLayout
-        return layout.order.filter { (layout.shows($0) || $0 == .insights) && hasContent($0) }
+        let off = model.settings.features.hiddenPanelItems
+        return layout.order.filter { ((layout.shows($0) && !off.contains($0)) || $0 == .insights) && hasContent($0) }
     }
 
     /// There's something to show for an item right now. One without is left out before the panel is laid out, so it
@@ -399,7 +402,7 @@ struct BatteryPanelView: View {
         }
     }
 
-    private var showsInsightCards: Bool { model.settings.showsInsights && InsightCards.hasAny(model.insights) }
+    private var showsInsightCards: Bool { model.settings.isOn(.insights) && model.settings.showsInsights && InsightCards.hasAny(model.insights) }
 
     private var hasNotices: Bool {
         chargingNote != nil || model.lowPowerMode.suggests(for: snapshot) || showsInsightCards || model.usage.refusal != nil

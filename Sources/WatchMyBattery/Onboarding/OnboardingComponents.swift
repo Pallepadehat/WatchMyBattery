@@ -1,8 +1,8 @@
 import SwiftUI
 
-// The building blocks of the welcome tour's steps, shared with What's New, so both read as one design.
+// What What's New is built from: a card of rows, in the setup's look.
 
-/// A step's card: a rounded group, like a Settings section.
+/// A card: a rounded group, like a Settings section.
 struct OnboardingCard<Content: View>: View {
     @ViewBuilder let content: Content
 
@@ -26,13 +26,6 @@ struct OnboardingRow<Control: View>: View {
     let color: Color
     let control: Control
 
-    init(
-        title: LocalizedStringKey, detail: LocalizedStringKey, symbol: String, color: Color = OnboardingView.tint,
-        @ViewBuilder control: () -> Control
-    ) {
-        self.init(title: Text(title), detail: Text(detail), symbol: symbol, color: color, control: control)
-    }
-
     init(title: Text, detail: Text, symbol: String, color: Color = OnboardingView.tint, @ViewBuilder control: () -> Control) {
         self.title = title
         self.detail = detail
@@ -54,25 +47,6 @@ struct OnboardingRow<Control: View>: View {
             }
             Spacer(minLength: 8)
             control
-        }
-    }
-}
-
-/// A switch in an ``OnboardingRow``.
-struct OnboardingToggle: View {
-    let title: LocalizedStringKey
-    let detail: LocalizedStringKey
-    let symbol: String
-    var color: Color = OnboardingView.tint
-    @Binding var isOn: Bool
-
-    var body: some View {
-        OnboardingRow(title: title, detail: detail, symbol: symbol, color: color) {
-            Toggle(title, isOn: $isOn)
-                .labelsHidden()
-                .toggleStyle(.switch)
-                .controlSize(.small)
-                .tint(OnboardingView.tint)
         }
     }
 }

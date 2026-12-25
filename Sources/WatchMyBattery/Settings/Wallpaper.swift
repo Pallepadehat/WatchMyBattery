@@ -8,12 +8,15 @@ import Observation
 final class Wallpaper {
     /// The strip of wallpaper under the menu bar's right end. `nil` until loaded.
     private(set) var image: NSImage?
+    /// The whole picture, small, for the setup's pictures of the panel. `nil` until loaded.
+    private(set) var picture: NSImage?
     /// Whether the strip under the menu bar is dark, so menu bar items are drawn in white.
     private(set) var isDark = true
 
     func load() async {
-        guard let (image, isDark) = await Task.detached(priority: .utility, operation: { Self.read(Self.defaultPicture) }).value
+        guard let (picture, image, isDark) = await Task.detached(priority: .utility, operation: { Self.read(Self.defaultPicture) }).value
         else { return }
+        self.picture = NSImage(cgImage: picture, size: .zero)
         self.image = NSImage(cgImage: image, size: .zero)
         self.isDark = isDark
     }
@@ -24,7 +27,7 @@ final class Wallpaper {
     // MARK: - Reading it
 
     /// Loads a small copy of the picture and measures how bright its top edge is.
-    private nonisolated static func read(_ url: URL) -> (CGImage, Bool)? {
+    private nonisolated static func read(_ url: URL) -> (CGImage, CGImage, Bool)? {
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceThumbnailMaxPixelSize: 1000,
@@ -37,7 +40,7 @@ final class Wallpaper {
         let width = Double(image.width) * 0.35
         let strip = CGRect(x: Double(image.width) - width, y: 0, width: width, height: width / 3.7)
         let top = image.cropping(to: strip) ?? image
-        return (top, averageLuminance(ofTopOf: image) < 0.6)
+        return (image, top, averageLuminance(ofTopOf: image) < 0.6)
     }
 
     /// Average brightness, 0–1, of the strip the menu bar sits on.

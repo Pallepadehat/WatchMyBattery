@@ -22,6 +22,11 @@
             } else if LaunchOptions.contains("--panels-only") {
                 // `--panels-only`: just the panel, in every state.
                 renderPanels(to: folder)
+            } else if LaunchOptions.contains("--setup-only") {
+                // `--setup-only`: the setup, What's New, and Settings with some features off.
+                renderOnboarding(to: folder)
+                renderFeatures(to: folder)
+                renderWhatsNew(to: folder)
             } else if LaunchOptions.contains("--vitals-only") {
                 // `--vitals-only`: just Stats › Health and its pages, the longevity ones among them.
                 renderVitals(to: folder)

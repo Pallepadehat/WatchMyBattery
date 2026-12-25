@@ -264,6 +264,11 @@ What happens while you're not looking, in Settings › Stats › Sleep and Backg
 - [x] Edit the panel: drag its parts into order, hide the ones you don't need, or start from Minimal
 - [x] A lighter app: a menu bar animation that costs almost nothing, and a panel with a third less work and far less memory
 
+## 0.8.2: as much or as little as you like
+
+- [x] Settings › Features: a switch for each part of the app, that takes it out of the panel, Settings and Stats
+- [x] A new setup that starts with how much you want, instead of a tour of everything
+
 ## Waiting on a Developer ID
 
 - [ ] Sign with Developer ID and notarize releases, so new users don't have to click "Open Anyway" ([#8](https://github.com/Pallepadehat/WatchMyBattery/issues/8)). This needs a paid Apple Developer Program membership; until then, releases aren't notarized and `install.sh` handles the first launch.

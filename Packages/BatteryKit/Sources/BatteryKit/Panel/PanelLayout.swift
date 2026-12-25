@@ -84,6 +84,11 @@ public struct PanelLayout: Sendable, Equatable {
         if isShown { hidden.remove(item) } else { hidden.insert(item) }
     }
 
+    /// Shows the parts of features that were just turned on, where all of them were hidden: turning one on has to show.
+    public mutating func reveal(_ features: [AppFeature]) {
+        for feature in features where feature.panelItems.isSubset(of: hidden) { hidden.subtract(feature.panelItems) }
+    }
+
     /// Moves `item` to `index` among `listed`, the items being edited. Those left out of the list (what this Mac
     /// doesn't have, say) keep their places.
     public mutating func move(_ item: PanelItem, to index: Int, among listed: Set<PanelItem>) {

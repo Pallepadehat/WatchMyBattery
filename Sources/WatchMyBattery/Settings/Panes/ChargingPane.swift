@@ -51,10 +51,13 @@ struct ChargingPane: View {
             .animation(.snappy, value: chargeLimit.isLimited)
             .animation(.snappy, value: chargeLimit.isToppingUp)
 
-            Section {
-                ChargingStatsLink(model: model)
-            } header: {
-                Text("Your Charging")
+            // Made from the history.
+            if settings.isOn(.history) {
+                Section {
+                    ChargingStatsLink(model: model)
+                } header: {
+                    Text("Your Charging")
+                }
             }
 
             Section {
